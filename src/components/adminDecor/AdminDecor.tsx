@@ -308,12 +308,6 @@ function TypographyEditor({
   );
 }
 
-function themeDisplayName(id: string): string {
-  if (id.startsWith('halloween')) return 'Halloween';
-  if (id.startsWith('christmas')) return 'Noël';
-  return id;
-}
-
 function decorationDisplayName(id: string, family: SeasonalThemeFamily): string {
   const suffix = id.split('.').slice(1).join('.');
   const names: Record<string, string> = {
@@ -952,7 +946,7 @@ const AdminDecor: React.FC = () => {
                 key={theme.id}
                 id={`admin-decor-theme-${theme.id}`}
                 icon={Palette}
-                title={themeDisplayName(theme.id)}
+                title={theme.id.startsWith('halloween') ? t('admin.decor.themeName.halloween', 'Halloween') : theme.id.startsWith('christmas') ? t('admin.decor.themeName.christmas', 'Noël') : theme.id}
                 description={t('admin.decor.themes.sectionDescription', { defaultValue: '{{count}} décoration(s) configurée(s)', count: theme.decorations.length })}
                 className="admin-decor-theme"
               >
