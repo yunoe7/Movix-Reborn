@@ -242,10 +242,16 @@ await runScenario({
   const previewRawText = await fr.page.locator('[data-testid="admin-decor"]').textContent();
   const afterPreview = (await adminCalls(fr.page)).length;
   const typographyRows = await fr.page.locator('[data-testid="admin-decor-preview-pageTitle"], [data-testid="admin-decor-preview-sectionTitle"], [data-testid="admin-decor-preview-categoryTitle"]').count();
-  report.pass('ADMIN-08', 'Aperçu isolé et honnête', 'brouillon local, comparaison des trois catégories, aucun appel de publication', {
+  const visualPreview = await fr.page.locator('[data-testid="admin-decor-visual-preview"]').count();
+  const technicalDetails = await fr.page.locator('.admin-decor-preview-technical').count();
+  const technicalClosed = await fr.page.locator('.admin-decor-preview-technical:not([open])').count();
+  report.pass('ADMIN-08', 'Aperçu isolé, visuel et honnête', 'simulation locale, typographie, détails techniques repliés, aucun appel de publication', {
     beforePreview,
     afterPreview,
     typographyRows,
+    visualPreview,
+    technicalDetails,
+    technicalClosed,
     hasNotice: previewText.includes('Aperçu administratif — non public'),
     hasDraftBadge: previewText.includes('Brouillon — non publié'),
     hasLocalBoundary: previewText.includes('Les polices ci-dessous sont chargées localement depuis le brouillon'),
@@ -253,6 +259,9 @@ await runScenario({
   });
   assert.equal(beforePreview, afterPreview);
   assert.equal(typographyRows, 3);
+  assert.equal(visualPreview, 1);
+  assert.equal(technicalDetails, 1);
+  assert.equal(technicalClosed, 1);
   assert.ok(previewText.includes('Aperçu administratif — non public'));
   assert.ok(previewText.includes('Brouillon — non publié'));
   assert.ok(previewText.includes('Les polices ci-dessous sont chargées localement depuis le brouillon'));
