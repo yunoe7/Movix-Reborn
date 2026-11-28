@@ -6350,6 +6350,15 @@
         "added": "Déjà ajouté",
         "assetsNote": "Les éléments nécessitant un fichier graphique restent désactivés tant que le média n’est pas configuré.",
         "ready": "Modèle ajouté au brouillon. Activez-le après avoir vérifié l’aperçu."
+      },
+      "preview": {
+        "visualTitle": "Aperçu de votre ambiance",
+        "localOnly": "Simulation locale",
+        "noActiveTheme": "Aucune ambiance activée",
+        "enableHint": "Activez un thème dans « Thèmes & décorations » pour le voir ici.",
+        "enabledCount": "{{count}} effets actifs",
+        "sceneDescription": "Voici une représentation simplifiée de l’ambiance sélectionnée.",
+        "showTechnical": "Voir les détails techniques"
       }
     }
   },
