@@ -783,7 +783,7 @@ const AdminDecor: React.FC = () => {
     const syncLabel = summary.syncState === 'ok'
       ? t('admin.decor.sync.ok', 'Bus opérationnel')
       : summary.syncState === 'error'
-        ? t('admin.decor.sync.error', 'Fail-closed actif')
+        ? 'Synchronisation à vérifier'
         : t('admin.decor.sync.unknown', 'État non vérifiable');
     return (
       <div className="admin-decor-stack">
@@ -1228,7 +1228,7 @@ const AdminDecor: React.FC = () => {
                 className="admin-decor-control"
                 type="datetime-local"
                 value={previewContext.at.slice(0, 16)}
-                onChange={(event) => setPreviewContext((current) => ({ ...current, at: new Date(event.target.value).toISOString() }))}
+                onChange={(event) => setPreviewContext((current) => ({ ...current, at: (event.target.value ? new Date(event.target.value).toISOString() : new Date().toISOString()) }))}
               />
             </SettingsField>
             <FlagCheckboxes
