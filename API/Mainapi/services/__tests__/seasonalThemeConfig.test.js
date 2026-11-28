@@ -143,6 +143,10 @@ test('la configuration initiale est désactivée et sûre', () => {
   assert.deepEqual(config.themes.map((theme) => theme.id), ['halloween-2026', 'christmas-2026']);
   assert.equal(config.themes.every((theme) => theme.enabled === false), true);
   assert.equal(config.themes.every((theme) => theme.decorations.every((item) => item.enabled === false)), true);
+  const halloweenTypography = config.themes.find((theme) => theme.id === 'halloween-2026').decorations.find((item) => item.id === 'halloween.typography').typography;
+  const christmasTypography = config.themes.find((theme) => theme.id === 'christmas-2026').decorations.find((item) => item.id === 'christmas.typography').typography;
+  assert.deepEqual(halloweenTypography.categoryTitle, { enabled: true, fontKey: 'creepster', weight: 400, effect: 'none' });
+  assert.deepEqual(christmasTypography.categoryTitle, { enabled: true, fontKey: 'archivo-black', weight: 400, effect: 'none' });
   assert.deepEqual(Object.keys(config.typography), SEASONAL_THEME_CATALOG.typographyCategories);
   assert.equal(Object.values(config.typography).every((entry) => (
     entry.enabled === false && entry.fontKey === 'inter' && entry.effect === 'none'
@@ -339,6 +343,38 @@ test('historique et audit gèrent les listes vides, les limites et les paramètr
   assert.deepEqual(historyQuery.params, [1]);
   assert.match(auditQuery.sql, /LIMIT 1$/);
   assert.deepEqual(auditQuery.params, []);
+});
+
+test('les anciennes configurations harmonisent categoryTitle sans écraser un choix personnalisé', async () => {
+  const legacy = buildDefaultConfig();
+  for (const theme of legacy.themes) {
+    const decoration = theme.decorations.find((item) => item.family === 'typography');
+    decoration.typography.categoryTitle = { enabled: true, fontKey: 'inter', weight: 700, effect: 'none' };
+  }
+
+  const { pool, state } = createFakePool({ row: legacy });
+  const service = createSeasonalThemeService({ pool });
+  const migrated = await service.getConfig();
+
+  const halloween = migrated.themes.find((theme) => theme.id === 'halloween-2026').decorations.find((item) => item.id === 'halloween.typography');
+  const christmas = migrated.themes.find((theme) => theme.id === 'christmas-2026').decorations.find((item) => item.id === 'christmas.typography');
+  assert.equal(halloween.typography.categoryTitle.fontKey, 'creepster');
+  assert.equal(halloween.typography.categoryTitle.weight, 400);
+  assert.equal(christmas.typography.categoryTitle.fontKey, 'archivo-black');
+  assert.equal(christmas.typography.categoryTitle.weight, 400);
+
+  // La lecture ne modifie pas directement la ligne MySQL ; la prochaine
+  // publication persistera la configuration normalisée via le flux existant.
+  const stored = JSON.parse(state.row.settings_json);
+  assert.equal(stored.themes[0].decorations.find((item) => item.id === 'halloween.typography').typography.categoryTitle.fontKey, 'inter');
+
+  const customized = buildDefaultConfig();
+  const customHalloween = customized.themes.find((theme) => theme.id === 'halloween-2026').decorations.find((item) => item.id === 'halloween.typography');
+  customHalloween.typography.pageTitle.fontKey = 'archivo-black';
+  customHalloween.typography.categoryTitle = { enabled: true, fontKey: 'inter', weight: 700, effect: 'none' };
+  const customPool = createFakePool({ row: customized }).pool;
+  const customConfig = await createSeasonalThemeService({ pool: customPool }).getConfig();
+  assert.equal(customConfig.themes.find((theme) => theme.id === 'halloween-2026').decorations.find((item) => item.id === 'halloween.typography').typography.categoryTitle.fontKey, 'inter');
 });
 
 test('une configuration stockée corrompue retombe sur les valeurs par défaut', () => {
