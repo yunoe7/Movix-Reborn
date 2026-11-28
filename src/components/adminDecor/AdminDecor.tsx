@@ -463,7 +463,6 @@ function DecorationEditor({
           onChange={(typography) => onChange({ typography })}
         />
       )}
-        </details>
     </div>
   );
 }
