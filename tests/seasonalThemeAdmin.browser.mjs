@@ -240,6 +240,9 @@ await runScenario({
   await fr.page.locator('#admin-decor-tab-preview').click();
   const beforePreview = (await adminCalls(fr.page)).length;
   await fr.page.locator('#preview-platform').selectOption('tv');
+  const previewOptions = fr.page.locator('.admin-decor-preview-options');
+  assert.equal(await previewOptions.evaluate((element) => element.open), false);
+  await previewOptions.locator('summary').click();
   await fr.page.locator('#preview-capabilities-tvStaticEffects').check();
   const previewText = await fr.page.locator('[data-testid="admin-decor"]').innerText();
   // `innerText` applique `text-transform: uppercase` : le libellé source est
@@ -250,6 +253,8 @@ await runScenario({
   const visualPreview = await fr.page.locator('[data-testid="admin-decor-visual-preview"]').count();
   const technicalDetails = await fr.page.locator('.admin-decor-preview-technical').count();
   const technicalClosed = await fr.page.locator('.admin-decor-preview-technical:not([open])').count();
+  const optionsClosedAfterUse = await fr.page.locator('.admin-decor-preview-options:not([open])').count();
+  const hasIsoLabel = previewRawText.includes('Date de référence (ISO)');
   report.pass('ADMIN-08', 'Aperçu isolé, visuel et honnête', 'simulation locale, typographie, détails techniques repliés, aucun appel de publication', {
     beforePreview,
     afterPreview,
@@ -257,6 +262,8 @@ await runScenario({
     visualPreview,
     technicalDetails,
     technicalClosed,
+    optionsClosedAfterUse,
+    hasIsoLabel,
     hasNotice: previewText.includes('Aperçu administratif — non public'),
     hasDraftBadge: previewText.includes('Brouillon — non publié'),
     hasLocalBoundary: previewText.includes('Les polices ci-dessous sont chargées localement depuis le brouillon'),
@@ -267,6 +274,8 @@ await runScenario({
   assert.equal(visualPreview, 1);
   assert.equal(technicalDetails, 1);
   assert.equal(technicalClosed, 1);
+  assert.equal(optionsClosedAfterUse, 1);
+  assert.equal(hasIsoLabel, false);
   assert.ok(previewText.includes('Aperçu administratif — non public'));
   assert.ok(previewText.includes('Brouillon — non publié'));
   assert.ok(previewText.includes('Les polices ci-dessous sont chargées localement depuis le brouillon'));
