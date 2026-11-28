@@ -536,3 +536,122 @@
  .admin-decor-visual-toolbar { align-items:flex-start;flex-direction:column; }
  .admin-decor-visual-count { margin-left:auto; }
 }
+
+
+/* Refonte des cartes de décoration : une action claire, le reste à la demande. */
+.admin-decor-theme {
+  display:grid;
+  gap:1rem;
+}
+.admin-decor-theme > .admin-decor-advanced {
+  margin:0;
+  padding:.25rem 0 .85rem;
+  border-bottom:1px solid var(--admin-border,rgba(255,255,255,.1));
+}
+.admin-decor-theme > .admin-decor-advanced > summary {
+  display:flex;
+  width:fit-content;
+  align-items:center;
+  gap:.5rem;
+  padding:.4rem 0;
+  font-size:.8rem;
+}
+.admin-decor-theme > .admin-decor-advanced > .admin-decor-fields {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:.85rem;
+  padding-top:.75rem;
+}
+.admin-decor-subhead { display:flex;align-items:center;justify-content:space-between;gap:.75rem; }
+.admin-decor-subhead > p { font-size:.95rem;font-weight:750; }
+.admin-decor-editor {
+  display:grid;
+  gap:.8rem;
+  padding:1rem;
+  border:1px solid var(--admin-border,rgba(255,255,255,.12));
+  border-radius:1rem;
+  background:rgba(255,255,255,.018);
+}
+.admin-decor-editor-head { display:flex;align-items:center;justify-content:space-between;gap:1rem; }
+.admin-decor-editor-id { margin:0;font-size:.95rem;font-weight:750;letter-spacing:0; }
+.admin-decor-editor-head .admin-decor-muted { margin:.2rem 0 0;font-size:.78rem; }
+.admin-decor-editor-actions { display:flex;align-items:center;gap:.65rem; }
+.admin-decor-editor > .admin-decor-advanced { margin:0;padding-top:.55rem;border-top:1px solid var(--admin-border,rgba(255,255,255,.09)); }
+.admin-decor-editor > .admin-decor-advanced > summary { min-height:2.25rem; }
+.admin-decor-editor > .admin-decor-advanced > .admin-decor-fields {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:.85rem;
+  padding-top:.8rem;
+}
+.admin-decor-fieldset {
+  min-width:0;
+  margin:0;
+  padding:.8rem;
+  border:1px solid var(--admin-border,rgba(255,255,255,.12));
+  border-radius:.8rem;
+  background:rgba(0,0,0,.12);
+}
+.admin-decor-fieldset legend { padding:0 .25rem;font-size:.72rem;font-weight:750;letter-spacing:.045em; }
+.admin-decor-fieldset .admin-decor-chips {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:.45rem .6rem;
+  max-height:13rem;
+  overflow:auto;
+  padding:.1rem;
+}
+.admin-decor-fieldset:has(input[id*="decor-requires"]) .admin-decor-chips,
+.admin-decor-fieldset:has(input[id*="decor-conflicts"]) .admin-decor-chips {
+  grid-template-columns:minmax(0,1fr);
+}
+.admin-decor-chip {
+  display:flex;
+  align-items:flex-start;
+  gap:.5rem;
+  min-width:0;
+  padding:.38rem .45rem;
+  border:1px solid transparent;
+  border-radius:.55rem;
+  background:rgba(255,255,255,.025);
+  font-size:.78rem;
+  line-height:1.35;
+}
+.admin-decor-chip:hover { border-color:var(--admin-border,rgba(255,255,255,.16));background:rgba(255,255,255,.05); }
+.admin-decor-chip input { flex:0 0 auto;margin-top:.1rem; }
+.admin-decor-chip span { overflow-wrap:anywhere; }
+.admin-decor-typography { display:grid;gap:.65rem; }
+.admin-decor-typography-row {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr)) auto;
+  align-items:end;
+  gap:.7rem;
+  padding:.85rem;
+  border:1px solid var(--admin-border,rgba(255,255,255,.1));
+  border-radius:.8rem;
+}
+.admin-decor-window-theme { padding:1rem;border:1px solid var(--admin-border,rgba(255,255,255,.12));border-radius:1rem; }
+.admin-decor-window-theme + .admin-decor-window-theme { margin-top:.85rem; }
+.admin-decor-window-theme .admin-decor-subhead > p { font-weight:750; }
+.admin-decor-window-row {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.2fr) auto;
+  align-items:end;
+  gap:.8rem;
+  padding:.85rem 0;
+  border-top:1px solid var(--admin-border,rgba(255,255,255,.09));
+}
+@media(max-width:900px) {
+ .admin-decor-theme > .admin-decor-advanced > .admin-decor-fields { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .admin-decor-editor > .admin-decor-advanced > .admin-decor-fields { grid-template-columns:minmax(0,1fr); }
+ .admin-decor-typography-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:600px) {
+ .admin-decor-theme > .admin-decor-advanced > .admin-decor-fields,
+ .admin-decor-editor > .admin-decor-advanced > .admin-decor-fields,
+ .admin-decor-fieldset .admin-decor-chips,
+ .admin-decor-window-row { grid-template-columns:minmax(0,1fr); }
+ .admin-decor-editor-head { align-items:flex-start; }
+ .admin-decor-editor-actions { flex-shrink:0; }
+ .admin-decor-typography-row { grid-template-columns:minmax(0,1fr); }
+}
