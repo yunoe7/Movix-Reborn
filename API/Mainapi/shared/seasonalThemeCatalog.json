@@ -29,19 +29,30 @@
     {
       "key": "inter",
       "family": "Inter",
-      "weights": [400, 500, 600, 700, 800, 900],
+      "weights": [
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
       "license": "OFL-1.1"
     },
     {
       "key": "creepster",
       "family": "Creepster",
-      "weights": [400],
+      "weights": [
+        400
+      ],
       "license": "OFL-1.1"
     },
     {
       "key": "archivo-black",
       "family": "Archivo Black",
-      "weights": [400],
+      "weights": [
+        400
+      ],
       "license": "OFL-1.1"
     }
   ],
@@ -53,12 +64,16 @@
   "themes": [
     {
       "id": "halloween-2026",
-      "aliases": ["halloween"],
+      "aliases": [
+        "halloween"
+      ],
       "priority": 10
     },
     {
       "id": "christmas-2026",
-      "aliases": ["christmas"],
+      "aliases": [
+        "christmas"
+      ],
       "priority": 20
     }
   ],
@@ -68,11 +83,23 @@
       "themeId": "halloween-2026",
       "family": "screenDecor",
       "priority": 10,
-      "conflictsWith": ["christmas.screenDecor"],
-      "allowedPlatforms": ["mobile", "desktop", "tablet"],
-      "allowedCapabilities": ["lightMode", "reducedMotion"],
+      "conflictsWith": [
+        "christmas.screenDecor"
+      ],
+      "allowedPlatforms": [
+        "mobile",
+        "desktop",
+        "tablet"
+      ],
+      "allowedCapabilities": [
+        "lightMode",
+        "reducedMotion"
+      ],
       "supportsEffects": false,
-      "optionKeys": ["opacity", "density"]
+      "optionKeys": [
+        "opacity",
+        "density"
+      ]
     },
     {
       "id": "halloween.background",
@@ -80,10 +107,21 @@
       "family": "background",
       "priority": 10,
       "conflictsWith": [],
-      "allowedPlatforms": ["mobile", "desktop", "tablet", "tv"],
-      "allowedCapabilities": ["lightMode", "reducedMotion", "tvStaticEffects"],
+      "allowedPlatforms": [
+        "mobile",
+        "desktop",
+        "tablet",
+        "tv"
+      ],
+      "allowedCapabilities": [
+        "lightMode",
+        "reducedMotion",
+        "tvStaticEffects"
+      ],
       "supportsEffects": false,
-      "optionKeys": ["assetPath"]
+      "optionKeys": [
+        "assetPath"
+      ]
     },
     {
       "id": "halloween.background.fog",
@@ -91,21 +129,46 @@
       "family": "background",
       "priority": 11,
       "conflictsWith": [],
-      "allowedPlatforms": ["mobile", "desktop", "tablet", "tv"],
-      "allowedCapabilities": ["lightMode", "reducedMotion", "tvStaticEffects"],
+      "allowedPlatforms": [
+        "mobile",
+        "desktop",
+        "tablet",
+        "tv"
+      ],
+      "allowedCapabilities": [
+        "lightMode",
+        "reducedMotion",
+        "tvStaticEffects"
+      ],
       "supportsEffects": false,
-      "optionKeys": ["opacity", "density"]
+      "optionKeys": [
+        "opacity",
+        "density"
+      ]
     },
     {
       "id": "halloween.components",
       "themeId": "halloween-2026",
       "family": "components",
       "priority": 10,
-      "conflictsWith": ["christmas.components"],
-      "allowedPlatforms": ["mobile", "desktop", "tablet", "tv"],
-      "allowedCapabilities": ["lightMode", "reducedMotion", "tvStaticEffects"],
+      "conflictsWith": [
+        "christmas.components"
+      ],
+      "allowedPlatforms": [
+        "mobile",
+        "desktop",
+        "tablet",
+        "tv"
+      ],
+      "allowedCapabilities": [
+        "lightMode",
+        "reducedMotion",
+        "tvStaticEffects"
+      ],
       "supportsEffects": false,
-      "optionKeys": ["assetPath"]
+      "optionKeys": [
+        "assetPath"
+      ]
     },
     {
       "id": "halloween.lights",
@@ -113,10 +176,19 @@
       "family": "lights",
       "priority": 10,
       "conflictsWith": [],
-      "allowedPlatforms": ["mobile", "desktop", "tablet"],
-      "allowedCapabilities": ["lightMode", "reducedMotion"],
+      "allowedPlatforms": [
+        "mobile",
+        "desktop",
+        "tablet"
+      ],
+      "allowedCapabilities": [
+        "lightMode",
+        "reducedMotion"
+      ],
       "supportsEffects": false,
-      "optionKeys": ["intensity"]
+      "optionKeys": [
+        "intensity"
+      ]
     },
     {
       "id": "halloween.lights.candles",
@@ -124,11 +196,22 @@
       "family": "lights",
       "priority": 11,
       "conflictsWith": [],
-      "requires": ["halloween.background"],
-      "allowedPlatforms": ["mobile", "desktop", "tablet"],
-      "allowedCapabilities": ["lightMode", "reducedMotion"],
+      "requires": [
+        "halloween.background"
+      ],
+      "allowedPlatforms": [
+        "mobile",
+        "desktop",
+        "tablet"
+      ],
+      "allowedCapabilities": [
+        "lightMode",
+        "reducedMotion"
+      ],
       "supportsEffects": false,
-      "optionKeys": ["intensity"]
+      "optionKeys": [
+        "intensity"
+      ]
     },
     {
       "id": "halloween.particles",
@@ -136,25 +219,58 @@
       "family": "particles",
       "priority": 10,
       "conflictsWith": [],
-      "allowedPlatforms": ["mobile", "desktop", "tablet"],
-      "allowedCapabilities": ["lightMode", "reducedMotion"],
+      "allowedPlatforms": [
+        "mobile",
+        "desktop",
+        "tablet"
+      ],
+      "allowedCapabilities": [
+        "lightMode",
+        "reducedMotion"
+      ],
       "supportsEffects": false,
-      "optionKeys": ["density", "maxParticles"]
+      "optionKeys": [
+        "density",
+        "maxParticles"
+      ]
     },
     {
       "id": "halloween.typography",
       "themeId": "halloween-2026",
       "family": "typography",
       "priority": 10,
-      "conflictsWith": ["christmas.typography"],
-      "allowedPlatforms": ["mobile", "desktop", "tablet", "tv"],
-      "allowedCapabilities": ["lightMode", "reducedMotion", "tvStaticEffects"],
+      "conflictsWith": [
+        "christmas.typography"
+      ],
+      "allowedPlatforms": [
+        "mobile",
+        "desktop",
+        "tablet",
+        "tv"
+      ],
+      "allowedCapabilities": [
+        "lightMode",
+        "reducedMotion",
+        "tvStaticEffects"
+      ],
       "supportsEffects": true,
       "optionKeys": [],
       "typography": {
-        "pageTitle": { "fontKey": "creepster", "weight": 400, "effect": "glow" },
-        "sectionTitle": { "fontKey": "creepster", "weight": 400, "effect": "none" },
-        "categoryTitle": { "fontKey": "inter", "weight": 700, "effect": "none" }
+        "pageTitle": {
+          "fontKey": "creepster",
+          "weight": 400,
+          "effect": "glow"
+        },
+        "sectionTitle": {
+          "fontKey": "creepster",
+          "weight": 400,
+          "effect": "none"
+        },
+        "categoryTitle": {
+          "fontKey": "creepster",
+          "weight": 400,
+          "effect": "none"
+        }
       }
     },
     {
@@ -162,11 +278,23 @@
       "themeId": "christmas-2026",
       "family": "screenDecor",
       "priority": 20,
-      "conflictsWith": ["halloween.screenDecor"],
-      "allowedPlatforms": ["mobile", "desktop", "tablet"],
-      "allowedCapabilities": ["lightMode", "reducedMotion"],
+      "conflictsWith": [
+        "halloween.screenDecor"
+      ],
+      "allowedPlatforms": [
+        "mobile",
+        "desktop",
+        "tablet"
+      ],
+      "allowedCapabilities": [
+        "lightMode",
+        "reducedMotion"
+      ],
       "supportsEffects": false,
-      "optionKeys": ["opacity", "density"]
+      "optionKeys": [
+        "opacity",
+        "density"
+      ]
     },
     {
       "id": "christmas.background",
@@ -174,10 +302,21 @@
       "family": "background",
       "priority": 20,
       "conflictsWith": [],
-      "allowedPlatforms": ["mobile", "desktop", "tablet", "tv"],
-      "allowedCapabilities": ["lightMode", "reducedMotion", "tvStaticEffects"],
+      "allowedPlatforms": [
+        "mobile",
+        "desktop",
+        "tablet",
+        "tv"
+      ],
+      "allowedCapabilities": [
+        "lightMode",
+        "reducedMotion",
+        "tvStaticEffects"
+      ],
       "supportsEffects": false,
-      "optionKeys": ["assetPath"]
+      "optionKeys": [
+        "assetPath"
+      ]
     },
     {
       "id": "christmas.background.snow",
@@ -185,22 +324,49 @@
       "family": "background",
       "priority": 21,
       "conflictsWith": [],
-      "requires": ["christmas.background"],
-      "allowedPlatforms": ["mobile", "desktop", "tablet", "tv"],
-      "allowedCapabilities": ["lightMode", "reducedMotion", "tvStaticEffects"],
+      "requires": [
+        "christmas.background"
+      ],
+      "allowedPlatforms": [
+        "mobile",
+        "desktop",
+        "tablet",
+        "tv"
+      ],
+      "allowedCapabilities": [
+        "lightMode",
+        "reducedMotion",
+        "tvStaticEffects"
+      ],
       "supportsEffects": false,
-      "optionKeys": ["opacity", "density"]
+      "optionKeys": [
+        "opacity",
+        "density"
+      ]
     },
     {
       "id": "christmas.components",
       "themeId": "christmas-2026",
       "family": "components",
       "priority": 20,
-      "conflictsWith": ["halloween.components"],
-      "allowedPlatforms": ["mobile", "desktop", "tablet", "tv"],
-      "allowedCapabilities": ["lightMode", "reducedMotion", "tvStaticEffects"],
+      "conflictsWith": [
+        "halloween.components"
+      ],
+      "allowedPlatforms": [
+        "mobile",
+        "desktop",
+        "tablet",
+        "tv"
+      ],
+      "allowedCapabilities": [
+        "lightMode",
+        "reducedMotion",
+        "tvStaticEffects"
+      ],
       "supportsEffects": false,
-      "optionKeys": ["assetPath"]
+      "optionKeys": [
+        "assetPath"
+      ]
     },
     {
       "id": "christmas.lights",
@@ -208,10 +374,19 @@
       "family": "lights",
       "priority": 20,
       "conflictsWith": [],
-      "allowedPlatforms": ["mobile", "desktop", "tablet"],
-      "allowedCapabilities": ["lightMode", "reducedMotion"],
+      "allowedPlatforms": [
+        "mobile",
+        "desktop",
+        "tablet"
+      ],
+      "allowedCapabilities": [
+        "lightMode",
+        "reducedMotion"
+      ],
       "supportsEffects": false,
-      "optionKeys": ["intensity"]
+      "optionKeys": [
+        "intensity"
+      ]
     },
     {
       "id": "christmas.particles",
@@ -219,25 +394,58 @@
       "family": "particles",
       "priority": 20,
       "conflictsWith": [],
-      "allowedPlatforms": ["mobile", "desktop", "tablet"],
-      "allowedCapabilities": ["lightMode", "reducedMotion"],
+      "allowedPlatforms": [
+        "mobile",
+        "desktop",
+        "tablet"
+      ],
+      "allowedCapabilities": [
+        "lightMode",
+        "reducedMotion"
+      ],
       "supportsEffects": false,
-      "optionKeys": ["density", "maxParticles"]
+      "optionKeys": [
+        "density",
+        "maxParticles"
+      ]
     },
     {
       "id": "christmas.typography",
       "family": "typography",
       "themeId": "christmas-2026",
       "priority": 20,
-      "conflictsWith": ["halloween.typography"],
-      "allowedPlatforms": ["mobile", "desktop", "tablet", "tv"],
-      "allowedCapabilities": ["lightMode", "reducedMotion", "tvStaticEffects"],
+      "conflictsWith": [
+        "halloween.typography"
+      ],
+      "allowedPlatforms": [
+        "mobile",
+        "desktop",
+        "tablet",
+        "tv"
+      ],
+      "allowedCapabilities": [
+        "lightMode",
+        "reducedMotion",
+        "tvStaticEffects"
+      ],
       "supportsEffects": true,
       "optionKeys": [],
       "typography": {
-        "pageTitle": { "fontKey": "archivo-black", "weight": 400, "effect": "frost" },
-        "sectionTitle": { "fontKey": "archivo-black", "weight": 400, "effect": "none" },
-        "categoryTitle": { "fontKey": "inter", "weight": 700, "effect": "none" }
+        "pageTitle": {
+          "fontKey": "archivo-black",
+          "weight": 400,
+          "effect": "frost"
+        },
+        "sectionTitle": {
+          "fontKey": "archivo-black",
+          "weight": 400,
+          "effect": "none"
+        },
+        "categoryTitle": {
+          "fontKey": "archivo-black",
+          "weight": 400,
+          "effect": "none"
+        }
       }
     }
   ],
