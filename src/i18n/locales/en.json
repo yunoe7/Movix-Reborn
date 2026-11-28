@@ -6359,6 +6359,10 @@
         "enabledCount": "{{count}} active effects",
         "sceneDescription": "This is a simplified representation of the selected atmosphere.",
         "showTechnical": "View technical details"
+      },
+      "choice": {
+        "selected": "{{count}} selected",
+        "edit": "Choose items"
       }
     }
   },
