@@ -154,7 +154,7 @@
       "typography": {
         "pageTitle": { "fontKey": "creepster", "weight": 400, "effect": "glow" },
         "sectionTitle": { "fontKey": "creepster", "weight": 400, "effect": "none" },
-        "categoryTitle": { "fontKey": "inter", "weight": 700, "effect": "none" }
+        "categoryTitle": { "fontKey": "creepster", "weight": 400, "effect": "none" }
       }
     },
     {
@@ -237,7 +237,7 @@
       "typography": {
         "pageTitle": { "fontKey": "archivo-black", "weight": 400, "effect": "frost" },
         "sectionTitle": { "fontKey": "archivo-black", "weight": 400, "effect": "none" },
-        "categoryTitle": { "fontKey": "inter", "weight": 700, "effect": "none" }
+        "categoryTitle": { "fontKey": "archivo-black", "weight": 400, "effect": "none" }
       }
     }
   ],
