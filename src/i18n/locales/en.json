@@ -6350,6 +6350,15 @@
         "added": "Already added",
         "assetsNote": "Items requiring a graphic file stay disabled until media is configured.",
         "ready": "Preset added to your draft. Enable it after reviewing the preview."
+      },
+      "preview": {
+        "visualTitle": "Your atmosphere preview",
+        "localOnly": "Local simulation",
+        "noActiveTheme": "No active atmosphere",
+        "enableHint": "Enable a theme in “Themes & decorations” to see it here.",
+        "enabledCount": "{{count}} active effects",
+        "sceneDescription": "This is a simplified representation of the selected atmosphere.",
+        "showTechnical": "View technical details"
       }
     }
   },
