@@ -6380,7 +6380,8 @@
         "summary": "Publication summary",
         "changed": "Changes ready to publish",
         "technicalPatch": "Show technical details",
-        "noChangesSimple": "No changes to publish"
+        "noChangesSimple": "No changes to publish",
+        "summaryHint": "{{themes}} theme(s) in draft · Revision {{revision}}"
       }
     }
   },
