@@ -128,12 +128,16 @@ await runScenario({
   const presetButtons = await fr.page.getByRole('button', { name: 'Utiliser ce modèle' }).count();
   const advancedPanels = await fr.page.locator('.admin-decor-advanced').count();
   const closedAdvancedPanels = await fr.page.locator('.admin-decor-advanced:not([open])').count();
+  const familyGroups = await fr.page.locator('.admin-decor-family-group').count();
+  const compatibilityLists = await fr.page.locator('.admin-decor-choice-options:not([open])').count();
   assert.ok(themeText.includes('halloween-2026'));
   assert.ok(themeText.includes('Habillage de l’écran'));
   assert.equal(addThemeLabel, 1);
   assert.equal(presetButtons, 1); // Halloween existe déjà dans la fixture ; Noël reste disponible.
   assert.ok(advancedPanels >= 1);
   assert.equal(closedAdvancedPanels, advancedPanels);
+  assert.ok(familyGroups >= 1);
+  assert.ok(compatibilityLists >= 1);
   await report.screenshot(fr.page, '02-admin-decor-themes-fr', { fullPage: true });
 
   const en = await mountAdmin(report, 'en');
@@ -198,6 +202,7 @@ await runScenario({
 
   await fr.page.locator('#theme-enabled-halloween-2026').click();
   await fr.page.locator('#admin-decor-tab-publish').click();
+  await fr.page.locator('.admin-decor-publish-technical > summary').click();
   const patchText = await fr.page.locator('[data-testid="admin-decor-patch"]').innerText();
   assert.ok(patchText.includes('"enabled": false'));
   const publishButton = fr.page.locator('[data-testid="admin-decor-publish"]');
