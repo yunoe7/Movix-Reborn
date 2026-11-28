@@ -664,3 +664,28 @@
 .admin-decor-choice-options[open] .admin-decor-chips { margin-top:.35rem; }
 .admin-decor-choice-options .admin-decor-chips { max-height:11rem; }
 .admin-decor-choice-field .admin-decor-chip { font-size:.75rem; }
+
+
+/* Navigation visuelle par familles : l'administrateur repère immédiatement où agir. */
+.admin-decor-family-list { display:grid;gap:1.1rem; }
+.admin-decor-family-group { display:grid;gap:.7rem; }
+.admin-decor-family-heading {
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  padding:.2rem .15rem .65rem;border-bottom:1px solid var(--admin-border,rgba(255,255,255,.1));
+}
+.admin-decor-family-heading h4 { margin:0;font-size:.88rem;font-weight:800; }
+.admin-decor-family-heading p { margin:.2rem 0 0;color:var(--admin-muted,rgba(255,255,255,.6));font-size:.72rem; }
+.admin-decor-family-progress {
+  display:grid;place-items:center;min-width:2.4rem;height:2rem;padding:0 .45rem;
+  border:1px solid var(--admin-border,rgba(255,255,255,.14));border-radius:999px;
+  color:var(--admin-muted,rgba(255,255,255,.72));font-size:.75rem;font-weight:750;
+}
+.admin-decor-family-cards { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem; }
+.admin-decor-family-cards .admin-decor-editor { align-content:start;min-width:0; }
+.admin-decor-family-cards .admin-decor-editor:has([data-state="checked"]) { border-color:rgba(52,211,153,.28); }
+.admin-decor-editor-head { min-height:3rem; }
+.admin-decor-editor-head .admin-decor-editor-id { overflow-wrap:anywhere; }
+.admin-decor-editor-actions .admin-decor-inline-toggle { min-width:0; }
+@media(max-width:850px) {
+ .admin-decor-family-cards { grid-template-columns:minmax(0,1fr); }
+}
