@@ -464,3 +464,38 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Réglages techniques repliés par défaut pour garder l'éditeur accessible. */
+.admin-decor-advanced {
+  margin-top: 0.75rem;
+  border: 1px solid var(--admin-border, rgba(255, 255, 255, 0.12));
+  border-radius: 0.75rem;
+  padding: 0.75rem;
+  background: var(--admin-surface-2, rgba(255, 255, 255, 0.025));
+}
+
+.admin-decor-advanced > summary {
+  color: var(--admin-muted, rgba(255, 255, 255, 0.72));
+  font-size: 0.8125rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.admin-decor-advanced[open] > summary {
+  margin-bottom: 0.75rem;
+}
+
+.admin-decor-editor-id {
+  font-size: 0.95rem;
+}
+
+.admin-decor-header .admin-decor-fingerprint[data-state='draft'] {
+  border-color: var(--admin-warning, #fcd34d);
+  color: var(--admin-warning, #fcd34d);
+}
+
+.admin-decor-header .admin-decor-fingerprint[data-state='published'] {
+  border-color: var(--admin-success, #6ee7b7);
+  color: var(--admin-success, #6ee7b7);
+}
