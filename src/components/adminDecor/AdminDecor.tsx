@@ -1073,7 +1073,7 @@ const AdminDecor: React.FC = () => {
           {draft.themes.map((theme) => (
             <div key={theme.id} className="admin-decor-window-theme">
               <div className="admin-decor-subhead">
-                <p>{theme.id}</p>
+                <div><p>{theme.id.startsWith('halloween') ? t('admin.decor.themeName.halloween', 'Halloween') : theme.id.startsWith('christmas') ? t('admin.decor.themeName.christmas', 'Noël') : theme.id}</p><span className="admin-decor-muted">{theme.windows.length === 0 ? t('admin.decor.schedule.always', 'Actif en continu') : t('admin.decor.schedule.windowCount', { count: theme.windows.length, defaultValue: '{{count}} période(s) programmée(s)' })}</span></div>
                 <Button type="button" variant="ghost" size="sm" onClick={() => addWindow(theme.id)} disabled={theme.windows.length >= SEASONAL_THEME_CATALOG.limits.maxWindowsPerTheme}>
                   {t('admin.decor.action.addWindow', 'Ajouter une fenêtre')}
                 </Button>
@@ -1159,13 +1159,17 @@ const AdminDecor: React.FC = () => {
               onChange={(event) => setReason(event.target.value)}
             />
           </SettingsField>
-          <div className="admin-decor-diff">
-            <p className="admin-decor-subhead-title">{t('admin.decor.publish.changes', 'Patch envoyé')}</p>
+          <div className="admin-decor-publish-summary">
+            <p className="admin-decor-subhead-title">{t('admin.decor.publish.summary', 'Résumé de la publication')}</p>
             {isDirty ? (
-              <pre data-testid="admin-decor-patch" aria-label={t('admin.decor.publish.changes', 'Patch envoyé')}>{JSON.stringify(patch, null, 2)}</pre>
+              <AdminStateBlock tone="info" title={t('admin.decor.publish.changed', 'Modifications prêtes à publier')} description={t('admin.decor.publish.summaryHint', { defaultValue: '{{themes}} thème(s) dans le brouillon · Révision {{revision}}', themes: draft.themes.length, revision: base.revision })} />
             ) : (
-              <AdminStateBlock tone="empty" title={t('admin.decor.publish.noChanges', 'Aucune modification locale')} />
+              <AdminStateBlock tone="empty" title={t('admin.decor.publish.noChangesSimple', 'Aucun changement à publier')} />
             )}
+            <details className="admin-decor-advanced admin-decor-publish-technical">
+              <summary>{t('admin.decor.publish.technicalPatch', 'Afficher le détail technique')}</summary>
+              {isDirty && <pre data-testid="admin-decor-patch" aria-label={t('admin.decor.publish.changes', 'Patch envoyé')}>{JSON.stringify(patch, null, 2)}</pre>}
+            </details>
           </div>
           <div className="admin-decor-validations">
             <p className="admin-decor-subhead-title">{t('admin.decor.publish.validation', 'Validation')}</p>
