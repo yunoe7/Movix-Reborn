@@ -1009,7 +1009,6 @@ const AdminDecor: React.FC = () => {
                   />
                   </div>
                 </details>
-                </details>
                 <div className="admin-decor-subhead">
                   <p>{t('admin.decor.themes.decorations', 'Décorations')}</p>
                   <div className="admin-decor-actions">
