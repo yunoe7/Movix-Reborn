@@ -1300,10 +1300,47 @@ const AdminDecor: React.FC = () => {
             <p>{preview.sample}</p>
             <span className="admin-decor-state-pill" data-state="draft">{t('admin.decor.preview.draftBadge', 'Brouillon — non publié')}</span>
           </div>
+          <div className="admin-decor-visual-preview" data-testid="admin-decor-visual-preview">
+            <div className="admin-decor-visual-toolbar">
+              <span>{t('admin.decor.preview.visualTitle', 'Aperçu de votre ambiance')}</span>
+              <span className="admin-decor-state-pill" data-state="draft">{t('admin.decor.preview.localOnly', 'Simulation locale')}</span>
+            </div>
+            {preview.themes.filter((theme) => theme.enabled).length === 0 ? (
+              <div className="admin-decor-visual-empty">
+                <span aria-hidden="true">✨</span>
+                <strong>{t('admin.decor.preview.noActiveTheme', 'Aucune ambiance activée')}</strong>
+                <p>{t('admin.decor.preview.enableHint', 'Activez un thème dans « Thèmes & décorations » pour le voir ici.')}</p>
+              </div>
+            ) : preview.themes.filter((theme) => theme.enabled).map((theme) => {
+              const enabledDecorations = theme.decorations.filter((item) => item.enabled);
+              const activeFamilies = Array.from(new Set(enabledDecorations.map((item) => item.family)));
+              const isHalloween = theme.id.startsWith('halloween');
+              return (
+                <section key={theme.id} className={`admin-decor-visual-scene ${isHalloween ? 'is-halloween' : 'is-christmas'}`}>
+                  <div className="admin-decor-visual-scene-top">
+                    <span aria-hidden="true">{isHalloween ? '🎃' : '🎄'}</span>
+                    <span>{isHalloween ? t('admin.decor.themeName.halloween', 'Halloween') : theme.id.startsWith('christmas') ? t('admin.decor.themeName.christmas', 'Noël') : theme.id}</span>
+                    <span className="admin-decor-visual-count">{t('admin.decor.preview.enabledCount', { count: enabledDecorations.length, defaultValue: '{{count}} effets actifs' })}</span>
+                  </div>
+                  <div className="admin-decor-visual-content">
+                    <p className="admin-decor-visual-eyebrow">{t('admin.decor.preview.sample', 'Contenu neutre')}</p>
+                    <h3>{preview.sample}</h3>
+                    <p>{t('admin.decor.preview.sceneDescription', 'Voici une représentation simplifiée de l’ambiance sélectionnée.')}</p>
+                    <div className="admin-decor-visual-tags">
+                      {activeFamilies.map((family) => <span key={family}>{t(FAMILY_LABELS[family as SeasonalThemeFamily]?.key ?? '', FAMILY_LABELS[family as SeasonalThemeFamily]?.fallback ?? family)}</span>)}
+                    </div>
+                  </div>
+                </section>
+              );
+            })}
+          </div>
           {previewTypography && <SeasonalTypographySample selections={previewTypography} sample={preview.sample} />}
-          <pre className="admin-decor-preview-json" aria-label={t('admin.decor.preview.parameters', 'Paramètres configurés')}>
-            {JSON.stringify({ platform: preview.platform, capabilities: preview.capabilities, at: preview.at, themes: preview.themes, typography: preview.typography }, null, 2)}
-          </pre>
+          <details className="admin-decor-advanced admin-decor-preview-technical">
+            <summary>{t('admin.decor.preview.showTechnical', 'Voir les détails techniques')}</summary>
+            <pre className="admin-decor-preview-json" aria-label={t('admin.decor.preview.parameters', 'Paramètres configurés')}>
+              {JSON.stringify({ platform: preview.platform, capabilities: preview.capabilities, at: preview.at, themes: preview.themes, typography: preview.typography }, null, 2)}
+            </pre>
+          </details>
         </AdminPanel>
       </div>
     );
