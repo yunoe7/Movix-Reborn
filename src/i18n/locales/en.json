@@ -6349,7 +6349,9 @@
       },
       "action": {
         "addTheme": "Add a blank theme"
-      }
+      },
+      "advanced": "Customize settings",
+      "themeAdvanced": "Theme options"
     }
   },
   "download": {
