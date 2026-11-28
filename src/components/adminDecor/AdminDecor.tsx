@@ -956,6 +956,12 @@ const AdminDecor: React.FC = () => {
           {draft.themes.map((theme) => {
             const availableDecoration = SEASONAL_THEME_CATALOG.decorations.some((item) => item.themeId === theme.id
               && !theme.decorations.some((decoration) => decoration.id === item.id));
+            const decorationGroups = (['screenDecor', 'background', 'components', 'lights', 'particles', 'typography'] as SeasonalThemeFamily[])
+              .map((family) => ({
+                family,
+                items: theme.decorations.filter((decoration) => decoration.family === family),
+              }))
+              .filter((group) => group.items.length > 0);
             return (
               <SettingsSection
                 key={theme.id}
@@ -1013,14 +1019,33 @@ const AdminDecor: React.FC = () => {
                 {theme.decorations.length === 0 && (
                   <AdminStateBlock tone="empty" title={t('admin.decor.empty.decorations', 'Aucune décoration')} />
                 )}
-                {theme.decorations.map((decoration) => (
-                  <DecorationEditor
-                    key={decoration.id}
-                    decoration={decoration}
-                    onChange={(fields) => updateDecoration(theme.id, decoration.id, fields)}
-                    onDisable={() => void handleDisableDecoration(decoration.id)}
-                  />
-                ))}
+                <div className="admin-decor-family-list">
+                  {decorationGroups.map((group) => {
+                    const activeCount = group.items.filter((item) => item.enabled).length;
+                    const meta = FAMILY_LABELS[group.family];
+                    return (
+                      <section key={group.family} className="admin-decor-family-group">
+                        <div className="admin-decor-family-heading">
+                          <div>
+                            <h4>{t(meta.key, meta.fallback)}</h4>
+                            <p>{t('admin.decor.family.count', { count: group.items.length, active: activeCount, defaultValue: '{{active}} actif(s) sur {{count}}' })}</p>
+                          </div>
+                          <span className="admin-decor-family-progress" aria-label={t('admin.decor.family.activeCount', { count: activeCount, defaultValue: '{{count}} actifs' })}>{activeCount}/{group.items.length}</span>
+                        </div>
+                        <div className="admin-decor-family-cards">
+                          {group.items.map((decoration) => (
+                            <DecorationEditor
+                              key={decoration.id}
+                              decoration={decoration}
+                              onChange={(fields) => updateDecoration(theme.id, decoration.id, fields)}
+                              onDisable={() => void handleDisableDecoration(decoration.id)}
+                            />
+                          ))}
+                        </div>
+                      </section>
+                    );
+                  })}
+                </div>
               </SettingsSection>
             );
           })}
