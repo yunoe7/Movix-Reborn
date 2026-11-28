@@ -962,32 +962,25 @@ const AdminDecor: React.FC = () => {
 
   const renderSchedule = () => {
     if (!draft) return null;
-    const supportedValuesOf = (Intl as unknown as { supportedValuesOf?: (key: string) => string[] }).supportedValuesOf;
-    const timezones = typeof supportedValuesOf === 'function'
-      ? supportedValuesOf.call(Intl, 'timeZone').slice(0, 40)
-      : FALLBACK_TIMEZONES;
     return (
       <div className="admin-decor-stack">
-        <datalist id="admin-decor-timezones">
-          {timezones.map((zone) => <option key={zone} value={zone} />)}
-        </datalist>
         <AdminPanel
-          eyebrow={t('admin.decor.schedule.eyebrow', 'Dates de diffusion')}
-          title={t('admin.decor.schedule.title', 'Quand afficher les ambiances ?')}
-          description="Sans dates, une ambiance activée peut rester disponible en continu. Ajoute une période pour l’afficher uniquement aux dates choisies."
+          eyebrow="Calendrier"
+          title="Choisir les dates d’affichage"
+          description="Définis quand chaque ambiance doit apparaître. Sans période, une ambiance activée reste disponible en continu."
         >
           {draft.themes.map((theme) => (
             <div key={theme.id} className="admin-decor-window-theme">
               <div className="admin-decor-subhead">
                 <p>{themeName(theme.id)}</p>
-                <Button type="button" variant="ghost" size="sm" onClick={() => addWindow(theme.id)} disabled={theme.windows.length >= SEASONAL_THEME_CATALOG.limits.maxWindowsPerTheme}>
-                  {t('admin.decor.action.addWindow', 'Ajouter une fenêtre')}
+                <Button type="button" variant="outline" size="sm" onClick={() => addWindow(theme.id)} disabled={theme.windows.length >= SEASONAL_THEME_CATALOG.limits.maxWindowsPerTheme}>
+                  Ajouter une période
                 </Button>
               </div>
-              {theme.windows.length === 0 && <p className="admin-decor-muted">{t('admin.decor.empty.windowsTheme', 'Aucune fenêtre : le thème reste actif en continu lorsqu’il est activé.')}</p>}
+              {theme.windows.length === 0 && <p className="admin-decor-muted">Aucune période définie : cette ambiance pourra être affichée toute l’année lorsqu’elle est activée.</p>}
               {theme.windows.map((window, index) => (
                 <div key={`${theme.id}-${index}`} className="admin-decor-window-row">
-                  <SettingsField id={`window-start-${theme.id}-${index}`} label={t('admin.decor.field.start', 'Début (AAAA-MM-JJ)')}>
+                  <SettingsField id={`window-start-${theme.id}-${index}`} label="Date de début">
                     <Input
                       id={`window-start-${theme.id}-${index}`}
                       className="admin-decor-control"
@@ -996,7 +989,7 @@ const AdminDecor: React.FC = () => {
                       onChange={(event) => updateTheme(theme.id, { windows: theme.windows.map((item, i) => i === index ? { ...item, start: event.target.value } : item) })}
                     />
                   </SettingsField>
-                  <SettingsField id={`window-end-${theme.id}-${index}`} label={t('admin.decor.field.end', 'Fin (AAAA-MM-JJ)')}>
+                  <SettingsField id={`window-end-${theme.id}-${index}`} label="Date de fin">
                     <Input
                       id={`window-end-${theme.id}-${index}`}
                       className="admin-decor-control"
@@ -1005,20 +998,21 @@ const AdminDecor: React.FC = () => {
                       onChange={(event) => updateTheme(theme.id, { windows: theme.windows.map((item, i) => i === index ? { ...item, end: event.target.value } : item) })}
                     />
                   </SettingsField>
-                  <SettingsField id={`window-tz-${theme.id}-${index}`} label={t('admin.decor.field.timezone', 'Fuseau horaire')}>
-                    <Input
+                  <SettingsField id={`window-tz-${theme.id}-${index}`} label="Fuseau horaire">
+                    <select
                       id={`window-tz-${theme.id}-${index}`}
                       className="admin-decor-control"
-                      list="admin-decor-timezones"
                       value={window.timezone}
                       onChange={(event) => updateTheme(theme.id, { windows: theme.windows.map((item, i) => i === index ? { ...item, timezone: event.target.value } : item) })}
-                    />
+                    >
+                      {[...new Set([window.timezone, ...FALLBACK_TIMEZONES])].map((zone) => <option key={zone} value={zone}>{zone}</option>)}
+                    </select>
                   </SettingsField>
                   <Button
                     type="button"
                     variant="ghost"
                     size="icon"
-                    aria-label={t('admin.decor.action.removeWindow', 'Retirer la fenêtre')}
+                    aria-label="Supprimer cette période"
                     onClick={() => updateTheme(theme.id, { windows: theme.windows.filter((_, i) => i !== index) })}
                   >
                     <Trash2 aria-hidden="true" />
