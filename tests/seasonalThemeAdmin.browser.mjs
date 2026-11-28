@@ -124,10 +124,13 @@ await runScenario({
 
   await fr.page.locator('#admin-decor-tab-themes').click();
   const themeText = await fr.page.locator('[data-testid="admin-decor"]').innerText();
-  const addThemeLabel = await fr.page.getByRole('button', { name: /Ajouter un thème du catalogue/ }).count();
+  const addThemeLabel = await fr.page.getByRole('button', { name: /Ajouter un thème vierge/ }).count();
+  const presetButtons = await fr.page.getByRole('button', { name: 'Utiliser ce modèle' }).count();
   assert.ok(themeText.includes('halloween-2026'));
   assert.ok(themeText.includes('halloween.screenDecor'));
   assert.equal(addThemeLabel, 1);
+  assert.equal(presetButtons, 2);
+  assert.ok(themeText.includes('Démarrer en un clic'));
   await report.screenshot(fr.page, '02-admin-decor-themes-fr', { fullPage: true });
 
   const en = await mountAdmin(report, 'en');
