@@ -496,6 +496,45 @@ function auditActor(actor) {
   };
 }
 
+/**
+ * Les anciens réglages par défaut laissaient categoryTitle en Inter alors que
+ * pageTitle et sectionTitle utilisaient la police saisonnière. Harmonise
+ * uniquement cette ancienne valeur par défaut ; un choix admin différent est
+ * conservé. La normalisation est en mémoire et sera persistée à la prochaine
+ * publication de configuration.
+ */
+function migrateLegacyCategoryTitleDefaults(config) {
+  const defaults = [
+    { themeId: 'halloween-2026', fontKey: 'creepster' },
+    { themeId: 'christmas-2026', fontKey: 'archivo-black' },
+  ];
+
+  for (const { themeId, fontKey } of defaults) {
+    const theme = config.themes.find((entry) => entry.id === themeId);
+    const decoration = theme?.decorations.find((entry) => entry.id === `${themeId.split('-')[0]}.typography`);
+    const typography = decoration?.typography;
+    const pageTitle = typography?.pageTitle;
+    const sectionTitle = typography?.sectionTitle;
+    const categoryTitle = typography?.categoryTitle;
+
+    if (
+      pageTitle?.fontKey === fontKey
+      && pageTitle.weight === 400
+      && sectionTitle?.fontKey === fontKey
+      && sectionTitle.weight === 400
+      && categoryTitle?.enabled === true
+      && categoryTitle.fontKey === 'inter'
+      && categoryTitle.weight === 700
+      && categoryTitle.effect === 'none'
+    ) {
+      categoryTitle.fontKey = fontKey;
+      categoryTitle.weight = 400;
+    }
+  }
+
+  return config;
+}
+
 function createSeasonalThemeService(options = {}) {
   const {
     pool,
@@ -523,7 +562,7 @@ function createSeasonalThemeService(options = {}) {
       [SETTINGS_ID],
     );
     if (!Array.isArray(rows) || rows.length === 0) return buildDefaultConfig(cat);
-    return parseStoredConfig(rows[0].settings_json, cat);
+    return migrateLegacyCategoryTitleDefaults(parseStoredConfig(rows[0].settings_json, cat));
   }
 
   async function persist(config, actor, action, reason, target) {
