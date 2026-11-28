@@ -1310,12 +1310,12 @@ const AdminDecor: React.FC = () => {
       <div className="admin-decor-stack">
         <AdminPanel
           eyebrow={t('admin.decor.preview.eyebrow', 'Aperçu isolé')}
-          title={t('admin.decor.preview.title', 'Prévisualisation structurelle')}
-          description={t('admin.decor.preview.description', 'Rendu typographique local du brouillon : aucune publication, aucun effet sur les pages publiques, restauration à la fermeture.')}
+          title={t('admin.decor.preview.title', 'Aperçu de votre ambiance')}
+          description={t('admin.decor.preview.description', 'Voyez le résultat de votre brouillon ici. Cet aperçu est privé : il ne change rien au site public et ne publie aucune modification.')}
         >
           <AdminStateBlock tone="info" title={t('admin.decor.preview.notice', 'Aperçu administratif — non public')} description={t('admin.decor.preview.noticeDetail', 'Les polices ci-dessous sont chargées localement depuis le brouillon. Aucune publication ni modification publique n’est effectuée.')} />
-          <div className="admin-decor-fields">
-            <SettingsField id="preview-platform" label={t('admin.decor.field.platform', 'Plateforme')}>
+          <div className="admin-decor-preview-toolbar">
+            <SettingsField id="preview-platform" label={t('admin.decor.preview.device', 'Voir sur quel appareil ?')}>
               <select
                 id="preview-platform"
                 className="admin-decor-control"
@@ -1328,28 +1328,38 @@ const AdminDecor: React.FC = () => {
                 })}
               </select>
             </SettingsField>
-            <SettingsField id="preview-at" label={t('admin.decor.field.at', 'Date de référence (ISO)')}>
-              <Input
-                id="preview-at"
-                className="admin-decor-control"
-                value={previewContext.at}
-                onChange={(event) => setPreviewContext((current) => ({ ...current, at: event.target.value }))}
-              />
-            </SettingsField>
-            <FlagCheckboxes
-              id="preview-capabilities"
-              label={t('admin.decor.field.capabilities', 'Capacités')}
-              values={Object.fromEntries(previewContext.capabilities.map((item) => [item, true]))}
-              allowed={SEASONAL_THEME_CAPABILITIES}
-              labels={CAPABILITY_LABELS}
-              onChange={(next) => setPreviewContext((current) => ({
-                ...current,
-                capabilities: Object.entries(next).filter(([, enabled]) => enabled).map(([key]) => key),
-              }))}
-            />
+            <div className="admin-decor-preview-date">
+              <span>{t('admin.decor.preview.currentDate', 'Date utilisée pour l’aperçu')}</span>
+              <strong>{new Date(previewContext.at).toLocaleString(i18n.language === 'en' ? 'en-GB' : 'fr-FR')}</strong>
+            </div>
           </div>
+          <details className="admin-decor-advanced admin-decor-preview-options">
+            <summary>{t('admin.decor.preview.moreOptions', 'Autres options de simulation')}</summary>
+            <div className="admin-decor-fields">
+              <SettingsField id="preview-at" label={t('admin.decor.preview.customDate', 'Tester une autre date')}>
+                <Input
+                  id="preview-at"
+                  className="admin-decor-control"
+                  type="datetime-local"
+                  value={previewContext.at.slice(0, 16)}
+                  onChange={(event) => setPreviewContext((current) => ({ ...current, at: event.target.value ? new Date(event.target.value).toISOString() : current.at }))}
+                />
+              </SettingsField>
+              <FlagCheckboxes
+                id="preview-capabilities"
+                label={t('admin.decor.preview.conditions', 'Conditions d’affichage')}
+                values={Object.fromEntries(previewContext.capabilities.map((item) => [item, true]))}
+                allowed={SEASONAL_THEME_CAPABILITIES}
+                labels={CAPABILITY_LABELS}
+                onChange={(next) => setPreviewContext((current) => ({
+                  ...current,
+                  capabilities: Object.entries(next).filter(([, enabled]) => enabled).map(([key]) => key),
+                }))}
+              />
+            </div>
+          </details>
           <div className="admin-decor-preview-sample">
-            <p className="admin-decor-preview-kicker">{t('admin.decor.preview.sample', 'Contenu neutre')}</p>
+            <p className="admin-decor-preview-kicker">{t('admin.decor.preview.sample', 'Exemple de titre')}</p>
             <p>{preview.sample}</p>
             <span className="admin-decor-state-pill" data-state="draft">{t('admin.decor.preview.draftBadge', 'Brouillon — non publié')}</span>
           </div>
