@@ -6349,7 +6349,9 @@
       },
       "action": {
         "addTheme": "Ajouter un thème vierge"
-      }
+      },
+      "advanced": "Personnaliser les réglages",
+      "themeAdvanced": "Options du thème"
     }
   },
   "download": {
