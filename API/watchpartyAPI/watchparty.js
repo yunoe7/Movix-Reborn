@@ -265,9 +265,6 @@ const WATCHPARTY_ROOMS_FILE = path.join(CACHE_DIR, 'watchparty-rooms.json');
 const WATCHPARTY_ROOMS_JOURNAL = path.join(CACHE_DIR, 'watchparty-rooms.journal.ndjson');
 const CACHE_LOCK_FILE = path.join(CACHE_DIR, '.watchparty.lock');
 const CACHE_LOCK_STALE_MS = 10 * 60_000;
-// Railway peut réutiliser le même PID dans deux conteneurs partageant le volume.
-const CACHE_LOCK_OWNER = (process.env.RAILWAY_DEPLOYMENT_ID || 'local') + ':' + uuidv4();
-const CACHE_LOCK_HANDOVER_WAIT_MS = 30_000;
 const ROOM_SNAPSHOT_VERSION = 3;
 const JOURNAL_COMPACTION_THRESHOLD = 50;
 const SEQUENCE_WINDOW = 1000;
@@ -403,38 +400,45 @@ async function acquireCacheLock() {
     try {
       const handle = await fsp.open(CACHE_LOCK_FILE, 'wx', 0o600);
       try {
-        await handle.writeFile(JSON.stringify({ pid: process.pid, token, owner: CACHE_LOCK_OWNER, createdAt: Date.now() }), 'utf-8');
+        await handle.writeFile(JSON.stringify({
+          pid: process.pid,
+          token,
+          createdAt: Date.now()
+        }), 'utf-8');
         await handle.sync();
-      } finally { await handle.close(); }
+      } finally {
+        await handle.close();
+      }
       await syncDirectory(CACHE_DIR);
       cacheLockToken = token;
       return;
     } catch (error) {
       if (error.code !== 'EEXIST') throw error;
       const existing = await readCacheLock();
-      if (!existing?.token) throw new Error('Verrou WatchParty présent mais illisible; nouvelle tentative nécessaire.');
-      if (existing.owner === CACHE_LOCK_OWNER) throw new Error('Une autre initialisation de cette instance utilise déjà le cache WatchParty.');
-      // Les PID ne sont pas globaux entre conteneurs : attendre le handover Railway.
-      const lockAge = Date.now() - Number(existing.createdAt || 0);
-      const handoverWait = lockAge >= CACHE_LOCK_STALE_MS ? 0 : CACHE_LOCK_HANDOVER_WAIT_MS;
-      const deadline = Date.now() + handoverWait;
-      while (Date.now() < deadline) {
-        await new Promise((resolve) => setTimeout(resolve, 500));
-        const current = await readCacheLock();
-        if (!current || current.token !== existing.token) break;
+      if (existing && existing.pid !== process.pid && isProcessAlive(existing.pid)) {
+        throw new Error(
+          `WATCHPARTY_CACHE_DIR est déjà utilisé par le PID ${existing.pid}. ` +
+          'La WatchParty est mono-instance : utilisez un répertoire de cache distinct ' +
+          'ou arrêtez la première instance.'
+        );
       }
-      const current = await readCacheLock();
-      if (current?.token === existing.token) {
-        const age = Date.now() - Number(existing.createdAt || 0);
-        if (!Number.isFinite(age) || age < handoverWait) throw new Error('Le verrou WatchParty appartient encore à une instance précédente; handover non terminé.');
-        // Ne récupérer que le token initialement observé pour éviter de supprimer un nouveau verrou.
+      // Lock périmé : PID mort, contenu illisible ou processus terminé depuis
+      // plus de CACHE_LOCK_STALE_MS. On ne supprime que notre propre verrou.
+      try {
+        if (existing?.token && existing.token !== token && isProcessAlive(existing.pid)
+            && Date.now() - Number(existing.createdAt) < CACHE_LOCK_STALE_MS) {
+          throw new Error('lock actif');
+        }
         await fsp.unlink(CACHE_LOCK_FILE);
         await syncDirectory(CACHE_DIR);
+      } catch (cleanupError) {
+        throw new Error(`Impossible de libérer le verrou WatchParty: ${cleanupError.message}`);
       }
     }
   }
   throw new Error('Verrou WatchParty indisponible après deux tentatives.');
 }
+
 async function releaseCacheLock() {
   if (!cacheLockToken) return;
   const existing = await readCacheLock();

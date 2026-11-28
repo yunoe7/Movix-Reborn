@@ -328,6 +328,22 @@ function TypographyEditor({
   );
 }
 
+function decorationDisplayName(id: string, family: SeasonalThemeFamily): string {
+  const suffix = id.split('.').slice(1).join('.');
+  const names: Record<string, string> = {
+    screenDecor: 'Habillage de l’écran',
+    background: 'Arrière-plan',
+    'background.fog': 'Brume',
+    'background.snow': 'Neige',
+    components: 'Éléments de l’interface',
+    lights: 'Lumières',
+    'lights.candles': 'Lumières de bougies',
+    particles: 'Particules animées',
+    typography: 'Style des titres',
+  };
+  return names[suffix] || names[family] || suffix || family;
+}
+
 function DecorationEditor({
   decoration,
   onChange,
@@ -347,7 +363,7 @@ function DecorationEditor({
     <div className="admin-decor-editor" data-testid={`admin-decor-decoration-${decoration.id}`}>
       <div className="admin-decor-editor-head">
         <div className="min-w-0">
-          <p className="admin-decor-editor-id">{decorationName(decoration.id)}</p>
+          <p className="admin-decor-editor-id">{decorationDisplayName(decoration.id, decoration.family)}</p>
           <p className="admin-decor-muted">{t(family.key, family.fallback)} · {decoration.enabled ? 'Activé dans le brouillon' : 'Désactivé'}</p>
         </div>
         <div className="admin-decor-editor-actions">
@@ -365,10 +381,10 @@ function DecorationEditor({
       </div>
 
       <details className="admin-decor-advanced">
-        <summary>Réglages avancés (facultatifs)</summary>
+        <summary>{t('admin.decor.advanced', 'Personnaliser les réglages')}</summary>
         <p className="admin-decor-muted">Tu peux laisser ces options telles quelles pour une utilisation normale.</p>
         <div className="admin-decor-fields">
-        <SettingsField id={`decor-priority-${decoration.id}`} label={t('admin.decor.field.priority', 'Priorité')}>
+          <SettingsField id={`decor-priority-${decoration.id}`} label={t('admin.decor.field.priority', 'Priorité')}>
           <Input
             id={`decor-priority-${decoration.id}`}
             className="admin-decor-control"
@@ -726,6 +742,42 @@ const AdminDecor: React.FC = () => {
     }
   }, [base, busy, confirm, describeError, load, t]);
 
+  const applyThemePreset = useCallback((themeId: string) => {
+    const catalogTheme = SEASONAL_THEME_CATALOG.themes.find((item) => item.id === themeId);
+    if (!catalogTheme) return;
+    updateDraft((next) => {
+      if (next.themes.some((item) => item.id === themeId)) return;
+      const decorations = SEASONAL_THEME_CATALOG.decorations
+        .filter((item) => item.themeId === themeId)
+        .map((item) => {
+          const decoration = makeDecoration(item);
+          // Les éléments qui nécessitent un fichier média restent désactivés :
+          // le catalogue ne fournit pas encore d'outil d'import d'assets.
+          decoration.enabled = !item.optionKeys.includes('assetPath');
+          if (decoration.family === 'typography') {
+            const festiveFont = themeId === 'halloween-2026' ? 'creepster' : 'archivo-black';
+            decoration.typography = {
+              pageTitle: { enabled: true, fontKey: festiveFont, weight: 400, effect: themeId === 'halloween-2026' ? 'glow' : 'frost' },
+              sectionTitle: { enabled: true, fontKey: festiveFont, weight: 400, effect: 'none' },
+              categoryTitle: { enabled: true, fontKey: 'inter', weight: 700, effect: 'none' },
+            };
+          }
+          return decoration;
+        });
+      next.themes.push({
+        id: catalogTheme.id,
+        enabled: true,
+        priority: catalogTheme.priority,
+        platforms: allFlags(SEASONAL_THEME_PLATFORMS),
+        capabilities: allFlags(SEASONAL_THEME_CAPABILITIES),
+        windows: [],
+        decorations,
+      });
+    });
+    setTab('themes');
+    toast.success(t('admin.decor.preset.ready', 'Modèle ajouté au brouillon. Vérifiez l’aperçu avant publication.'));
+  }, [updateDraft, t]);
+
   const addTheme = useCallback(() => {
     const available = SEASONAL_THEME_CATALOG.themes.find((item) => !draft?.themes.some((theme) => theme.id === item.id));
     if (!available) return;
@@ -870,9 +922,40 @@ const AdminDecor: React.FC = () => {
           title={t('admin.decor.themes.title', 'Mes ambiances')}
           description="Active un thème et choisis simplement les éléments visuels à afficher. Plusieurs ambiances peuvent être préparées, mais seules celles activées et publiées seront visibles."
           action={<Button type="button" variant="outline" size="sm" onClick={addTheme} disabled={busy !== null || SEASONAL_THEME_CATALOG.themes.every((item) => draft.themes.some((theme) => theme.id === item.id))}>
-            <Palette aria-hidden="true" /> {t('admin.decor.action.addTheme', 'Ajouter un thème du catalogue')}
+            <Palette aria-hidden="true" /> {t('admin.decor.action.addTheme', 'Ajouter un thème vierge')}
           </Button>}
         >
+          <div className="admin-decor-presets" aria-label={t('admin.decor.preset.title', 'Démarrage rapide')}>
+            <div className="admin-decor-presets-heading">
+              <div>
+                <p className="admin-decor-subhead-title">{t('admin.decor.preset.title', 'Démarrer en un clic')}</p>
+                <p className="admin-decor-muted">{t('admin.decor.preset.description', 'Choisissez une ambiance préconfigurée. Tout reste en brouillon jusqu’à votre publication.')}</p>
+              </div>
+            </div>
+            <div className="admin-decor-preset-grid">
+              <article className="admin-decor-preset-card" data-preset="halloween">
+                <span className="admin-decor-preset-icon" aria-hidden="true">🎃</span>
+                <div>
+                  <h3>{t('admin.decor.preset.halloween', 'Halloween')}</h3>
+                  <p>{t('admin.decor.preset.halloweenDescription', 'Typographie horrifique, lumières et atmosphère sombre.')}</p>
+                </div>
+                <Button type="button" size="sm" variant="outline" onClick={() => applyThemePreset('halloween-2026')} disabled={busy !== null || draft.themes.some((theme) => theme.id === 'halloween-2026')}>
+                  {draft.themes.some((theme) => theme.id === 'halloween-2026') ? t('admin.decor.preset.added', 'Déjà ajouté') : t('admin.decor.preset.use', 'Utiliser ce modèle')}
+                </Button>
+              </article>
+              <article className="admin-decor-preset-card" data-preset="christmas">
+                <span className="admin-decor-preset-icon" aria-hidden="true">🎄</span>
+                <div>
+                  <h3>{t('admin.decor.preset.christmas', 'Noël')}</h3>
+                  <p>{t('admin.decor.preset.christmasDescription', 'Typographie festive, neige et ambiance lumineuse.')}</p>
+                </div>
+                <Button type="button" size="sm" variant="outline" onClick={() => applyThemePreset('christmas-2026')} disabled={busy !== null || draft.themes.some((theme) => theme.id === 'christmas-2026')}>
+                  {draft.themes.some((theme) => theme.id === 'christmas-2026') ? t('admin.decor.preset.added', 'Déjà ajouté') : t('admin.decor.preset.use', 'Utiliser ce modèle')}
+                </Button>
+              </article>
+            </div>
+            <p className="admin-decor-muted">{t('admin.decor.preset.assetsNote', 'Les décorations nécessitant un fichier graphique restent désactivées tant qu’aucun asset n’est configuré.')}</p>
+          </div>
           {draft.themes.length === 0 && <AdminStateBlock tone="empty" title={t('admin.decor.empty.themes', 'Aucun thème dans le brouillon')} />}
           {draft.themes.map((theme) => {
             const availableDecoration = SEASONAL_THEME_CATALOG.decorations.some((item) => item.themeId === theme.id
@@ -882,7 +965,7 @@ const AdminDecor: React.FC = () => {
                 key={theme.id}
                 id={`admin-decor-theme-${theme.id}`}
                 icon={Palette}
-                title={themeName(theme.id)}
+                title={theme.id.startsWith('halloween') ? t('admin.decor.themeName.halloween', 'Halloween') : theme.id.startsWith('christmas') ? t('admin.decor.themeName.christmas', 'Noël') : theme.id}
                 description={t('admin.decor.themes.sectionDescription', { defaultValue: '{{count}} décoration(s) configurée(s)', count: theme.decorations.length })}
                 className="admin-decor-theme"
               >
@@ -893,10 +976,11 @@ const AdminDecor: React.FC = () => {
                   checked={theme.enabled}
                   onCheckedChange={(enabled) => updateTheme(theme.id, { enabled })}
                 />
-                <details className="admin-decor-advanced">
-                  <summary>Options avancées du thème</summary>
+                <details className="admin-decor-advanced admin-decor-theme-advanced">
+                  <summary>{t('admin.decor.themeAdvanced', 'Options du thème')}</summary>
+                  <p className="admin-decor-muted">Les réglages avancés sont facultatifs pour une utilisation normale.</p>
                   <div className="admin-decor-fields">
-                  <SettingsField id={`theme-priority-${theme.id}`} label={t('admin.decor.field.priority', 'Priorité')}>
+                    <SettingsField id={`theme-priority-${theme.id}`} label={t('admin.decor.field.priority', 'Priorité')}>
                     <Input
                       id={`theme-priority-${theme.id}`}
                       className="admin-decor-control"
