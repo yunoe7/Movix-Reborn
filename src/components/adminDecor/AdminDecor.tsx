@@ -272,7 +272,7 @@ function TypographyEditor({
                 aria-label={t(categoryMeta.key, categoryMeta.fallback)}
               >
                 {SEASONAL_THEME_FONTS.map((item) => (
-                  <option key={item.key} value={item.key}>{item.family} ({item.key})</option>
+                  <option key={item.key} value={item.key}>{item.family}</option>
                 ))}
               </select>
             </SettingsField>
@@ -796,10 +796,10 @@ const AdminDecor: React.FC = () => {
           </Button>}
         >
           <div className="admin-decor-stats">
-            <AdminStatCard testId="admin-decor-stat-themes" label={t('admin.decor.dashboard.themesConfigured', 'Thèmes configurés')} value={String(summary.themesConfigured)} icon={Palette} />
-            <AdminStatCard testId="admin-decor-stat-active" label={t('admin.decor.dashboard.themesActive', 'Thèmes actifs')} value={String(summary.themesActive)} icon={CheckCircle2} caption={`${summary.themesPublished} ${t('admin.decor.dashboard.published', 'publiés')}`} />
-            <AdminStatCard testId="admin-decor-stat-decorations" label={t('admin.decor.dashboard.decorations', 'Décorations activées')} value={String(summary.decorationsEnabled)} icon={Sparkles} />
-            <AdminStatCard testId="admin-decor-stat-revision" label={t('admin.decor.dashboard.revision', 'Révision')} value={String(summary.revision)} icon={Save} caption={dateLabel(summary.lastPublication)} />
+            <AdminStatCard testId="admin-decor-stat-themes" label={t('admin.decor.dashboard.themesConfigured', 'Ambiances disponibles')} value={String(summary.themesConfigured)} icon={Palette} />
+            <AdminStatCard testId="admin-decor-stat-active" label={t('admin.decor.dashboard.themesActive', 'Ambiances visibles')} value={String(summary.themesActive)} icon={CheckCircle2} caption={`${summary.themesPublished} ${t('admin.decor.dashboard.published', 'publiés')}`} />
+            <AdminStatCard testId="admin-decor-stat-decorations" label={t('admin.decor.dashboard.decorations', 'Éléments activés')} value={String(summary.decorationsEnabled)} icon={Sparkles} />
+            <AdminStatCard testId="admin-decor-stat-revision" label={t('admin.decor.dashboard.revision', 'Dernière publication')} value={String(summary.revision)} icon={Save} caption={dateLabel(summary.lastPublication)} />
           </div>
           <div className="admin-decor-services">
             <AdminServiceRow label="Synchronisation" detail={status.subscribed ? 'Connectée' : 'État non confirmé'} healthy={status.subscribed} />
@@ -889,7 +889,7 @@ const AdminDecor: React.FC = () => {
                 <ToggleRow
                   id={`theme-enabled-${theme.id}`}
                   label={t('admin.decor.field.enabled', 'Activé')}
-                  description={t('admin.decor.themes.enableHint', 'Un thème désactivé n’est jamais sélectionné par le résolveur.')}
+                  description={t('admin.decor.themes.enableHint', 'Active cette ambiance pour qu’elle puisse être affichée après publication.')}
                   checked={theme.enabled}
                   onCheckedChange={(enabled) => updateTheme(theme.id, { enabled })}
                 />
@@ -1042,8 +1042,8 @@ const AdminDecor: React.FC = () => {
           description="Vérifie le résumé ci-dessous. La publication rendra les changements visibles sur Movix sans redéploiement."
         >
           <div className="admin-decor-publish-meta">
-            <span>{t('admin.decor.publish.loadedRevision', 'Révision chargée')} : <strong>{base.revision}</strong></span>
-            <span>{t('admin.decor.publish.draftRevision', 'Révision locale')} : <strong>{draft.revision}</strong></span>
+            <span>{t('admin.decor.publish.loadedRevision', 'Dernière publication chargée')} : <strong>{base.revision}</strong></span>
+            <span>{t('admin.decor.publish.draftRevision', 'Dernière publication locale')} : <strong>{draft.revision}</strong></span>
             <span data-state={isDirty ? 'draft' : 'published'} className="admin-decor-state-pill">
               {isDirty ? t('admin.decor.state.draft', 'Brouillon') : t('admin.decor.state.published', 'Publié')}
             </span>
@@ -1147,7 +1147,7 @@ const AdminDecor: React.FC = () => {
               <table className="admin-decor-table">
                 <thead><tr>
                   <th>{t('admin.decor.field.date', 'Date')}</th>
-                  <th>{t('admin.decor.field.revision', 'Révision')}</th>
+                  <th>{t('admin.decor.field.revision', 'Dernière publication')}</th>
                   <th>{t('admin.decor.field.admin', 'Administrateur')}</th>
                   <th>{t('admin.decor.field.reason', 'Motif')}</th>
                 </tr></thead>
@@ -1213,7 +1213,7 @@ const AdminDecor: React.FC = () => {
           title={t('admin.decor.preview.title', 'Prévisualisation structurelle')}
           description={t('admin.decor.preview.description', 'Rendu typographique local du brouillon : aucune publication, aucun effet sur les pages publiques, restauration à la fermeture.')}
         >
-          <AdminStateBlock tone="info" title={t('admin.decor.preview.notice', 'Aperçu administratif — non public')} description={t('admin.decor.preview.noticeDetail', 'Les polices ci-dessous sont chargées localement depuis le brouillon. Aucune publication ni modification publique n’est effectuée.')} />
+          <AdminStateBlock tone="info" title={t('admin.decor.preview.notice', 'Aperçu privé : rien ne sera publié')} description={t('admin.decor.preview.noticeDetail', 'Les polices ci-dessous sont chargées localement depuis le brouillon. Aucune publication ni modification publique n’est effectuée.')} />
           <div className="admin-decor-fields">
             <SettingsField id="preview-platform" label={t('admin.decor.field.platform', 'Plateforme')}>
               <select
@@ -1268,7 +1268,7 @@ const AdminDecor: React.FC = () => {
           <p className="admin-panel-eyebrow">{t('admin.decor.header.eyebrow', 'Console Décoratif')}</p>
           <h2 className="admin-panel-title">{t('admin.decor.header.title', 'Studio Décoratif')}</h2>
           <p className="admin-panel-description">Crée une ambiance, choisis ce qui apparaît, vérifie l’aperçu puis publie. Tes changements restent privés tant que tu ne les publies pas.</p>
-          <p className="admin-decor-muted">1. Choisis Halloween ou Noël · 2. Active les éléments souhaités · 3. Prévisualise puis publie.</p>
+          <p className="admin-decor-muted">1. Choisis une ambiance · 2. Active ses éléments · 3. Programme les dates · 4. Vérifie l’aperçu · 5. Publie.</p>
         </div>
         <span className="admin-decor-fingerprint" data-state={isDirty ? 'draft' : 'published'}>{isDirty ? 'Modifications non publiées' : 'Configuration enregistrée'}</span>
       </div>
