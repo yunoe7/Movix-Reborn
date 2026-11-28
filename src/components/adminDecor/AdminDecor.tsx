@@ -179,6 +179,23 @@ function FlagCheckboxes({
   );
 }
 
+function catalogOptionLabel(value: string): string {
+  const parts = value.split('.');
+  const theme = parts[0] === 'halloween' ? 'Halloween' : parts[0] === 'christmas' ? 'Noël' : parts[0];
+  const names: Record<string, string> = {
+    screenDecor: 'Habillage de l’écran',
+    background: 'Arrière-plan',
+    fog: 'Brume',
+    snow: 'Neige',
+    components: 'Éléments de l’interface',
+    lights: 'Lumières',
+    candles: 'Bougies',
+    particles: 'Particules',
+    typography: 'Style des titres',
+  };
+  return `${theme} · ${names[parts.slice(1).join('.')] || names[parts[1]] || parts.slice(1).join(' · ')}`;
+}
+
 function IdListCheckboxes({
   id,
   label,
@@ -192,6 +209,7 @@ function IdListCheckboxes({
   options: string[];
   onChange: (next: string[]) => void;
 }) {
+  const { t } = useTranslation();
   const toggle = (value: string) => onChange(
     values.includes(value) ? values.filter((item) => item !== value) : [...values, value],
   );
@@ -208,7 +226,7 @@ function IdListCheckboxes({
               checked={values.includes(option)}
               onChange={() => toggle(option)}
             />
-            <span>{option}</span>
+            <span>{t('admin.decor.catalogOption.' + option, catalogOptionLabel(option))}</span>
           </label>
         ))}
       </div>
