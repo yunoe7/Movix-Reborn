@@ -6380,7 +6380,8 @@
         "summary": "Résumé de la publication",
         "changed": "Modifications prêtes à publier",
         "technicalPatch": "Afficher le détail technique",
-        "noChangesSimple": "Aucun changement à publier"
+        "noChangesSimple": "Aucun changement à publier",
+        "summaryHint": "{{themes}} thème(s) dans le brouillon · Révision {{revision}}"
       }
     }
   },
