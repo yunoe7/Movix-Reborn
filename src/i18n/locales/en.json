@@ -6363,6 +6363,24 @@
       "choice": {
         "selected": "{{count}} selected",
         "edit": "Choose items"
+      },
+      "family": {
+        "count": "{{active}} active out of {{count}}",
+        "activeCount": "{{count}} active"
+      },
+      "schedule": {
+        "always": "Always active",
+        "windowCount": "{{count}} scheduled period(s)",
+        "themeLabel": {
+          "halloween": "Halloween",
+          "christmas": "Christmas"
+        }
+      },
+      "publish": {
+        "summary": "Publication summary",
+        "changed": "Changes ready to publish",
+        "technicalPatch": "Show technical details",
+        "noChangesSimple": "No changes to publish"
       }
     }
   },
