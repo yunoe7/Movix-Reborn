@@ -501,3 +501,31 @@
 @media (prefers-reduced-motion: reduce) {
   .admin-decor-preset-card, .admin-decor-presets { scroll-behavior: auto; }
 }
+
+
+/* L'éditeur courant reste léger ; les options techniques sont repliées. */
+.admin-decor-advanced {
+  margin-top: .75rem;
+  border-top: 1px solid var(--admin-border, rgba(255,255,255,.1));
+  padding-top: .65rem;
+}
+.admin-decor-advanced > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  gap: .5rem;
+  color: var(--admin-muted, rgba(255,255,255,.7));
+  font-size: .8125rem;
+  font-weight: 650;
+  cursor: pointer;
+  list-style-position: inside;
+}
+.admin-decor-advanced > summary:hover { color: var(--admin-text, #fff); }
+.admin-decor-advanced[open] > summary { margin-bottom: .5rem; color: var(--admin-text, #fff); }
+.admin-decor-editor-id { font-size: .95rem; }
+.admin-decor-editor-actions { flex-wrap: wrap; }
+@media (max-width: 560px) {
+  .admin-decor-editor-head { align-items: center; }
+  .admin-decor-editor-actions { justify-content: flex-end; }
+  .admin-decor-advanced > summary { width: 100%; }
+}
