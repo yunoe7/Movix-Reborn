@@ -479,8 +479,6 @@ function DecorationEditor({
         </div>
       )}
 
-      </details>
-
       {decoration.family === 'typography' && (
         <TypographyEditor
           decoration={decoration}
