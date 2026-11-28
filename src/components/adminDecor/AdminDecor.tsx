@@ -802,9 +802,8 @@ const AdminDecor: React.FC = () => {
             <AdminStatCard testId="admin-decor-stat-revision" label={t('admin.decor.dashboard.revision', 'Révision')} value={String(summary.revision)} icon={Save} caption={dateLabel(summary.lastPublication)} />
           </div>
           <div className="admin-decor-services">
-            <AdminServiceRow label={t('admin.decor.status.channel', 'Canal de publication')} detail={status.channel} healthy={status.subscribed} />
-            <AdminServiceRow label={t('admin.decor.status.failClosed', 'Lecture fail-closed')} detail={status.failClosed ? t('admin.decor.status.on', 'Activée') : t('admin.decor.status.off', 'Désactivée')} healthy={!status.failClosed} />
-            <AdminServiceRow label={t('admin.decor.status.localRevision', 'Révision locale')} detail={String(status.localRevision)} healthy={status.localRevision === draft.revision} />
+            <AdminServiceRow label="Synchronisation" detail={status.subscribed ? 'Connectée' : 'État non confirmé'} healthy={status.subscribed} />
+            <AdminServiceRow label="Configuration" detail={`Version ${summary.revision}`} healthy={status.localRevision === draft.revision} />
           </div>
           <div className="admin-decor-notice">
             <AdminStateBlock
@@ -812,7 +811,7 @@ const AdminDecor: React.FC = () => {
               title={summary.emergency
                 ? t('admin.decor.emergency.active', 'Arrêt d’urgence actif')
                 : t('admin.decor.emergency.inactive', 'Arrêt d’urgence inactif')}
-              description={t('admin.decor.status.syncHint', 'Le canal signale l’abonnement du worker courant ; la synchronisation de chaque worker n’est pas mesurée par cette API.')}
+              description={summary.emergency ? 'Le décor est masqué sur le site.' : 'Le système est prêt à afficher les ambiances publiées.'}
             />
             <p className="admin-decor-sync-label" data-state={summary.syncState}>{syncLabel}</p>
           </div>
@@ -821,7 +820,7 @@ const AdminDecor: React.FC = () => {
         <AdminPanel
           eyebrow={t('admin.decor.dashboard.scheduleEyebrow', 'Calendrier')}
           title={t('admin.decor.dashboard.upcoming', 'Prochaines programmations')}
-          description={t('admin.decor.dashboard.timezoneHint', 'Le contrat backend stocke des dates calendaires et un fuseau explicite, pas d’heure locale implicite.')}
+          description="Les périodes pendant lesquelles une ambiance doit apparaître."
         >
           {summary.upcomingWindows.length === 0 ? (
             <AdminStateBlock tone="empty" title={t('admin.decor.empty.windows', 'Aucune programmation à venir')} />
@@ -841,12 +840,12 @@ const AdminDecor: React.FC = () => {
         <AdminPanel
           eyebrow={t('admin.decor.emergency.eyebrow', 'Sécurité')}
           title={t('admin.decor.emergency.title', 'Arrêt d’urgence global')}
-          description={t('admin.decor.emergency.description', 'Commande distincte de la désactivation d’un thème : elle désactive toutes les familles et bloque les publications.')}
+          description="Masque immédiatement toutes les décorations du site. À utiliser uniquement en cas de problème."
         >
           <AdminStateBlock
             tone={draft.emergencyDisable ? 'warning' : 'info'}
-            title={t('admin.decor.emergency.consequences', 'Conséquences')}
-            description={t('admin.decor.emergency.consequencesDetail', 'Toutes les décorations sont désactivées sur tous les workers ; une publication est refusée tant que l’urgence reste active.')}
+            title={draft.emergencyDisable ? 'Toutes les décorations sont arrêtées' : 'Tout fonctionne normalement'}
+            description={draft.emergencyDisable ? 'Aucune ambiance ne sera visible tant que le système reste arrêté.' : 'Le site peut afficher les ambiances publiées.'}
           />
           <div className="admin-decor-actions">
             <Button type="button" variant="destructive" onClick={() => void handleEmergency(true)} disabled={busy !== null || draft.emergencyDisable}>
@@ -855,9 +854,7 @@ const AdminDecor: React.FC = () => {
             <Button type="button" variant="outline" onClick={() => void handleEmergency(false)} disabled={busy !== null || !draft.emergencyDisable}>
               <RefreshCw aria-hidden="true" /> {t('admin.decor.action.emergencyOff', 'Réactiver')}
             </Button>
-            <Button type="button" variant="ghost" onClick={() => void handleInvalidate()} disabled={busy !== null}>
-              {t('admin.decor.action.invalidate', 'Invalidater le cache')}
-            </Button>
+            <details className="admin-decor-advanced"><summary>Outils techniques</summary><Button type="button" variant="ghost" onClick={() => void handleInvalidate()} disabled={busy !== null}>{t('admin.decor.action.invalidate', 'Actualiser la synchronisation')}</Button></details>
           </div>
         </AdminPanel>
       </div>
@@ -1159,7 +1156,7 @@ const AdminDecor: React.FC = () => {
                     <tr key={entry.id}>
                       <td>{dateLabel(entry.changedAt)}</td>
                       <td>{entry.config.revision}</td>
-                      <td>{entry.changedBy || '—'}</td>
+                      <td>{entry.changedBy ? `Administrateur ···${String(entry.changedBy).slice(-4)}` : 'Administrateur'}</td>
                       <td>{entry.reason || '—'}</td>
                     </tr>
                   ))}
@@ -1191,10 +1188,10 @@ const AdminDecor: React.FC = () => {
                   {auditRows.map((entry) => (
                     <tr key={entry.id}>
                       <td>{dateLabel(entry.createdAt)}</td>
-                      <td>{entry.action}</td>
-                      <td>{entry.adminId || '—'}</td>
-                      <td>{entry.target || '—'}</td>
-                      <td><code>{JSON.stringify(entry.details)}</code></td>
+                      <td>{({ 'settings.publish': 'Publication', 'settings.emergency_disable': 'Arrêt d’urgence activé', 'settings.emergency_enable': 'Arrêt d’urgence désactivé', 'decoration.disable': 'Décoration désactivée' } as Record<string, string>)[entry.action] || 'Modification des réglages'}</td>
+                      <td>{entry.adminId ? `Administrateur ···${String(entry.adminId).slice(-4)}` : 'Administrateur'}</td>
+                      <td>{entry.target?.includes('seasonal_theme_settings') ? 'Configuration globale' : 'Élément décoratif'}</td>
+                      <td>{typeof entry.details?.reason === 'string' ? entry.details.reason : 'Modification enregistrée'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -1231,12 +1228,13 @@ const AdminDecor: React.FC = () => {
                 })}
               </select>
             </SettingsField>
-            <SettingsField id="preview-at" label={t('admin.decor.field.at', 'Date de référence (ISO)')}>
+            <SettingsField id="preview-at" label="Date de l’aperçu">
               <Input
                 id="preview-at"
                 className="admin-decor-control"
-                value={previewContext.at}
-                onChange={(event) => setPreviewContext((current) => ({ ...current, at: event.target.value }))}
+                type="datetime-local"
+                value={previewContext.at.slice(0, 16)}
+                onChange={(event) => setPreviewContext((current) => ({ ...current, at: new Date(event.target.value).toISOString() }))}
               />
             </SettingsField>
             <FlagCheckboxes
@@ -1257,9 +1255,7 @@ const AdminDecor: React.FC = () => {
             <span className="admin-decor-state-pill" data-state="draft">{t('admin.decor.preview.draftBadge', 'Brouillon — non publié')}</span>
           </div>
           {previewTypography && <SeasonalTypographySample selections={previewTypography} sample={preview.sample} />}
-          <pre className="admin-decor-preview-json" aria-label={t('admin.decor.preview.parameters', 'Paramètres configurés')}>
-            {JSON.stringify({ platform: preview.platform, capabilities: preview.capabilities, at: preview.at, themes: preview.themes, typography: preview.typography }, null, 2)}
-          </pre>
+          <details className="admin-decor-advanced"><summary>Afficher les informations techniques (facultatif)</summary><pre className="admin-decor-preview-json" aria-label="Détails techniques">{JSON.stringify({ platform: preview.platform, capabilities: preview.capabilities, at: preview.at, themes: preview.themes, typography: preview.typography }, null, 2)}</pre></details>
         </AdminPanel>
       </div>
     );
