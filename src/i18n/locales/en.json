@@ -5451,8 +5451,14 @@
     "banError": "Error while banning",
     "unbanError": "Error while unbanning",
     "genericError": "Error",
-    "whatsNew": { "title": "What's new management", "description": "Publish announcements visible to users" },
-    "releaseNotes": { "title": "Release notes", "description": "Write new features and fixes" },
+    "whatsNew": {
+      "title": "What's new management",
+      "description": "Publish announcements visible to users"
+    },
+    "releaseNotes": {
+      "title": "Release notes",
+      "description": "Write new features and fixes"
+    },
     "commentsLoadError": "Unable to load comments.",
     "bansLoadError": "Unable to load bans.",
     "commentActionError": "Error while performing this comment action.",
@@ -6328,7 +6334,28 @@
       "tab.schedule": "Scheduling",
       "tab.publish": "Publishing",
       "tab.history": "History & audit",
-      "tab.preview": "Preview"
+      "tab.preview": "Preview",
+      "preset": {
+        "title": "Start in one click",
+        "description": "Choose a ready-made atmosphere. Everything stays in draft until you publish.",
+        "halloween": "Halloween",
+        "halloweenDescription": "Horror typography, lighting and a dark atmosphere.",
+        "christmas": "Christmas",
+        "christmasDescription": "Festive typography, snow and warm lighting.",
+        "use": "Use this preset",
+        "added": "Already added",
+        "assetsNote": "Decorations that require a graphic file stay disabled until an asset is configured.",
+        "ready": "Preset added to your draft. Review the preview before publishing."
+      },
+      "action": {
+        "addTheme": "Add a blank theme"
+      },
+      "advanced": "Customize settings",
+      "themeAdvanced": "Theme options",
+      "themeName": {
+        "halloween": "Halloween",
+        "christmas": "Christmas"
+      }
     }
   },
   "download": {
