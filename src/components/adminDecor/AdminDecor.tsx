@@ -179,19 +179,18 @@ function FlagCheckboxes({
   );
 }
 
-function catalogOptionLabel(value: string): string {
+function catalogOptionLabel(value: string, language = 'fr'): string {
   const parts = value.split('.');
-  const theme = parts[0] === 'halloween' ? 'Halloween' : parts[0] === 'christmas' ? 'Noël' : parts[0];
-  const names: Record<string, string> = {
-    screenDecor: 'Habillage de l’écran',
-    background: 'Arrière-plan',
-    fog: 'Brume',
-    snow: 'Neige',
-    components: 'Éléments de l’interface',
-    lights: 'Lumières',
-    candles: 'Bougies',
-    particles: 'Particules',
-    typography: 'Style des titres',
+  const english = language.toLowerCase().startsWith('en');
+  const theme = parts[0] === 'halloween' ? 'Halloween' : parts[0] === 'christmas' ? (english ? 'Christmas' : 'Noël') : parts[0];
+  const names: Record<string, string> = english ? {
+    screenDecor: 'Screen decoration', background: 'Background', fog: 'Fog', snow: 'Snow',
+    components: 'Interface elements', lights: 'Lights', candles: 'Candles',
+    particles: 'Particles', typography: 'Title style',
+  } : {
+    screenDecor: 'Habillage de l’écran', background: 'Arrière-plan', fog: 'Brume', snow: 'Neige',
+    components: 'Éléments de l’interface', lights: 'Lumières', candles: 'Bougies',
+    particles: 'Particules', typography: 'Style des titres',
   };
   return `${theme} · ${names[parts.slice(1).join('.')] || names[parts[1]] || parts.slice(1).join(' · ')}`;
 }
@@ -209,7 +208,7 @@ function IdListCheckboxes({
   options: string[];
   onChange: (next: string[]) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const toggle = (value: string) => onChange(
     values.includes(value) ? values.filter((item) => item !== value) : [...values, value],
   );
@@ -218,7 +217,7 @@ function IdListCheckboxes({
       <legend>{label}</legend>
       <div className="admin-decor-choice-summary">
         <span>{t('admin.decor.choice.selected', { count: values.length, defaultValue: '{{count}} sélectionné(s)' })}</span>
-        {values.length > 0 && <span className="admin-decor-choice-current">{values.slice(0, 2).map(catalogOptionLabel).join(' · ')}{values.length > 2 ? '…' : ''}</span>}
+        {values.length > 0 && <span className="admin-decor-choice-current">{values.slice(0, 2).map((value) => catalogOptionLabel(value, i18n.language)).join(' · ')}{values.length > 2 ? '…' : ''}</span>}
       </div>
       <details className="admin-decor-choice-options">
         <summary>{t('admin.decor.choice.edit', 'Choisir les éléments')}</summary>
@@ -232,7 +231,7 @@ function IdListCheckboxes({
                 checked={values.includes(option)}
                 onChange={() => toggle(option)}
               />
-              <span>{t('admin.decor.catalogOption.' + option, catalogOptionLabel(option))}</span>
+              <span>{t('admin.decor.catalogOption.' + option, catalogOptionLabel(option, i18n.language))}</span>
             </label>
           ))}
         </div>
