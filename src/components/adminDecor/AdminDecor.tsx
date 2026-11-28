@@ -957,8 +957,10 @@ const AdminDecor: React.FC = () => {
                   checked={theme.enabled}
                   onCheckedChange={(enabled) => updateTheme(theme.id, { enabled })}
                 />
-                <div className="admin-decor-fields">
-                  <SettingsField id={`theme-priority-${theme.id}`} label={t('admin.decor.field.priority', 'Priorité')}>
+                <details className="admin-decor-advanced admin-decor-theme-advanced">
+                  <summary>{t('admin.decor.themeAdvanced', 'Options du thème')}</summary>
+                  <div className="admin-decor-fields">
+                    <SettingsField id={`theme-priority-${theme.id}`} label={t('admin.decor.field.priority', 'Priorité')}>
                     <Input
                       id={`theme-priority-${theme.id}`}
                       className="admin-decor-control"
@@ -986,6 +988,7 @@ const AdminDecor: React.FC = () => {
                     onChange={(capabilities) => updateTheme(theme.id, { capabilities })}
                   />
                 </div>
+                </details>
                 <div className="admin-decor-subhead">
                   <p>{t('admin.decor.themes.decorations', 'Décorations')}</p>
                   <Button type="button" variant="ghost" size="sm" onClick={() => addDecoration(theme.id)} disabled={!availableDecoration}>
