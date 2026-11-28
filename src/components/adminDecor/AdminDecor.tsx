@@ -52,7 +52,6 @@ import {
   cloneSeasonalThemeConfig,
   mergeSeasonalThemeRemote,
   sameSeasonalThemeConfig,
-  seasonalThemeFingerprint,
   summarizeSeasonalThemeConfig,
   validateSeasonalThemeDraft,
 } from './seasonalThemeForm';
@@ -928,9 +927,19 @@ const AdminDecor: React.FC = () => {
                 </div>
                 <div className="admin-decor-subhead">
                   <p>{t('admin.decor.themes.decorations', 'Décorations')}</p>
-                  <Button type="button" variant="ghost" size="sm" onClick={() => addDecoration(theme.id)} disabled={!availableDecoration}>
-                    {t('admin.decor.action.addDecoration', 'Ajouter une décoration du catalogue')}
-                  </Button>
+                  <div className="admin-decor-actions">
+                    <Button type="button" variant="outline" size="sm" onClick={() => updateDraft((next) => {
+                      const target = next.themes.find((item) => item.id === theme.id);
+                      if (target) { target.enabled = true; target.decorations.forEach((item) => { item.enabled = true; }); }
+                    })}>Activer l’ambiance complète</Button>
+                    <Button type="button" variant="ghost" size="sm" onClick={() => updateDraft((next) => {
+                      const target = next.themes.find((item) => item.id === theme.id);
+                      if (target) { target.enabled = false; target.decorations.forEach((item) => { item.enabled = false; }); }
+                    })}>Tout désactiver</Button>
+                    <Button type="button" variant="ghost" size="sm" onClick={() => addDecoration(theme.id)} disabled={!availableDecoration}>
+                      {t('admin.decor.action.addDecoration', 'Ajouter une décoration')}
+                    </Button>
+                  </div>
                 </div>
                 {theme.decorations.length === 0 && (
                   <AdminStateBlock tone="empty" title={t('admin.decor.empty.decorations', 'Aucune décoration')} />
