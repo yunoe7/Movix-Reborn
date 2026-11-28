@@ -788,9 +788,9 @@ const AdminDecor: React.FC = () => {
     return (
       <div className="admin-decor-stack">
         <AdminPanel
-          eyebrow={t('admin.decor.dashboard.eyebrow', 'État réel')}
-          title={t('admin.decor.dashboard.title', 'Tableau de bord décoratif')}
-          description={t('admin.decor.dashboard.description', 'Valeurs lues depuis les endpoints admin, sans donnée simulée.')}
+          eyebrow={t('admin.decor.dashboard.eyebrow', 'Vue d’ensemble')}
+          title={t('admin.decor.dashboard.title', 'État du Studio Décoratif')}
+          description="Retrouve ici les ambiances actives, les prochaines dates et l’état général du système."
           action={<Button type="button" variant="outline" size="sm" onClick={() => void load()} disabled={busy !== null}>
             <RefreshCw aria-hidden="true" /> {t('admin.decor.action.refresh', 'Actualiser')}
           </Button>}
@@ -869,9 +869,9 @@ const AdminDecor: React.FC = () => {
     return (
       <div className="admin-decor-stack">
         <AdminPanel
-          eyebrow={t('admin.decor.themes.eyebrow', 'Catalogue fermé')}
-          title={t('admin.decor.themes.title', 'Thèmes et décorations')}
-          description={t('admin.decor.themes.description', 'Le backend n’accepte que les identifiants du catalogue : création et renommage libres indisponibles. Plusieurs thèmes peuvent coexister.')}
+          eyebrow={t('admin.decor.themes.eyebrow', 'Créer une ambiance')}
+          title={t('admin.decor.themes.title', 'Mes ambiances')}
+          description="Active un thème et choisis simplement les éléments visuels à afficher. Plusieurs ambiances peuvent être préparées, mais seules celles activées et publiées seront visibles."
           action={<Button type="button" variant="outline" size="sm" onClick={addTheme} disabled={busy !== null || SEASONAL_THEME_CATALOG.themes.every((item) => draft.themes.some((theme) => theme.id === item.id))}>
             <Palette aria-hidden="true" /> {t('admin.decor.action.addTheme', 'Ajouter un thème du catalogue')}
           </Button>}
@@ -896,7 +896,9 @@ const AdminDecor: React.FC = () => {
                   checked={theme.enabled}
                   onCheckedChange={(enabled) => updateTheme(theme.id, { enabled })}
                 />
-                <div className="admin-decor-fields">
+                <details className="admin-decor-advanced">
+                  <summary>Options avancées du thème</summary>
+                  <div className="admin-decor-fields">
                   <SettingsField id={`theme-priority-${theme.id}`} label={t('admin.decor.field.priority', 'Priorité')}>
                     <Input
                       id={`theme-priority-${theme.id}`}
@@ -924,7 +926,8 @@ const AdminDecor: React.FC = () => {
                     labels={CAPABILITY_LABELS}
                     onChange={(capabilities) => updateTheme(theme.id, { capabilities })}
                   />
-                </div>
+                  </div>
+                </details>
                 <div className="admin-decor-subhead">
                   <p>{t('admin.decor.themes.decorations', 'Décorations')}</p>
                   <div className="admin-decor-actions">
@@ -972,9 +975,9 @@ const AdminDecor: React.FC = () => {
           {timezones.map((zone) => <option key={zone} value={zone} />)}
         </datalist>
         <AdminPanel
-          eyebrow={t('admin.decor.schedule.eyebrow', 'Programmation')}
-          title={t('admin.decor.schedule.title', 'Fenêtres avec fuseau explicite')}
-          description={t('admin.decor.schedule.description', 'Le backend valide AAAA-MM-JJ et un fuseau IANA. Aucune date locale n’est interprétée sans fuseau.')}
+          eyebrow={t('admin.decor.schedule.eyebrow', 'Dates de diffusion')}
+          title={t('admin.decor.schedule.title', 'Quand afficher les ambiances ?')}
+          description="Sans dates, une ambiance activée peut rester disponible en continu. Ajoute une période pour l’afficher uniquement aux dates choisies."
         >
           {draft.themes.map((theme) => (
             <div key={theme.id} className="admin-decor-window-theme">
@@ -1037,9 +1040,9 @@ const AdminDecor: React.FC = () => {
     return (
       <div className="admin-decor-stack">
         <AdminPanel
-          eyebrow={t('admin.decor.publish.eyebrow', 'Publication contrôlée')}
-          title={t('admin.decor.publish.title', 'Changements et confirmation')}
-          description={t('admin.decor.publish.description', 'Le patch est comparé à la révision chargée. Rien n’est envoyé avant votre confirmation explicite.')}
+          eyebrow={t('admin.decor.publish.eyebrow', 'Mise en ligne')}
+          title={t('admin.decor.publish.title', 'Publier mes changements')}
+          description="Vérifie le résumé ci-dessous. La publication rendra les changements visibles sur Movix sans redéploiement."
         >
           <div className="admin-decor-publish-meta">
             <span>{t('admin.decor.publish.loadedRevision', 'Révision chargée')} : <strong>{base.revision}</strong></span>
@@ -1267,8 +1270,9 @@ const AdminDecor: React.FC = () => {
       <div className="admin-decor-header">
         <div>
           <p className="admin-panel-eyebrow">{t('admin.decor.header.eyebrow', 'Console Décoratif')}</p>
-          <h2 className="admin-panel-title">{t('admin.decor.header.title', 'Système décoratif global')}</h2>
-          <p className="admin-panel-description">{t('admin.decor.header.description', 'Créer, programmer, prévisualiser et publier les thèmes et décorations sans redéploiement.')}</p>
+          <h2 className="admin-panel-title">{t('admin.decor.header.title', 'Studio Décoratif')}</h2>
+          <p className="admin-panel-description">Crée une ambiance, choisis ce qui apparaît, vérifie l’aperçu puis publie. Tes changements restent privés tant que tu ne les publies pas.</p>
+          <p className="admin-decor-muted">1. Choisis Halloween ou Noël · 2. Active les éléments souhaités · 3. Prévisualise puis publie.</p>
         </div>
         <span className="admin-decor-fingerprint" data-state={isDirty ? 'draft' : 'published'}>{isDirty ? 'Modifications non publiées' : 'Configuration enregistrée'}</span>
       </div>
