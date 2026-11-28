@@ -5451,8 +5451,14 @@
     "banError": "Erreur lors du bannissement",
     "unbanError": "Erreur lors du débannissement",
     "genericError": "Erreur",
-    "whatsNew": { "title": "Gestion des nouveautés", "description": "Publier les annonces visibles par les utilisateurs" },
-    "releaseNotes": { "title": "Notes de version", "description": "Rédiger les nouveautés et corrections" },
+    "whatsNew": {
+      "title": "Gestion des nouveautés",
+      "description": "Publier les annonces visibles par les utilisateurs"
+    },
+    "releaseNotes": {
+      "title": "Notes de version",
+      "description": "Rédiger les nouveautés et corrections"
+    },
     "commentsLoadError": "Impossible de charger les commentaires.",
     "bansLoadError": "Impossible de charger les bannissements.",
     "commentActionError": "Erreur lors de cette action sur le commentaire.",
@@ -6328,7 +6334,23 @@
       "tab.schedule": "Programmation",
       "tab.publish": "Publication",
       "tab.history": "Historique & audit",
-      "tab.preview": "Aperçu"
+      "tab.preview": "Aperçu",
+      "advanced": "Personnaliser les réglages",
+      "themeAdvanced": "Options avancées du thème",
+      "themeName": {
+        "halloween": "Halloween",
+        "christmas": "Noël"
+      },
+      "preset": {
+        "title": "Démarrer en un clic",
+        "description": "Choisissez une ambiance prête à personnaliser. Rien ne sera publié sans votre confirmation.",
+        "halloweenDescription": "Ambiance sombre, titres horrifiques et lumières.",
+        "christmasDescription": "Ambiance festive, neige et titres élégants.",
+        "use": "Utiliser ce modèle",
+        "added": "Déjà ajouté",
+        "assetsNote": "Les éléments nécessitant un fichier graphique restent désactivés tant que le média n’est pas configuré.",
+        "ready": "Modèle ajouté au brouillon. Activez-le après avoir vérifié l’aperçu."
+      }
     }
   },
   "download": {
