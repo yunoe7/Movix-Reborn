@@ -415,7 +415,8 @@ async function acquireCacheLock() {
       if (!existing?.token) throw new Error('Verrou WatchParty présent mais illisible; nouvelle tentative nécessaire.');
       if (existing.owner === CACHE_LOCK_OWNER) throw new Error('Une autre initialisation de cette instance utilise déjà le cache WatchParty.');
       // Les PID ne sont pas globaux entre conteneurs : attendre le handover Railway.
-      const handoverWait = existing.owner ? CACHE_LOCK_HANDOVER_WAIT_MS : CACHE_LOCK_STALE_MS;
+      const lockAge = Date.now() - Number(existing.createdAt || 0);
+      const handoverWait = lockAge >= CACHE_LOCK_STALE_MS ? 0 : CACHE_LOCK_HANDOVER_WAIT_MS;
       const deadline = Date.now() + handoverWait;
       while (Date.now() < deadline) {
         await new Promise((resolve) => setTimeout(resolve, 500));
