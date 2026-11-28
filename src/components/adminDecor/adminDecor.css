@@ -504,3 +504,35 @@
 @media(prefers-reduced-motion:reduce) {
  .admin-decor-preset-card { scroll-behavior:auto; }
 }
+
+
+/* Aperçu visuel local : illustration pédagogique, distincte du rendu public. */
+.admin-decor-visual-preview {
+  display:grid;
+  gap:.75rem;
+  margin:1rem 0;
+  padding:1rem;
+  border:1px solid var(--admin-border,rgba(255,255,255,.13));
+  border-radius:1rem;
+  background:var(--admin-surface-2,rgba(255,255,255,.025));
+}
+.admin-decor-visual-toolbar { display:flex;align-items:center;justify-content:space-between;gap:.75rem;font-size:.875rem;font-weight:700; }
+.admin-decor-visual-empty { display:grid;justify-items:center;gap:.35rem;padding:2rem 1rem;text-align:center;border:1px dashed var(--admin-border,rgba(255,255,255,.18));border-radius:.85rem; }
+.admin-decor-visual-empty > span { font-size:1.75rem; }
+.admin-decor-visual-empty p { margin:0;color:var(--admin-muted,rgba(255,255,255,.65));font-size:.82rem; }
+.admin-decor-visual-scene { overflow:hidden;border:1px solid rgba(255,255,255,.16);border-radius:.9rem;background:#17121b;color:#fff; }
+.admin-decor-visual-scene.is-halloween { background:radial-gradient(ellipse at 85% 5%,rgba(255,105,24,.24),transparent 42%),linear-gradient(135deg,#17101f,#09090e 72%); }
+.admin-decor-visual-scene.is-christmas { background:radial-gradient(ellipse at 85% 5%,rgba(83,190,154,.2),transparent 42%),linear-gradient(135deg,#10251f,#090f12 72%); }
+.admin-decor-visual-scene-top { display:flex;align-items:center;gap:.55rem;padding:.7rem 1rem;border-bottom:1px solid rgba(255,255,255,.12);font-size:.82rem;font-weight:700; }
+.admin-decor-visual-count { margin-left:auto;color:rgba(255,255,255,.65);font-size:.72rem;font-weight:500; }
+.admin-decor-visual-content { padding:clamp(1.25rem,4vw,2.5rem); }
+.admin-decor-visual-eyebrow { margin:0 0 .45rem;color:rgba(255,255,255,.62);font-size:.72rem;text-transform:uppercase;letter-spacing:.12em; }
+.admin-decor-visual-content h3 { margin:0;color:#fff;font-size:clamp(1.35rem,4vw,2rem);font-weight:800;line-height:1.2; }
+.admin-decor-visual-content > p:not(.admin-decor-visual-eyebrow) { margin:.6rem 0 1rem;color:rgba(255,255,255,.72);font-size:.85rem; }
+.admin-decor-visual-tags { display:flex;flex-wrap:wrap;gap:.45rem; }
+.admin-decor-visual-tags span { padding:.3rem .6rem;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:rgba(255,255,255,.07);font-size:.72rem; }
+.admin-decor-preview-technical { margin-top:.5rem; }
+@media(max-width:560px) {
+ .admin-decor-visual-toolbar { align-items:flex-start;flex-direction:column; }
+ .admin-decor-visual-count { margin-left:auto; }
+}
