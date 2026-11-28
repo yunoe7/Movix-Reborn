@@ -5451,8 +5451,14 @@
     "banError": "Erreur lors du bannissement",
     "unbanError": "Erreur lors du débannissement",
     "genericError": "Erreur",
-    "whatsNew": { "title": "Gestion des nouveautés", "description": "Publier les annonces visibles par les utilisateurs" },
-    "releaseNotes": { "title": "Notes de version", "description": "Rédiger les nouveautés et corrections" },
+    "whatsNew": {
+      "title": "Gestion des nouveautés",
+      "description": "Publier les annonces visibles par les utilisateurs"
+    },
+    "releaseNotes": {
+      "title": "Notes de version",
+      "description": "Rédiger les nouveautés et corrections"
+    },
     "commentsLoadError": "Impossible de charger les commentaires.",
     "bansLoadError": "Impossible de charger les bannissements.",
     "commentActionError": "Erreur lors de cette action sur le commentaire.",
@@ -6328,7 +6334,22 @@
       "tab.schedule": "Programmation",
       "tab.publish": "Publication",
       "tab.history": "Historique & audit",
-      "tab.preview": "Aperçu"
+      "tab.preview": "Aperçu",
+      "preset": {
+        "title": "Démarrer en un clic",
+        "description": "Choisissez une ambiance préconfigurée. Tout reste en brouillon jusqu’à votre publication.",
+        "halloween": "Halloween",
+        "halloweenDescription": "Typographie horrifique, lumières et atmosphère sombre.",
+        "christmas": "Noël",
+        "christmasDescription": "Typographie festive, neige et ambiance lumineuse.",
+        "use": "Utiliser ce modèle",
+        "added": "Déjà ajouté",
+        "assetsNote": "Les décorations nécessitant un fichier graphique restent désactivées tant qu’aucun asset n’est configuré.",
+        "ready": "Modèle ajouté au brouillon. Vérifiez l’aperçu avant publication."
+      },
+      "action": {
+        "addTheme": "Ajouter un thème vierge"
+      }
     }
   },
   "download": {
