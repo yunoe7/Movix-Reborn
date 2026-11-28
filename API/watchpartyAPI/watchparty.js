@@ -7,6 +7,7 @@ import crypto from 'crypto';
 import fs from 'fs';
 import { promises as fsp } from 'fs';
 import path from 'path';
+import os from 'os';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import { isPauseVotePassed } from './voteMajority.mjs';
@@ -264,7 +265,7 @@ const CACHE_DIR = process.env.WATCHPARTY_CACHE_DIR
 const WATCHPARTY_ROOMS_FILE = path.join(CACHE_DIR, 'watchparty-rooms.json');
 const WATCHPARTY_ROOMS_JOURNAL = path.join(CACHE_DIR, 'watchparty-rooms.journal.ndjson');
 const CACHE_LOCK_FILE = path.join(CACHE_DIR, '.watchparty.lock');
-const CACHE_LOCK_STALE_MS = 10 * 60_000;
+const CACHE_LOCK_INSTANCE = os.hostname();
 const ROOM_SNAPSHOT_VERSION = 3;
 const JOURNAL_COMPACTION_THRESHOLD = 50;
 const SEQUENCE_WINDOW = 1000;
@@ -402,6 +403,7 @@ async function acquireCacheLock() {
       try {
         await handle.writeFile(JSON.stringify({
           pid: process.pid,
+          instanceId: CACHE_LOCK_INSTANCE,
           token,
           createdAt: Date.now()
         }), 'utf-8');
@@ -415,20 +417,30 @@ async function acquireCacheLock() {
     } catch (error) {
       if (error.code !== 'EEXIST') throw error;
       const existing = await readCacheLock();
-      if (existing && existing.pid !== process.pid && isProcessAlive(existing.pid)) {
+      // Railway remplace les conteneurs en conservant le volume. Les PID sont
+      // isolés par conteneur et peuvent donc être réutilisés (souvent PID 1).
+      // Un PID n'est comparable que si le verrou appartient à cette instance.
+      // Les anciens verrous sans instanceId sont considérés comme hérités sur
+      // Railway ; en local, on conserve la détection des processus concurrents.
+      const existingInstance = typeof existing?.instanceId === 'string'
+        ? existing.instanceId
+        : null;
+      const sameInstance = existingInstance
+        ? existingInstance === CACHE_LOCK_INSTANCE
+        : !process.env.RAILWAY_ENVIRONMENT_ID || existing?.pid === process.pid;
+
+      if (sameInstance && existing?.token && existing.pid !== process.pid
+          && isProcessAlive(existing.pid)) {
         throw new Error(
           `WATCHPARTY_CACHE_DIR est déjà utilisé par le PID ${existing.pid}. ` +
           'La WatchParty est mono-instance : utilisez un répertoire de cache distinct ' +
           'ou arrêtez la première instance.'
         );
       }
-      // Lock périmé : PID mort, contenu illisible ou processus terminé depuis
-      // plus de CACHE_LOCK_STALE_MS. On ne supprime que notre propre verrou.
+
+      // Un verrou d'une autre instance Railway est périmé pour ce conteneur.
+      // Sur la même instance, un verrou n'est conservé que si son PID vit encore.
       try {
-        if (existing?.token && existing.token !== token && isProcessAlive(existing.pid)
-            && Date.now() - Number(existing.createdAt) < CACHE_LOCK_STALE_MS) {
-          throw new Error('lock actif');
-        }
         await fsp.unlink(CACHE_LOCK_FILE);
         await syncDirectory(CACHE_DIR);
       } catch (cleanupError) {
