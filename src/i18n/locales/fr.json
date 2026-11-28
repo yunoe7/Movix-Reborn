@@ -6358,7 +6358,15 @@
         "enableHint": "Activez un thème dans « Thèmes & décorations » pour le voir ici.",
         "enabledCount": "{{count}} effets actifs",
         "sceneDescription": "Voici une représentation simplifiée de l’ambiance sélectionnée.",
-        "showTechnical": "Voir les détails techniques"
+        "showTechnical": "Voir les détails techniques",
+        "title": "Aperçu de votre ambiance",
+        "description": "Voyez le résultat de votre brouillon ici. Cet aperçu est privé : il ne change rien au site public et ne publie aucune modification.",
+        "device": "Voir sur quel appareil ?",
+        "currentDate": "Date utilisée pour l’aperçu",
+        "moreOptions": "Autres options de simulation",
+        "customDate": "Tester une autre date",
+        "conditions": "Conditions d’affichage",
+        "sample": "Exemple de titre"
       },
       "choice": {
         "selected": "{{count}} sélectionné(s)",
