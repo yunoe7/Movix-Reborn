@@ -6337,24 +6337,64 @@
       "tab.preview": "Aperçu",
       "preset": {
         "title": "Démarrer en un clic",
-        "description": "Choisissez une ambiance préconfigurée. Tout reste en brouillon jusqu’à votre publication.",
+        "description": "Choisissez une ambiance prête à personnaliser. Rien ne sera publié sans votre confirmation.",
         "halloween": "Halloween",
-        "halloweenDescription": "Typographie horrifique, lumières et atmosphère sombre.",
+        "halloweenDescription": "Ambiance sombre, titres horrifiques et lumières.",
         "christmas": "Noël",
-        "christmasDescription": "Typographie festive, neige et ambiance lumineuse.",
+        "christmasDescription": "Ambiance festive, neige et titres élégants.",
         "use": "Utiliser ce modèle",
         "added": "Déjà ajouté",
-        "assetsNote": "Les décorations nécessitant un fichier graphique restent désactivées tant qu’aucun asset n’est configuré.",
-        "ready": "Modèle ajouté au brouillon. Vérifiez l’aperçu avant publication."
+        "assetsNote": "Les éléments nécessitant un fichier graphique restent désactivés tant que le média n’est pas configuré.",
+        "ready": "Modèle ajouté au brouillon. Activez-le après avoir vérifié l’aperçu."
       },
       "action": {
         "addTheme": "Ajouter un thème vierge"
       },
       "advanced": "Personnaliser les réglages",
-      "themeAdvanced": "Options du thème",
+      "themeAdvanced": "Options avancées du thème",
       "themeName": {
         "halloween": "Halloween",
         "christmas": "Noël"
+      },
+      "preview": {
+        "visualTitle": "Aperçu de votre ambiance",
+        "localOnly": "Simulation locale",
+        "noActiveTheme": "Aucune ambiance activée",
+        "enableHint": "Activez un thème dans « Thèmes & décorations » pour le voir ici.",
+        "enabledCount": "{{count}} effets actifs",
+        "sceneDescription": "Voici une représentation simplifiée de l’ambiance sélectionnée.",
+        "showTechnical": "Voir les détails techniques",
+        "title": "Aperçu de votre ambiance",
+        "description": "Voyez le résultat de votre brouillon ici. Cet aperçu est privé : il ne change rien au site public et ne publie aucune modification.",
+        "device": "Voir sur quel appareil ?",
+        "currentDate": "Date utilisée pour l’aperçu",
+        "moreOptions": "Autres options de simulation",
+        "customDate": "Tester une autre date",
+        "conditions": "Conditions d’affichage",
+        "sample": "Exemple de titre"
+      },
+      "choice": {
+        "selected": "{{count}} sélectionné(s)",
+        "edit": "Choisir les éléments"
+      },
+      "family": {
+        "count": "{{active}} actif(s) sur {{count}}",
+        "activeCount": "{{count}} actifs"
+      },
+      "schedule": {
+        "always": "Actif en continu",
+        "windowCount": "{{count}} période(s) programmée(s)",
+        "themeLabel": {
+          "halloween": "Halloween",
+          "christmas": "Noël"
+        }
+      },
+      "publish": {
+        "summary": "Résumé de la publication",
+        "changed": "Modifications prêtes à publier",
+        "technicalPatch": "Afficher le détail technique",
+        "noChangesSimple": "Aucun changement à publier",
+        "summaryHint": "{{themes}} thème(s) dans le brouillon · Révision {{revision}}"
       }
     }
   },

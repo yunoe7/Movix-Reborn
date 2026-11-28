@@ -6337,24 +6337,64 @@
       "tab.preview": "Preview",
       "preset": {
         "title": "Start in one click",
-        "description": "Choose a ready-made atmosphere. Everything stays in draft until you publish.",
+        "description": "Choose a ready-to-customize atmosphere. Nothing is published without your confirmation.",
         "halloween": "Halloween",
-        "halloweenDescription": "Horror typography, lighting and a dark atmosphere.",
+        "halloweenDescription": "Dark atmosphere, spooky titles and lighting.",
         "christmas": "Christmas",
-        "christmasDescription": "Festive typography, snow and warm lighting.",
+        "christmasDescription": "Festive atmosphere, snow and elegant titles.",
         "use": "Use this preset",
         "added": "Already added",
-        "assetsNote": "Decorations that require a graphic file stay disabled until an asset is configured.",
-        "ready": "Preset added to your draft. Review the preview before publishing."
+        "assetsNote": "Items requiring a graphic file stay disabled until media is configured.",
+        "ready": "Preset added to your draft. Enable it after reviewing the preview."
       },
       "action": {
         "addTheme": "Add a blank theme"
       },
       "advanced": "Customize settings",
-      "themeAdvanced": "Theme options",
+      "themeAdvanced": "Advanced theme options",
       "themeName": {
         "halloween": "Halloween",
         "christmas": "Christmas"
+      },
+      "preview": {
+        "visualTitle": "Your atmosphere preview",
+        "localOnly": "Local simulation",
+        "noActiveTheme": "No active atmosphere",
+        "enableHint": "Enable a theme in “Themes & decorations” to see it here.",
+        "enabledCount": "{{count}} active effects",
+        "sceneDescription": "This is a simplified representation of the selected atmosphere.",
+        "showTechnical": "View technical details",
+        "title": "Preview your atmosphere",
+        "description": "See how your draft looks here. This preview is private: it does not change the public site or publish anything.",
+        "device": "Preview on which device?",
+        "currentDate": "Date used for this preview",
+        "moreOptions": "More simulation options",
+        "customDate": "Try another date",
+        "conditions": "Display conditions",
+        "sample": "Sample heading"
+      },
+      "choice": {
+        "selected": "{{count}} selected",
+        "edit": "Choose items"
+      },
+      "family": {
+        "count": "{{active}} active out of {{count}}",
+        "activeCount": "{{count}} active"
+      },
+      "schedule": {
+        "always": "Always active",
+        "windowCount": "{{count}} scheduled period(s)",
+        "themeLabel": {
+          "halloween": "Halloween",
+          "christmas": "Christmas"
+        }
+      },
+      "publish": {
+        "summary": "Publication summary",
+        "changed": "Changes ready to publish",
+        "technicalPatch": "Show technical details",
+        "noChangesSimple": "No changes to publish",
+        "summaryHint": "{{themes}} theme(s) in draft · Revision {{revision}}"
       }
     }
   },

@@ -124,17 +124,21 @@ await runScenario({
 
   await fr.page.locator('#admin-decor-tab-themes').click();
   const themeText = await fr.page.locator('[data-testid="admin-decor"]').innerText();
-  const addThemeLabel = await fr.page.getByRole('button', { name: /Ajouter un thème vierge/ }).count();
+  const addThemeLabel = await fr.page.getByRole('button', { name: /Ajouter un thème du catalogue/ }).count();
   const presetButtons = await fr.page.getByRole('button', { name: 'Utiliser ce modèle' }).count();
-  assert.ok(themeText.includes('halloween-2026'));
-  assert.ok(themeText.includes('Habillage de l’écran'));
-  assert.equal(addThemeLabel, 1);
-  assert.equal(presetButtons, 2);
-  assert.ok(themeText.includes('Démarrer en un clic'));
   const advancedPanels = await fr.page.locator('.admin-decor-advanced').count();
   const closedAdvancedPanels = await fr.page.locator('.admin-decor-advanced:not([open])').count();
+  const familyGroups = await fr.page.locator('.admin-decor-family-group').count();
+  const compatibilityLists = await fr.page.locator('.admin-decor-choice-options:not([open])').count();
+  assert.ok(themeText.includes('halloween-2026'));
+  assert.ok(themeText.includes('Habillage de l’écran'));
+  assert.ok(themeText.includes('Démarrer en un clic'));
+  assert.equal(addThemeLabel, 1);
+  assert.equal(presetButtons, 1); // Halloween existe déjà dans la fixture ; Noël reste disponible.
   assert.ok(advancedPanels >= 2);
   assert.equal(closedAdvancedPanels, advancedPanels);
+  assert.ok(familyGroups >= 1);
+  assert.ok(compatibilityLists >= 1);
   await report.screenshot(fr.page, '02-admin-decor-themes-fr', { fullPage: true });
 
   const en = await mountAdmin(report, 'en');
@@ -146,9 +150,22 @@ await runScenario({
 
   const frLocale = JSON.parse(await readRepoFile('src/i18n/locales/fr.json'));
   const enLocale = JSON.parse(await readRepoFile('src/i18n/locales/en.json'));
-  const decorKeys = Object.keys(frLocale.admin.decor);
-  const missingInEn = decorKeys.filter((key) => !(key in enLocale.admin.decor));
-  const emptyInEn = decorKeys.filter((key) => typeof enLocale.admin.decor[key] !== 'string' || enLocale.admin.decor[key].trim() === '');
+  const flattenKeys = (value, prefix = '') => Object.entries(value).flatMap(([key, child]) => {
+    const full = prefix ? `${prefix}.${key}` : key;
+    return child && typeof child === 'object' && !Array.isArray(child)
+      ? flattenKeys(child, full)
+      : [full];
+  });
+  const flattenValues = (value, prefix = '') => Object.entries(value).flatMap(([key, child]) => {
+    const full = prefix ? `${prefix}.${key}` : key;
+    return child && typeof child === 'object' && !Array.isArray(child)
+      ? flattenValues(child, full)
+      : [[full, child]];
+  });
+  const decorKeys = flattenKeys(frLocale.admin.decor);
+  const enValues = new Map(flattenValues(enLocale.admin.decor));
+  const missingInEn = decorKeys.filter((key) => !enValues.has(key));
+  const emptyInEn = [...enValues].filter(([, value]) => typeof value !== 'string' || value.trim() === '').map(([key]) => key);
   const staleConsole = ['decorDesc', 'decorEyebrow', 'decorIntroTitle', 'decorIntroDesc', 'decorEmptyTitle', 'decorEmptyDesc'];
   const staleFr = staleConsole.filter((key) => /préparation|pas encore|arriveront/i.test(frLocale.admin.console[key]));
   report.pass('ADMIN-04', 'Parité i18n et textes périmés', 'toutes les clés admin.decor existent en EN, aucun texte de placeholder restant', {
@@ -186,6 +203,7 @@ await runScenario({
 
   await fr.page.locator('#theme-enabled-halloween-2026').click();
   await fr.page.locator('#admin-decor-tab-publish').click();
+  await fr.page.locator('.admin-decor-publish-technical > summary').click();
   const patchText = await fr.page.locator('[data-testid="admin-decor-patch"]').innerText();
   assert.ok(patchText.includes('"enabled": false'));
   const publishButton = fr.page.locator('[data-testid="admin-decor-publish"]');
@@ -223,6 +241,9 @@ await runScenario({
   await fr.page.locator('#admin-decor-tab-preview').click();
   const beforePreview = (await adminCalls(fr.page)).length;
   await fr.page.locator('#preview-platform').selectOption('tv');
+  const previewOptions = fr.page.locator('.admin-decor-preview-options');
+  assert.equal(await previewOptions.evaluate((element) => element.open), false);
+  await previewOptions.locator('summary').click();
   await fr.page.locator('#preview-capabilities-tvStaticEffects').check();
   const previewText = await fr.page.locator('[data-testid="admin-decor"]').innerText();
   // `innerText` applique `text-transform: uppercase` : le libellé source est
@@ -230,10 +251,20 @@ await runScenario({
   const previewRawText = await fr.page.locator('[data-testid="admin-decor"]').textContent();
   const afterPreview = (await adminCalls(fr.page)).length;
   const typographyRows = await fr.page.locator('[data-testid="admin-decor-preview-pageTitle"], [data-testid="admin-decor-preview-sectionTitle"], [data-testid="admin-decor-preview-categoryTitle"]').count();
-  report.pass('ADMIN-08', 'Aperçu isolé et honnête', 'brouillon local, comparaison des trois catégories, aucun appel de publication', {
+  const visualPreview = await fr.page.locator('[data-testid="admin-decor-visual-preview"]').count();
+  const technicalDetails = await fr.page.locator('.admin-decor-preview-technical').count();
+  const technicalClosed = await fr.page.locator('.admin-decor-preview-technical:not([open])').count();
+  const optionsClosedAfterUse = await fr.page.locator('.admin-decor-preview-options:not([open])').count();
+  const hasIsoLabel = previewRawText.includes('Date de référence (ISO)');
+  report.pass('ADMIN-08', 'Aperçu isolé, visuel et honnête', 'simulation locale, typographie, détails techniques repliés, aucun appel de publication', {
     beforePreview,
     afterPreview,
     typographyRows,
+    visualPreview,
+    technicalDetails,
+    technicalClosed,
+    optionsClosedAfterUse,
+    hasIsoLabel,
     hasNotice: previewText.includes('Aperçu administratif — non public'),
     hasDraftBadge: previewText.includes('Brouillon — non publié'),
     hasLocalBoundary: previewText.includes('Les polices ci-dessous sont chargées localement depuis le brouillon'),
@@ -241,6 +272,11 @@ await runScenario({
   });
   assert.equal(beforePreview, afterPreview);
   assert.equal(typographyRows, 3);
+  assert.equal(visualPreview, 1);
+  assert.equal(technicalDetails, 1);
+  assert.equal(technicalClosed, 1);
+  assert.equal(optionsClosedAfterUse, 1);
+  assert.equal(hasIsoLabel, false);
   assert.ok(previewText.includes('Aperçu administratif — non public'));
   assert.ok(previewText.includes('Brouillon — non publié'));
   assert.ok(previewText.includes('Les polices ci-dessous sont chargées localement depuis le brouillon'));
