@@ -655,3 +655,12 @@
  .admin-decor-editor-actions { flex-shrink:0; }
  .admin-decor-typography-row { grid-template-columns:minmax(0,1fr); }
 }
+
+
+.admin-decor-choice-summary { display:grid;gap:.35rem;font-size:.78rem;font-weight:650; }
+.admin-decor-choice-current { color:var(--admin-muted,rgba(255,255,255,.62));font-size:.72rem;font-weight:450;line-height:1.4; }
+.admin-decor-choice-options { margin-top:.55rem; }
+.admin-decor-choice-options > summary { width:fit-content;padding:.35rem 0;color:var(--admin-accent,#f87171);font-size:.75rem;font-weight:650;cursor:pointer; }
+.admin-decor-choice-options[open] .admin-decor-chips { margin-top:.35rem; }
+.admin-decor-choice-options .admin-decor-chips { max-height:11rem; }
+.admin-decor-choice-field .admin-decor-chip { font-size:.75rem; }
