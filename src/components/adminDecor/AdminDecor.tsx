@@ -308,6 +308,22 @@ function TypographyEditor({
   );
 }
 
+function decorationDisplayName(id: string, family: SeasonalThemeFamily): string {
+  const suffix = id.split('.').slice(1).join('.');
+  const names: Record<string, string> = {
+    screenDecor: 'Habillage de l’écran',
+    background: 'Arrière-plan',
+    'background.fog': 'Brume',
+    'background.snow': 'Neige',
+    components: 'Éléments de l’interface',
+    lights: 'Lumières',
+    'lights.candles': 'Lumières de bougies',
+    particles: 'Particules animées',
+    typography: 'Style des titres',
+  };
+  return names[suffix] || names[family] || suffix || family;
+}
+
 function DecorationEditor({
   decoration,
   onChange,
@@ -327,7 +343,7 @@ function DecorationEditor({
     <div className="admin-decor-editor" data-testid={`admin-decor-decoration-${decoration.id}`}>
       <div className="admin-decor-editor-head">
         <div className="min-w-0">
-          <p className="admin-decor-editor-id">{decoration.id}</p>
+          <p className="admin-decor-editor-id">{decorationDisplayName(decoration.id, decoration.family)}</p>
           <p className="admin-decor-muted">{t(family.key, family.fallback)}</p>
         </div>
         <div className="admin-decor-editor-actions">
@@ -344,8 +360,10 @@ function DecorationEditor({
         </div>
       </div>
 
-      <div className="admin-decor-fields">
-        <SettingsField id={`decor-priority-${decoration.id}`} label={t('admin.decor.field.priority', 'Priorité')}>
+      <details className="admin-decor-advanced">
+        <summary>{t('admin.decor.advanced', 'Personnaliser les réglages')}</summary>
+        <div className="admin-decor-fields">
+          <SettingsField id={`decor-priority-${decoration.id}`} label={t('admin.decor.field.priority', 'Priorité')}>
           <Input
             id={`decor-priority-${decoration.id}`}
             className="admin-decor-control"
@@ -422,6 +440,7 @@ function DecorationEditor({
           onChange={(typography) => onChange({ typography })}
         />
       )}
+        </details>
     </div>
   );
 }
