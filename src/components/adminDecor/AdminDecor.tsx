@@ -977,7 +977,6 @@ const AdminDecor: React.FC = () => {
                     labels={CAPABILITY_LABELS}
                     onChange={(capabilities) => updateTheme(theme.id, { capabilities })}
                   />
-                </div>
                   </div>
                 </details>
                 <div className="admin-decor-subhead">
