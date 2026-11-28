@@ -689,3 +689,13 @@
 @media(max-width:850px) {
  .admin-decor-family-cards { grid-template-columns:minmax(0,1fr); }
 }
+
+
+.admin-decor-window-theme .admin-decor-subhead > div { display:grid;gap:.2rem; }
+.admin-decor-window-theme .admin-decor-subhead > div > p { margin:0;font-size:.95rem;font-weight:750; }
+.admin-decor-window-theme .admin-decor-subhead > div > span { font-size:.72rem; }
+.admin-decor-window-row { margin-top:.75rem;padding-top:.9rem;border-top:1px solid var(--admin-border,rgba(255,255,255,.09)); }
+.admin-decor-publish-summary { display:grid;gap:.65rem;padding:1rem;border:1px solid var(--admin-border,rgba(255,255,255,.12));border-radius:.9rem;background:rgba(255,255,255,.02); }
+.admin-decor-publish-summary > .admin-decor-subhead-title { margin:0;font-weight:750; }
+.admin-decor-publish-technical { margin-top:.2rem; }
+.admin-decor-publish-technical pre { max-height:22rem;overflow:auto; }
