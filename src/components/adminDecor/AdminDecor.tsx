@@ -214,22 +214,29 @@ function IdListCheckboxes({
     values.includes(value) ? values.filter((item) => item !== value) : [...values, value],
   );
   return (
-    <fieldset className="admin-decor-fieldset">
+    <fieldset className="admin-decor-fieldset admin-decor-choice-field">
       <legend>{label}</legend>
-      <div className="admin-decor-chips">
-        {options.length === 0 && <span className="admin-decor-muted">—</span>}
-        {options.map((option) => (
-          <label key={option} className="admin-decor-chip" htmlFor={`${id}-${option}`}>
-            <input
-              id={`${id}-${option}`}
-              type="checkbox"
-              checked={values.includes(option)}
-              onChange={() => toggle(option)}
-            />
-            <span>{t('admin.decor.catalogOption.' + option, catalogOptionLabel(option))}</span>
-          </label>
-        ))}
+      <div className="admin-decor-choice-summary">
+        <span>{t('admin.decor.choice.selected', { count: values.length, defaultValue: '{{count}} sélectionné(s)' })}</span>
+        {values.length > 0 && <span className="admin-decor-choice-current">{values.slice(0, 2).map(catalogOptionLabel).join(' · ')}{values.length > 2 ? '…' : ''}</span>}
       </div>
+      <details className="admin-decor-choice-options">
+        <summary>{t('admin.decor.choice.edit', 'Choisir les éléments')}</summary>
+        <div className="admin-decor-chips">
+          {options.length === 0 && <span className="admin-decor-muted">—</span>}
+          {options.map((option) => (
+            <label key={option} className="admin-decor-chip" htmlFor={`${id}-${option}`}>
+              <input
+                id={`${id}-${option}`}
+                type="checkbox"
+                checked={values.includes(option)}
+                onChange={() => toggle(option)}
+              />
+              <span>{t('admin.decor.catalogOption.' + option, catalogOptionLabel(option))}</span>
+            </label>
+          ))}
+        </div>
+      </details>
     </fieldset>
   );
 }
