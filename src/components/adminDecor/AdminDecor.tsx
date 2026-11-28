@@ -470,7 +470,7 @@ function DecorationEditor({
 }
 
 const AdminDecor: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { confirm } = useAdminConfirm();
   const [tab, setTab] = useState<TabId>('dashboard');
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading');
