@@ -904,6 +904,29 @@ const AdminDecor: React.FC = () => {
             <Palette aria-hidden="true" /> {t('admin.decor.action.addTheme', 'Ajouter un thème du catalogue')}
           </Button>}
         >
+          <div className="admin-decor-presets">
+            <div>
+              <p className="admin-decor-presets-title">{t('admin.decor.preset.title', 'Démarrer en un clic')}</p>
+              <p className="admin-decor-muted">{t('admin.decor.preset.description', 'Choisissez une ambiance prête à personnaliser. Rien ne sera publié sans votre confirmation.')}</p>
+            </div>
+            <div className="admin-decor-preset-grid">
+              <article className="admin-decor-preset-card">
+                <span className="admin-decor-preset-icon" aria-hidden="true">🎃</span>
+                <div><h3>{t('admin.decor.themeName.halloween', 'Halloween')}</h3><p>{t('admin.decor.preset.halloweenDescription', 'Ambiance sombre, titres horrifiques et lumières.')}</p></div>
+                <Button type="button" size="sm" variant="outline" onClick={() => applyThemePreset('halloween-2026')} disabled={busy !== null || draft.themes.some((item) => item.id === 'halloween-2026')}>
+                  {draft.themes.some((item) => item.id === 'halloween-2026') ? t('admin.decor.preset.added', 'Déjà ajouté') : t('admin.decor.preset.use', 'Utiliser ce modèle')}
+                </Button>
+              </article>
+              <article className="admin-decor-preset-card">
+                <span className="admin-decor-preset-icon" aria-hidden="true">🎄</span>
+                <div><h3>{t('admin.decor.themeName.christmas', 'Noël')}</h3><p>{t('admin.decor.preset.christmasDescription', 'Ambiance festive, neige et titres élégants.')}</p></div>
+                <Button type="button" size="sm" variant="outline" onClick={() => applyThemePreset('christmas-2026')} disabled={busy !== null || draft.themes.some((item) => item.id === 'christmas-2026')}>
+                  {draft.themes.some((item) => item.id === 'christmas-2026') ? t('admin.decor.preset.added', 'Déjà ajouté') : t('admin.decor.preset.use', 'Utiliser ce modèle')}
+                </Button>
+              </article>
+            </div>
+            <p className="admin-decor-muted">{t('admin.decor.preset.assetsNote', 'Les éléments nécessitant un fichier graphique restent désactivés tant que le média n’est pas configuré.')}</p>
+          </div>
           {draft.themes.length === 0 && <AdminStateBlock tone="empty" title={t('admin.decor.empty.themes', 'Aucun thème dans le brouillon')} />}
           {draft.themes.map((theme) => {
             const availableDecoration = SEASONAL_THEME_CATALOG.decorations.some((item) => item.themeId === theme.id
@@ -913,7 +936,7 @@ const AdminDecor: React.FC = () => {
                 key={theme.id}
                 id={`admin-decor-theme-${theme.id}`}
                 icon={Palette}
-                title={theme.id}
+                title={theme.id.startsWith('halloween') ? t('admin.decor.themeName.halloween', 'Halloween') : theme.id.startsWith('christmas') ? t('admin.decor.themeName.christmas', 'Noël') : theme.id}
                 description={t('admin.decor.themes.sectionDescription', { defaultValue: '{{count}} décoration(s) configurée(s)', count: theme.decorations.length })}
                 className="admin-decor-theme"
               >
