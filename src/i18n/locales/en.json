@@ -6358,7 +6358,15 @@
         "enableHint": "Enable a theme in “Themes & decorations” to see it here.",
         "enabledCount": "{{count}} active effects",
         "sceneDescription": "This is a simplified representation of the selected atmosphere.",
-        "showTechnical": "View technical details"
+        "showTechnical": "View technical details",
+        "title": "Preview your atmosphere",
+        "description": "See how your draft looks here. This preview is private: it does not change the public site or publish anything.",
+        "device": "Preview on which device?",
+        "currentDate": "Date used for this preview",
+        "moreOptions": "More simulation options",
+        "customDate": "Try another date",
+        "conditions": "Display conditions",
+        "sample": "Sample heading"
       },
       "choice": {
         "selected": "{{count}} selected",
