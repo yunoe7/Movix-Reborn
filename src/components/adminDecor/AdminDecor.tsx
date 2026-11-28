@@ -308,6 +308,22 @@ function TypographyEditor({
   );
 }
 
+function decorationDisplayName(id: string, family: SeasonalThemeFamily): string {
+  const suffix = id.split('.').slice(1).join('.');
+  const names: Record<string, string> = {
+    screenDecor: 'Habillage de l’écran',
+    background: 'Arrière-plan',
+    'background.fog': 'Brume',
+    'background.snow': 'Neige',
+    components: 'Éléments de l’interface',
+    lights: 'Lumières',
+    'lights.candles': 'Lumières de bougies',
+    particles: 'Particules animées',
+    typography: 'Style des titres',
+  };
+  return names[suffix] || names[family] || suffix || family;
+}
+
 function DecorationEditor({
   decoration,
   onChange,
@@ -327,7 +343,7 @@ function DecorationEditor({
     <div className="admin-decor-editor" data-testid={`admin-decor-decoration-${decoration.id}`}>
       <div className="admin-decor-editor-head">
         <div className="min-w-0">
-          <p className="admin-decor-editor-id">{decoration.id}</p>
+          <p className="admin-decor-editor-id">{decorationDisplayName(decoration.id, decoration.family)}</p>
           <p className="admin-decor-muted">{t(family.key, family.fallback)}</p>
         </div>
         <div className="admin-decor-editor-actions">
@@ -344,8 +360,10 @@ function DecorationEditor({
         </div>
       </div>
 
-      <div className="admin-decor-fields">
-        <SettingsField id={`decor-priority-${decoration.id}`} label={t('admin.decor.field.priority', 'Priorité')}>
+      <details className="admin-decor-advanced">
+        <summary>{t('admin.decor.advanced', 'Personnaliser les réglages')}</summary>
+        <div className="admin-decor-fields">
+          <SettingsField id={`decor-priority-${decoration.id}`} label={t('admin.decor.field.priority', 'Priorité')}>
           <Input
             id={`decor-priority-${decoration.id}`}
             className="admin-decor-control"
@@ -422,6 +440,7 @@ function DecorationEditor({
           onChange={(typography) => onChange({ typography })}
         />
       )}
+        </details>
     </div>
   );
 }
@@ -700,6 +719,40 @@ const AdminDecor: React.FC = () => {
       actionRef.current = false;
     }
   }, [base, busy, confirm, describeError, load, t]);
+
+  const applyThemePreset = useCallback((themeId: string) => {
+    const catalogTheme = SEASONAL_THEME_CATALOG.themes.find((item) => item.id === themeId);
+    if (!catalogTheme || draft?.themes.some((item) => item.id === themeId)) return;
+    updateDraft((next) => {
+      const decorations = SEASONAL_THEME_CATALOG.decorations
+        .filter((item) => item.themeId === themeId)
+        .map((item) => {
+          const decoration = makeDecoration(item);
+          // Aucun média n'est inventé : les éléments nécessitant un asset restent désactivés.
+          if (item.optionKeys.includes('assetPath')) decoration.enabled = false;
+          if (decoration.family === 'typography') {
+            const fontKey = themeId.startsWith('halloween') ? 'creepster' : 'archivo-black';
+            decoration.typography = {
+              pageTitle: { enabled: true, fontKey, weight: 400, effect: themeId.startsWith('halloween') ? 'glow' : 'frost' },
+              sectionTitle: { enabled: true, fontKey, weight: 400, effect: 'none' },
+              categoryTitle: { enabled: true, fontKey: 'inter', weight: 700, effect: 'none' },
+            };
+          }
+          return decoration;
+        });
+      next.themes.push({
+        id: catalogTheme.id,
+        enabled: false,
+        priority: catalogTheme.priority,
+        platforms: allFlags(SEASONAL_THEME_PLATFORMS),
+        capabilities: allFlags(SEASONAL_THEME_CAPABILITIES),
+        windows: [],
+        decorations,
+      });
+    });
+    setTab('themes');
+    toast.success(t('admin.decor.preset.ready', 'Modèle ajouté au brouillon. Activez-le après avoir vérifié l’aperçu.'));
+  }, [draft, updateDraft, t]);
 
   const addTheme = useCallback(() => {
     const available = SEASONAL_THEME_CATALOG.themes.find((item) => !draft?.themes.some((theme) => theme.id === item.id));
