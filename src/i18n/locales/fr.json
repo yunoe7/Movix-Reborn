@@ -6363,6 +6363,24 @@
       "choice": {
         "selected": "{{count}} sélectionné(s)",
         "edit": "Choisir les éléments"
+      },
+      "family": {
+        "count": "{{active}} actif(s) sur {{count}}",
+        "activeCount": "{{count}} actifs"
+      },
+      "schedule": {
+        "always": "Actif en continu",
+        "windowCount": "{{count}} période(s) programmée(s)",
+        "themeLabel": {
+          "halloween": "Halloween",
+          "christmas": "Noël"
+        }
+      },
+      "publish": {
+        "summary": "Résumé de la publication",
+        "changed": "Modifications prêtes à publier",
+        "technicalPatch": "Afficher le détail technique",
+        "noChangesSimple": "Aucun changement à publier"
       }
     }
   },
