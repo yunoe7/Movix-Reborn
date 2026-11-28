@@ -464,3 +464,43 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Studio guidé : les choix essentiels passent avant les paramètres techniques. */
+.admin-decor-presets {
+  display: grid;
+  gap: .85rem;
+  margin: .25rem 0 1.25rem;
+  padding: 1rem;
+  border: 1px solid var(--admin-border-strong, rgba(255,255,255,.16));
+  border-radius: 1rem;
+  background: linear-gradient(135deg, rgba(255,255,255,.045), transparent 78%);
+}
+.admin-decor-presets-title { margin: 0 0 .25rem; font-weight: 750; font-size: 1rem; }
+.admin-decor-preset-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem; }
+.admin-decor-preset-card {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr);
+  align-items: start;
+  gap: .75rem;
+  min-width: 0;
+  padding: .9rem;
+  border: 1px solid var(--admin-border,rgba(255,255,255,.12));
+  border-radius: .875rem;
+  background: rgba(0,0,0,.18);
+}
+.admin-decor-preset-icon { display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:.75rem;background:rgba(255,255,255,.07);font-size:1.35rem; }
+.admin-decor-preset-card h3 { margin:0;color:var(--admin-text,#fff);font-size:.95rem;font-weight:700; }
+.admin-decor-preset-card p { margin:.25rem 0 0;color:var(--admin-muted,rgba(255,255,255,.65));font-size:.8rem;line-height:1.45; }
+.admin-decor-preset-card > button { grid-column:2;justify-self:start; }
+.admin-decor-advanced { margin-top:.75rem;border-top:1px solid var(--admin-border,rgba(255,255,255,.1));padding-top:.6rem; }
+.admin-decor-advanced > summary { display:inline-flex;align-items:center;min-height:2.5rem;color:var(--admin-muted,rgba(255,255,255,.72));font-size:.8125rem;font-weight:650;cursor:pointer; }
+.admin-decor-advanced > summary:hover,.admin-decor-advanced[open] > summary { color:var(--admin-text,#fff); }
+.admin-decor-editor-id { font-size:.95rem; }
+@media(max-width:680px) {
+ .admin-decor-preset-grid { grid-template-columns:minmax(0,1fr); }
+ .admin-decor-preset-card { grid-template-columns:auto minmax(0,1fr); }
+}
+@media(prefers-reduced-motion:reduce) {
+ .admin-decor-preset-card { scroll-behavior:auto; }
+}
