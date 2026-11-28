@@ -6359,6 +6359,10 @@
         "enabledCount": "{{count}} effets actifs",
         "sceneDescription": "Voici une représentation simplifiée de l’ambiance sélectionnée.",
         "showTechnical": "Voir les détails techniques"
+      },
+      "choice": {
+        "selected": "{{count}} sélectionné(s)",
+        "edit": "Choisir les éléments"
       }
     }
   },
