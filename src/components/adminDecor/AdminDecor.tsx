@@ -52,7 +52,6 @@ import {
   cloneSeasonalThemeConfig,
   mergeSeasonalThemeRemote,
   sameSeasonalThemeConfig,
-  seasonalThemeFingerprint,
   summarizeSeasonalThemeConfig,
   validateSeasonalThemeDraft,
 } from './seasonalThemeForm';
@@ -64,6 +63,27 @@ type TabId = 'dashboard' | 'themes' | 'schedule' | 'publish' | 'history' | 'prev
 type BusyAction = 'publish' | 'emergency' | 'disable' | 'invalidate' | null;
 
 interface Label { key: string; fallback: string }
+
+const THEME_NAMES: Record<string, string> = { 'halloween-2026': 'Halloween', 'christmas-2026': 'Noël' };
+const DECORATION_NAMES: Record<string, string> = {
+  'halloween.screenDecor': 'Décorations dans les coins de l’écran',
+  'halloween.background': 'Arrière-plan Halloween',
+  'halloween.background.fog': 'Brume mystérieuse',
+  'halloween.components': 'Éléments décoratifs sur les pages',
+  'halloween.lights': 'Lumières d’ambiance',
+  'halloween.lights.candles': 'Lueurs de bougies',
+  'halloween.particles': 'Éléments flottants',
+  'halloween.typography': 'Polices et titres Halloween',
+  'christmas.screenDecor': 'Décorations dans les coins de l’écran',
+  'christmas.background': 'Arrière-plan de Noël',
+  'christmas.background.snow': 'Neige animée',
+  'christmas.components': 'Éléments décoratifs sur les pages',
+  'christmas.lights': 'Lumières festives',
+  'christmas.particles': 'Flocons et éléments flottants',
+  'christmas.typography': 'Polices et titres de Noël',
+};
+function themeName(id: string): string { return THEME_NAMES[id] || id; }
+function decorationName(id: string): string { return DECORATION_NAMES[id] || id; }
 
 const TAB_LABELS: Record<TabId, Label> = {
   dashboard: { key: 'admin.decor.tab.dashboard', fallback: 'Tableau de bord' },
@@ -276,7 +296,7 @@ function TypographyEditor({
                 aria-label={t(categoryMeta.key, categoryMeta.fallback)}
               >
                 {SEASONAL_THEME_FONTS.map((item) => (
-                  <option key={item.key} value={item.key}>{item.family} ({item.key})</option>
+                  <option key={item.key} value={item.key}>{item.family}</option>
                 ))}
               </select>
             </SettingsField>
@@ -368,7 +388,7 @@ function DecorationEditor({
       <div className="admin-decor-editor-head">
         <div className="min-w-0">
           <p className="admin-decor-editor-id">{decorationDisplayName(decoration.id, decoration.family)}</p>
-          <p className="admin-decor-muted">{t(family.key, family.fallback)}</p>
+          <p className="admin-decor-muted">{t(family.key, family.fallback)} · {decoration.enabled ? 'Activé dans le brouillon' : 'Désactivé'}</p>
         </div>
         <div className="admin-decor-editor-actions">
           <ToggleRow
@@ -386,6 +406,7 @@ function DecorationEditor({
 
       <details className="admin-decor-advanced">
         <summary>{t('admin.decor.advanced', 'Personnaliser les réglages')}</summary>
+        <p className="admin-decor-muted">Tu peux laisser ces options telles quelles pour une utilisation normale.</p>
         <div className="admin-decor-fields">
           <SettingsField id={`decor-priority-${decoration.id}`} label={t('admin.decor.field.priority', 'Priorité')}>
           <Input
@@ -457,6 +478,8 @@ function DecorationEditor({
           ))}
         </div>
       )}
+
+      </details>
 
       {decoration.family === 'typography' && (
         <TypographyEditor
@@ -835,28 +858,27 @@ const AdminDecor: React.FC = () => {
     const syncLabel = summary.syncState === 'ok'
       ? t('admin.decor.sync.ok', 'Bus opérationnel')
       : summary.syncState === 'error'
-        ? t('admin.decor.sync.error', 'Fail-closed actif')
+        ? 'Synchronisation à vérifier'
         : t('admin.decor.sync.unknown', 'État non vérifiable');
     return (
       <div className="admin-decor-stack">
         <AdminPanel
-          eyebrow={t('admin.decor.dashboard.eyebrow', 'État réel')}
-          title={t('admin.decor.dashboard.title', 'Tableau de bord décoratif')}
-          description={t('admin.decor.dashboard.description', 'Valeurs lues depuis les endpoints admin, sans donnée simulée.')}
+          eyebrow={t('admin.decor.dashboard.eyebrow', 'Vue d’ensemble')}
+          title={t('admin.decor.dashboard.title', 'État du Studio Décoratif')}
+          description="Retrouve ici les ambiances actives, les prochaines dates et l’état général du système."
           action={<Button type="button" variant="outline" size="sm" onClick={() => void load()} disabled={busy !== null}>
             <RefreshCw aria-hidden="true" /> {t('admin.decor.action.refresh', 'Actualiser')}
           </Button>}
         >
           <div className="admin-decor-stats">
-            <AdminStatCard testId="admin-decor-stat-themes" label={t('admin.decor.dashboard.themesConfigured', 'Thèmes configurés')} value={String(summary.themesConfigured)} icon={Palette} />
-            <AdminStatCard testId="admin-decor-stat-active" label={t('admin.decor.dashboard.themesActive', 'Thèmes actifs')} value={String(summary.themesActive)} icon={CheckCircle2} caption={`${summary.themesPublished} ${t('admin.decor.dashboard.published', 'publiés')}`} />
-            <AdminStatCard testId="admin-decor-stat-decorations" label={t('admin.decor.dashboard.decorations', 'Décorations activées')} value={String(summary.decorationsEnabled)} icon={Sparkles} />
-            <AdminStatCard testId="admin-decor-stat-revision" label={t('admin.decor.dashboard.revision', 'Révision')} value={String(summary.revision)} icon={Save} caption={dateLabel(summary.lastPublication)} />
+            <AdminStatCard testId="admin-decor-stat-themes" label={t('admin.decor.dashboard.themesConfigured', 'Ambiances disponibles')} value={String(summary.themesConfigured)} icon={Palette} />
+            <AdminStatCard testId="admin-decor-stat-active" label={t('admin.decor.dashboard.themesActive', 'Ambiances visibles')} value={String(summary.themesActive)} icon={CheckCircle2} caption={`${summary.themesPublished} ${t('admin.decor.dashboard.published', 'publiés')}`} />
+            <AdminStatCard testId="admin-decor-stat-decorations" label={t('admin.decor.dashboard.decorations', 'Éléments activés')} value={String(summary.decorationsEnabled)} icon={Sparkles} />
+            <AdminStatCard testId="admin-decor-stat-revision" label={t('admin.decor.dashboard.revision', 'Dernière publication')} value={String(summary.revision)} icon={Save} caption={dateLabel(summary.lastPublication)} />
           </div>
           <div className="admin-decor-services">
-            <AdminServiceRow label={t('admin.decor.status.channel', 'Canal de publication')} detail={status.channel} healthy={status.subscribed} />
-            <AdminServiceRow label={t('admin.decor.status.failClosed', 'Lecture fail-closed')} detail={status.failClosed ? t('admin.decor.status.on', 'Activée') : t('admin.decor.status.off', 'Désactivée')} healthy={!status.failClosed} />
-            <AdminServiceRow label={t('admin.decor.status.localRevision', 'Révision locale')} detail={String(status.localRevision)} healthy={status.localRevision === draft.revision} />
+            <AdminServiceRow label="Synchronisation" detail={status.subscribed ? 'Connectée' : 'État non confirmé'} healthy={status.subscribed} />
+            <AdminServiceRow label="Configuration" detail={`Version ${summary.revision}`} healthy={status.localRevision === draft.revision} />
           </div>
           <div className="admin-decor-notice">
             <AdminStateBlock
@@ -864,7 +886,7 @@ const AdminDecor: React.FC = () => {
               title={summary.emergency
                 ? t('admin.decor.emergency.active', 'Arrêt d’urgence actif')
                 : t('admin.decor.emergency.inactive', 'Arrêt d’urgence inactif')}
-              description={t('admin.decor.status.syncHint', 'Le canal signale l’abonnement du worker courant ; la synchronisation de chaque worker n’est pas mesurée par cette API.')}
+              description={summary.emergency ? 'Le décor est masqué sur le site.' : 'Le système est prêt à afficher les ambiances publiées.'}
             />
             <p className="admin-decor-sync-label" data-state={summary.syncState}>{syncLabel}</p>
           </div>
@@ -873,7 +895,7 @@ const AdminDecor: React.FC = () => {
         <AdminPanel
           eyebrow={t('admin.decor.dashboard.scheduleEyebrow', 'Calendrier')}
           title={t('admin.decor.dashboard.upcoming', 'Prochaines programmations')}
-          description={t('admin.decor.dashboard.timezoneHint', 'Le contrat backend stocke des dates calendaires et un fuseau explicite, pas d’heure locale implicite.')}
+          description="Les périodes pendant lesquelles une ambiance doit apparaître."
         >
           {summary.upcomingWindows.length === 0 ? (
             <AdminStateBlock tone="empty" title={t('admin.decor.empty.windows', 'Aucune programmation à venir')} />
@@ -881,7 +903,7 @@ const AdminDecor: React.FC = () => {
             <ul className="admin-decor-list">
               {summary.upcomingWindows.slice(0, 8).map((window) => (
                 <li key={`${window.themeId}-${window.start}-${window.end}-${window.timezone}`}>
-                  <span className="admin-decor-chip-static">{window.themeId}</span>
+                  <span className="admin-decor-chip-static">{themeName(window.themeId)}</span>
                   <span>{window.start} → {window.end}</span>
                   <span className="admin-decor-muted">{window.timezone}</span>
                 </li>
@@ -893,12 +915,12 @@ const AdminDecor: React.FC = () => {
         <AdminPanel
           eyebrow={t('admin.decor.emergency.eyebrow', 'Sécurité')}
           title={t('admin.decor.emergency.title', 'Arrêt d’urgence global')}
-          description={t('admin.decor.emergency.description', 'Commande distincte de la désactivation d’un thème : elle désactive toutes les familles et bloque les publications.')}
+          description="Masque immédiatement toutes les décorations du site. À utiliser uniquement en cas de problème."
         >
           <AdminStateBlock
             tone={draft.emergencyDisable ? 'warning' : 'info'}
-            title={t('admin.decor.emergency.consequences', 'Conséquences')}
-            description={t('admin.decor.emergency.consequencesDetail', 'Toutes les décorations sont désactivées sur tous les workers ; une publication est refusée tant que l’urgence reste active.')}
+            title={draft.emergencyDisable ? 'Toutes les décorations sont arrêtées' : 'Tout fonctionne normalement'}
+            description={draft.emergencyDisable ? 'Aucune ambiance ne sera visible tant que le système reste arrêté.' : 'Le site peut afficher les ambiances publiées.'}
           />
           <div className="admin-decor-actions">
             <Button type="button" variant="destructive" onClick={() => void handleEmergency(true)} disabled={busy !== null || draft.emergencyDisable}>
@@ -907,9 +929,7 @@ const AdminDecor: React.FC = () => {
             <Button type="button" variant="outline" onClick={() => void handleEmergency(false)} disabled={busy !== null || !draft.emergencyDisable}>
               <RefreshCw aria-hidden="true" /> {t('admin.decor.action.emergencyOff', 'Réactiver')}
             </Button>
-            <Button type="button" variant="ghost" onClick={() => void handleInvalidate()} disabled={busy !== null}>
-              {t('admin.decor.action.invalidate', 'Invalidater le cache')}
-            </Button>
+            <details className="admin-decor-advanced"><summary>Outils techniques</summary><Button type="button" variant="ghost" onClick={() => void handleInvalidate()} disabled={busy !== null}>{t('admin.decor.action.invalidate', 'Actualiser la synchronisation')}</Button></details>
           </div>
         </AdminPanel>
       </div>
@@ -921,9 +941,9 @@ const AdminDecor: React.FC = () => {
     return (
       <div className="admin-decor-stack">
         <AdminPanel
-          eyebrow={t('admin.decor.themes.eyebrow', 'Catalogue fermé')}
-          title={t('admin.decor.themes.title', 'Thèmes et décorations')}
-          description={t('admin.decor.themes.description', 'Le backend n’accepte que les identifiants du catalogue : création et renommage libres indisponibles. Plusieurs thèmes peuvent coexister.')}
+          eyebrow={t('admin.decor.themes.eyebrow', 'Créer une ambiance')}
+          title={t('admin.decor.themes.title', 'Mes ambiances')}
+          description="Active un thème et choisis simplement les éléments visuels à afficher. Plusieurs ambiances peuvent être préparées, mais seules celles activées et publiées seront visibles."
           action={<Button type="button" variant="outline" size="sm" onClick={addTheme} disabled={busy !== null || SEASONAL_THEME_CATALOG.themes.every((item) => draft.themes.some((theme) => theme.id === item.id))}>
             <Palette aria-hidden="true" /> {t('admin.decor.action.addTheme', 'Ajouter un thème du catalogue')}
           </Button>}
@@ -973,7 +993,7 @@ const AdminDecor: React.FC = () => {
                 <ToggleRow
                   id={`theme-enabled-${theme.id}`}
                   label={t('admin.decor.field.enabled', 'Activé')}
-                  description={t('admin.decor.themes.enableHint', 'Un thème désactivé n’est jamais sélectionné par le résolveur.')}
+                  description={t('admin.decor.themes.enableHint', 'Active cette ambiance pour qu’elle puisse être affichée après publication.')}
                   checked={theme.enabled}
                   onCheckedChange={(enabled) => updateTheme(theme.id, { enabled })}
                 />
@@ -1011,9 +1031,19 @@ const AdminDecor: React.FC = () => {
                 </details>
                 <div className="admin-decor-subhead">
                   <p>{t('admin.decor.themes.decorations', 'Décorations')}</p>
-                  <Button type="button" variant="ghost" size="sm" onClick={() => addDecoration(theme.id)} disabled={!availableDecoration}>
-                    {t('admin.decor.action.addDecoration', 'Ajouter une décoration du catalogue')}
-                  </Button>
+                  <div className="admin-decor-actions">
+                    <Button type="button" variant="outline" size="sm" onClick={() => updateDraft((next) => {
+                      const target = next.themes.find((item) => item.id === theme.id);
+                      if (target) { target.enabled = true; target.decorations.forEach((item) => { item.enabled = true; }); }
+                    })}>Activer l’ambiance complète</Button>
+                    <Button type="button" variant="ghost" size="sm" onClick={() => updateDraft((next) => {
+                      const target = next.themes.find((item) => item.id === theme.id);
+                      if (target) { target.enabled = false; target.decorations.forEach((item) => { item.enabled = false; }); }
+                    })}>Tout désactiver</Button>
+                    <Button type="button" variant="ghost" size="sm" onClick={() => addDecoration(theme.id)} disabled={!availableDecoration}>
+                      {t('admin.decor.action.addDecoration', 'Ajouter une décoration')}
+                    </Button>
+                  </div>
                 </div>
                 {theme.decorations.length === 0 && (
                   <AdminStateBlock tone="empty" title={t('admin.decor.empty.decorations', 'Aucune décoration')} />
@@ -1055,32 +1085,25 @@ const AdminDecor: React.FC = () => {
 
   const renderSchedule = () => {
     if (!draft) return null;
-    const supportedValuesOf = (Intl as unknown as { supportedValuesOf?: (key: string) => string[] }).supportedValuesOf;
-    const timezones = typeof supportedValuesOf === 'function'
-      ? supportedValuesOf.call(Intl, 'timeZone').slice(0, 40)
-      : FALLBACK_TIMEZONES;
     return (
       <div className="admin-decor-stack">
-        <datalist id="admin-decor-timezones">
-          {timezones.map((zone) => <option key={zone} value={zone} />)}
-        </datalist>
         <AdminPanel
-          eyebrow={t('admin.decor.schedule.eyebrow', 'Programmation')}
-          title={t('admin.decor.schedule.title', 'Fenêtres avec fuseau explicite')}
-          description={t('admin.decor.schedule.description', 'Le backend valide AAAA-MM-JJ et un fuseau IANA. Aucune date locale n’est interprétée sans fuseau.')}
+          eyebrow="Calendrier"
+          title="Choisir les dates d’affichage"
+          description="Définis quand chaque ambiance doit apparaître. Sans période, une ambiance activée reste disponible en continu."
         >
           {draft.themes.map((theme) => (
             <div key={theme.id} className="admin-decor-window-theme">
               <div className="admin-decor-subhead">
                 <div><p>{theme.id.startsWith('halloween') ? t('admin.decor.themeName.halloween', 'Halloween') : theme.id.startsWith('christmas') ? t('admin.decor.themeName.christmas', 'Noël') : theme.id}</p><span className="admin-decor-muted">{theme.windows.length === 0 ? t('admin.decor.schedule.always', 'Actif en continu') : t('admin.decor.schedule.windowCount', { count: theme.windows.length, defaultValue: '{{count}} période(s) programmée(s)' })}</span></div>
-                <Button type="button" variant="ghost" size="sm" onClick={() => addWindow(theme.id)} disabled={theme.windows.length >= SEASONAL_THEME_CATALOG.limits.maxWindowsPerTheme}>
-                  {t('admin.decor.action.addWindow', 'Ajouter une fenêtre')}
+                <Button type="button" variant="outline" size="sm" onClick={() => addWindow(theme.id)} disabled={theme.windows.length >= SEASONAL_THEME_CATALOG.limits.maxWindowsPerTheme}>
+                  {t('admin.decor.action.addWindow', 'Ajouter une période')}
                 </Button>
               </div>
-              {theme.windows.length === 0 && <p className="admin-decor-muted">{t('admin.decor.empty.windowsTheme', 'Aucune fenêtre : le thème reste actif en continu lorsqu’il est activé.')}</p>}
+              {theme.windows.length === 0 && <p className="admin-decor-muted">Aucune période définie : cette ambiance pourra être affichée toute l’année lorsqu’elle est activée.</p>}
               {theme.windows.map((window, index) => (
                 <div key={`${theme.id}-${index}`} className="admin-decor-window-row">
-                  <SettingsField id={`window-start-${theme.id}-${index}`} label={t('admin.decor.field.start', 'Début (AAAA-MM-JJ)')}>
+                  <SettingsField id={`window-start-${theme.id}-${index}`} label="Date de début">
                     <Input
                       id={`window-start-${theme.id}-${index}`}
                       className="admin-decor-control"
@@ -1089,7 +1112,7 @@ const AdminDecor: React.FC = () => {
                       onChange={(event) => updateTheme(theme.id, { windows: theme.windows.map((item, i) => i === index ? { ...item, start: event.target.value } : item) })}
                     />
                   </SettingsField>
-                  <SettingsField id={`window-end-${theme.id}-${index}`} label={t('admin.decor.field.end', 'Fin (AAAA-MM-JJ)')}>
+                  <SettingsField id={`window-end-${theme.id}-${index}`} label="Date de fin">
                     <Input
                       id={`window-end-${theme.id}-${index}`}
                       className="admin-decor-control"
@@ -1098,20 +1121,21 @@ const AdminDecor: React.FC = () => {
                       onChange={(event) => updateTheme(theme.id, { windows: theme.windows.map((item, i) => i === index ? { ...item, end: event.target.value } : item) })}
                     />
                   </SettingsField>
-                  <SettingsField id={`window-tz-${theme.id}-${index}`} label={t('admin.decor.field.timezone', 'Fuseau horaire')}>
-                    <Input
+                  <SettingsField id={`window-tz-${theme.id}-${index}`} label="Fuseau horaire">
+                    <select
                       id={`window-tz-${theme.id}-${index}`}
                       className="admin-decor-control"
-                      list="admin-decor-timezones"
                       value={window.timezone}
                       onChange={(event) => updateTheme(theme.id, { windows: theme.windows.map((item, i) => i === index ? { ...item, timezone: event.target.value } : item) })}
-                    />
+                    >
+                      {[...new Set([window.timezone, ...FALLBACK_TIMEZONES])].map((zone) => <option key={zone} value={zone}>{zone}</option>)}
+                    </select>
                   </SettingsField>
                   <Button
                     type="button"
                     variant="ghost"
                     size="icon"
-                    aria-label={t('admin.decor.action.removeWindow', 'Retirer la fenêtre')}
+                    aria-label="Supprimer cette période"
                     onClick={() => updateTheme(theme.id, { windows: theme.windows.filter((_, i) => i !== index) })}
                   >
                     <Trash2 aria-hidden="true" />
@@ -1130,13 +1154,13 @@ const AdminDecor: React.FC = () => {
     return (
       <div className="admin-decor-stack">
         <AdminPanel
-          eyebrow={t('admin.decor.publish.eyebrow', 'Publication contrôlée')}
-          title={t('admin.decor.publish.title', 'Changements et confirmation')}
-          description={t('admin.decor.publish.description', 'Le patch est comparé à la révision chargée. Rien n’est envoyé avant votre confirmation explicite.')}
+          eyebrow={t('admin.decor.publish.eyebrow', 'Mise en ligne')}
+          title={t('admin.decor.publish.title', 'Publier mes changements')}
+          description="Vérifie le résumé ci-dessous. La publication rendra les changements visibles sur Movix sans redéploiement."
         >
           <div className="admin-decor-publish-meta">
-            <span>{t('admin.decor.publish.loadedRevision', 'Révision chargée')} : <strong>{base.revision}</strong></span>
-            <span>{t('admin.decor.publish.draftRevision', 'Révision locale')} : <strong>{draft.revision}</strong></span>
+            <span>{t('admin.decor.publish.loadedRevision', 'Dernière publication chargée')} : <strong>{base.revision}</strong></span>
+            <span>{t('admin.decor.publish.draftRevision', 'Dernière publication locale')} : <strong>{draft.revision}</strong></span>
             <span data-state={isDirty ? 'draft' : 'published'} className="admin-decor-state-pill">
               {isDirty ? t('admin.decor.state.draft', 'Brouillon') : t('admin.decor.state.published', 'Publié')}
             </span>
@@ -1177,7 +1201,7 @@ const AdminDecor: React.FC = () => {
             ) : (
               <ul>
                 {issues.slice(0, 12).map((entry, index) => (
-                  <li key={`${entry.path}-${index}`}><code>{entry.code}</code> {entry.path}</li>
+                  <li key={`${entry.path}-${index}`}>{entry.message}</li>
                 ))}
               </ul>
             )}
@@ -1247,7 +1271,7 @@ const AdminDecor: React.FC = () => {
               <table className="admin-decor-table">
                 <thead><tr>
                   <th>{t('admin.decor.field.date', 'Date')}</th>
-                  <th>{t('admin.decor.field.revision', 'Révision')}</th>
+                  <th>{t('admin.decor.field.revision', 'Dernière publication')}</th>
                   <th>{t('admin.decor.field.admin', 'Administrateur')}</th>
                   <th>{t('admin.decor.field.reason', 'Motif')}</th>
                 </tr></thead>
@@ -1256,7 +1280,7 @@ const AdminDecor: React.FC = () => {
                     <tr key={entry.id}>
                       <td>{dateLabel(entry.changedAt)}</td>
                       <td>{entry.config.revision}</td>
-                      <td>{entry.changedBy || '—'}</td>
+                      <td>{entry.changedBy ? `Administrateur ···${String(entry.changedBy).slice(-4)}` : 'Administrateur'}</td>
                       <td>{entry.reason || '—'}</td>
                     </tr>
                   ))}
@@ -1288,10 +1312,10 @@ const AdminDecor: React.FC = () => {
                   {auditRows.map((entry) => (
                     <tr key={entry.id}>
                       <td>{dateLabel(entry.createdAt)}</td>
-                      <td>{entry.action}</td>
-                      <td>{entry.adminId || '—'}</td>
-                      <td>{entry.target || '—'}</td>
-                      <td><code>{JSON.stringify(entry.details)}</code></td>
+                      <td>{({ 'settings.publish': 'Publication', 'settings.emergency_disable': 'Arrêt d’urgence activé', 'settings.emergency_enable': 'Arrêt d’urgence désactivé', 'decoration.disable': 'Décoration désactivée' } as Record<string, string>)[entry.action] || 'Modification des réglages'}</td>
+                      <td>{entry.adminId ? `Administrateur ···${String(entry.adminId).slice(-4)}` : 'Administrateur'}</td>
+                      <td>{entry.target?.includes('seasonal_theme_settings') ? 'Configuration globale' : 'Élément décoratif'}</td>
+                      <td>{typeof entry.details?.reason === 'string' ? entry.details.reason : 'Modification enregistrée'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -1313,7 +1337,7 @@ const AdminDecor: React.FC = () => {
           title={t('admin.decor.preview.title', 'Aperçu de votre ambiance')}
           description={t('admin.decor.preview.description', 'Voyez le résultat de votre brouillon ici. Cet aperçu est privé : il ne change rien au site public et ne publie aucune modification.')}
         >
-          <AdminStateBlock tone="info" title={t('admin.decor.preview.notice', 'Aperçu administratif — non public')} description={t('admin.decor.preview.noticeDetail', 'Les polices ci-dessous sont chargées localement depuis le brouillon. Aucune publication ni modification publique n’est effectuée.')} />
+          <AdminStateBlock tone="info" title={t('admin.decor.preview.notice', 'Aperçu privé : rien ne sera publié')} description={t('admin.decor.preview.noticeDetail', 'Les polices ci-dessous sont chargées localement depuis le brouillon. Aucune publication ni modification publique n’est effectuée.')} />
           <div className="admin-decor-preview-toolbar">
             <SettingsField id="preview-platform" label={t('admin.decor.preview.device', 'Voir sur quel appareil ?')}>
               <select
@@ -1414,12 +1438,11 @@ const AdminDecor: React.FC = () => {
       <div className="admin-decor-header">
         <div>
           <p className="admin-panel-eyebrow">{t('admin.decor.header.eyebrow', 'Console Décoratif')}</p>
-          <h2 className="admin-panel-title">{t('admin.decor.header.title', 'Système décoratif global')}</h2>
-          <p className="admin-panel-description">{t('admin.decor.header.description', 'Créer, programmer, prévisualiser et publier les thèmes et décorations sans redéploiement.')}</p>
+          <h2 className="admin-panel-title">{t('admin.decor.header.title', 'Studio Décoratif')}</h2>
+          <p className="admin-panel-description">Crée une ambiance, choisis ce qui apparaît, vérifie l’aperçu puis publie. Tes changements restent privés tant que tu ne les publies pas.</p>
+          <p className="admin-decor-muted">1. Choisis une ambiance · 2. Active ses éléments · 3. Programme les dates · 4. Vérifie l’aperçu · 5. Publie.</p>
         </div>
-        <span className="admin-decor-fingerprint" aria-label={t('admin.decor.field.fingerprint', 'Empreinte du brouillon')}>
-          {t('admin.decor.field.fingerprintShort', 'Empreinte')} {seasonalThemeFingerprint(draft ?? {}).slice(0, 12)}…
-        </span>
+        <span className="admin-decor-fingerprint" data-state={isDirty ? 'draft' : 'published'}>{isDirty ? 'Modifications non publiées' : 'Configuration enregistrée'}</span>
       </div>
 
       <div className="admin-decor-tabs" role="tablist" aria-label={t('admin.decor.tab.list', 'Sections décoratives')}>
