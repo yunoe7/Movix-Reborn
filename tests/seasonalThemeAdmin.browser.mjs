@@ -125,9 +125,15 @@ await runScenario({
   await fr.page.locator('#admin-decor-tab-themes').click();
   const themeText = await fr.page.locator('[data-testid="admin-decor"]').innerText();
   const addThemeLabel = await fr.page.getByRole('button', { name: /Ajouter un thème du catalogue/ }).count();
+  const presetButtons = await fr.page.getByRole('button', { name: 'Utiliser ce modèle' }).count();
+  const advancedPanels = await fr.page.locator('.admin-decor-advanced').count();
+  const closedAdvancedPanels = await fr.page.locator('.admin-decor-advanced:not([open])').count();
   assert.ok(themeText.includes('halloween-2026'));
-  assert.ok(themeText.includes('halloween.screenDecor'));
+  assert.ok(themeText.includes('Habillage de l’écran'));
   assert.equal(addThemeLabel, 1);
+  assert.equal(presetButtons, 1); // Halloween existe déjà dans la fixture ; Noël reste disponible.
+  assert.ok(advancedPanels >= 1);
+  assert.equal(closedAdvancedPanels, advancedPanels);
   await report.screenshot(fr.page, '02-admin-decor-themes-fr', { fullPage: true });
 
   const en = await mountAdmin(report, 'en');
@@ -139,9 +145,22 @@ await runScenario({
 
   const frLocale = JSON.parse(await readRepoFile('src/i18n/locales/fr.json'));
   const enLocale = JSON.parse(await readRepoFile('src/i18n/locales/en.json'));
-  const decorKeys = Object.keys(frLocale.admin.decor);
-  const missingInEn = decorKeys.filter((key) => !(key in enLocale.admin.decor));
-  const emptyInEn = decorKeys.filter((key) => typeof enLocale.admin.decor[key] !== 'string' || enLocale.admin.decor[key].trim() === '');
+  const flattenKeys = (value, prefix = '') => Object.entries(value).flatMap(([key, child]) => {
+    const full = prefix ? `${prefix}.${key}` : key;
+    return child && typeof child === 'object' && !Array.isArray(child)
+      ? flattenKeys(child, full)
+      : [full];
+  });
+  const flattenValues = (value, prefix = '') => Object.entries(value).flatMap(([key, child]) => {
+    const full = prefix ? `${prefix}.${key}` : key;
+    return child && typeof child === 'object' && !Array.isArray(child)
+      ? flattenValues(child, full)
+      : [[full, child]];
+  });
+  const decorKeys = flattenKeys(frLocale.admin.decor);
+  const enValues = new Map(flattenValues(enLocale.admin.decor));
+  const missingInEn = decorKeys.filter((key) => !enValues.has(key));
+  const emptyInEn = [...enValues].filter(([, value]) => typeof value !== 'string' || value.trim() === '').map(([key]) => key);
   const staleConsole = ['decorDesc', 'decorEyebrow', 'decorIntroTitle', 'decorIntroDesc', 'decorEmptyTitle', 'decorEmptyDesc'];
   const staleFr = staleConsole.filter((key) => /préparation|pas encore|arriveront/i.test(frLocale.admin.console[key]));
   report.pass('ADMIN-04', 'Parité i18n et textes périmés', 'toutes les clés admin.decor existent en EN, aucun texte de placeholder restant', {
