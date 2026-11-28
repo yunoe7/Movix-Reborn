@@ -699,3 +699,29 @@
 .admin-decor-publish-summary > .admin-decor-subhead-title { margin:0;font-weight:750; }
 .admin-decor-publish-technical { margin-top:.2rem; }
 .admin-decor-publish-technical pre { max-height:22rem;overflow:auto; }
+
+
+/* Aperçu : commandes simples en premier, réglages de simulation en second. */
+.admin-decor-preview-toolbar {
+  display:grid;grid-template-columns:minmax(14rem,.8fr) minmax(14rem,1fr);
+  align-items:end;gap:1rem;margin:1rem 0 .65rem;
+}
+.admin-decor-preview-toolbar .admin-decor-field { min-width:0; }
+.admin-decor-preview-date {
+  display:grid;gap:.35rem;min-height:3.1rem;align-content:center;
+  padding:.55rem .8rem;border:1px solid var(--admin-border,rgba(255,255,255,.12));
+  border-radius:.75rem;background:rgba(255,255,255,.025);
+}
+.admin-decor-preview-date span { color:var(--admin-muted,rgba(255,255,255,.62));font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em; }
+.admin-decor-preview-date strong { font-size:.84rem;font-weight:650; }
+.admin-decor-preview-options { margin:.5rem 0 1rem;padding:.2rem 0; }
+.admin-decor-preview-options > summary { width:fit-content;padding:.45rem 0;color:var(--admin-muted,rgba(255,255,255,.7));font-size:.78rem;font-weight:650; }
+.admin-decor-preview-options > .admin-decor-fields { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;padding:.75rem 0; }
+.admin-decor-preview-sample { display:grid;gap:.45rem;padding:1.2rem;border:1px dashed var(--admin-border,rgba(255,255,255,.2));border-radius:1rem;background:rgba(255,255,255,.018); }
+.admin-decor-preview-sample > p:nth-child(2) { margin:.1rem 0 .4rem;font-size:1.25rem;font-weight:750; }
+.admin-decor-preview-technical { margin-top:.7rem; }
+.admin-decor-preview-technical > summary { color:var(--admin-muted,rgba(255,255,255,.58));font-size:.72rem; }
+.admin-decor-preview-technical pre { max-height:16rem; }
+@media(max-width:650px) {
+ .admin-decor-preview-toolbar,.admin-decor-preview-options > .admin-decor-fields { grid-template-columns:minmax(0,1fr); }
+}
