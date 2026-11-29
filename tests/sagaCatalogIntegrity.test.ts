@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import * as core from '../src/services/sagaCatalogCore.ts';
-import { STUDIO_LOGOS, getStudioMonogram } from '../src/services/sagaStudioIdentity.ts';
+import { STUDIO_LOGOS } from '../src/services/sagaStudioIdentity.ts';
 
 type SagaGroup = core.SagaGroup;
 type SagaMediaItem = core.SagaMediaItem;
@@ -110,8 +110,8 @@ test('anime : seules les animations asiatiques sont classées comme anime', () =
   assert.equal(isAnimeResult({ original_language: 'ja', genre_ids: [16, 28] }), true);
   assert.equal(isAnimeResult({ original_language: 'ja', origin_country: ['JP'], genre_ids: [18] }), false);
   assert.equal(isAnimeResult({ original_language: 'fr', genre_ids: [16] }), false);
-  assert.equal(isAnimeResult({ original_language: 'ko', origin_country: ['KR'], genre_ids: [16] }), true);
-  assert.equal(isAnimeResult({ original_language: 'zh', origin_country: ['CN'], genre_ids: [18] }), false);
+  assert.equal(isAnimeResult({ original_language: 'ko', origin_country: ['KR'], genre_ids: [16] }), false, 'une animation coréenne n’est pas un anime japonais');
+  assert.equal(isAnimeResult({ original_language: 'zh', origin_country: ['CN'], genre_ids: [16] }), false, 'une animation chinoise n’est pas un anime japonais');
 });
 
 test('fusion : un même identifiant n’est ajouté qu’une fois, films et séries distincts', () => {
@@ -177,14 +177,15 @@ test('rotation quotidienne : chaque saga passe une fois avant de recommencer', (
   assert.deepEqual([...firsts].sort(), ['a', 'b', 'c', 'd']);
 });
 
-test('studios : identité textuelle vérifiable, sans logo distant partagé ou non attribué', () => {
-  const sources = STUDIO_LOGOS.map((entry) => entry.src);
-  assert.equal(new Set(sources).size, sources.length, 'un même logo ne peut pas représenter plusieurs studios');
-  assert.ok(sources.every((src) => !/^https?:/.test(src)), 'les logos distants ne sont pas vérifiables dans ce checkout');
-
+test('studios : chaque studios/univers du catalogue possède une identité déclarée', () => {
+  const declared = new Set(STUDIO_LOGOS.map((entry) => entry.name));
   const studios = [...new Set(ALL_SEEDS.flatMap((seed) => seed.studios))];
   studios.forEach((studio) => {
-    assert.match(getStudioMonogram(studio), /^[A-Z0-9]{2,3}$/, `monogramme manquant pour ${studio}`);
+    assert.equal(declared.has(studio), true, `identité manquante pour ${studio}`);
+  });
+  STUDIO_LOGOS.forEach((entry) => {
+    assert.equal(typeof entry.verified, 'boolean', `statut de vérification manquant pour ${entry.name}`);
+    if (!entry.verified) assert.equal(entry.src, '', `aucun logo officiel ne doit être prétendu pour ${entry.name}`);
   });
 });
 
@@ -264,6 +265,14 @@ test('catalogue en cache : les groupes invalides sont rejetés', () => {
   assert.equal(valid({ ...good, groups: [{ slug: 'x' }] }, now), false);
   assert.equal(valid({ ...good, groups: 'nope' }, now), false);
   assert.equal(valid(null, now), false);
+
+  const badItem = group([item(1, 'A', '2000-01-01')]);
+  badItem.items[0] = { ...badItem.items[0], id: Number.NaN };
+  assert.equal(valid({ timestamp: now, groups: [badItem] }, now), false, 'chaque œuvre du cache doit être valide');
+
+  const missingTitle = group([item(1, 'A', '2000-01-01')]);
+  missingTitle.items[0] = { ...missingTitle.items[0], title: '' };
+  assert.equal(valid({ timestamp: now, groups: [missingTitle] }, now), false, 'une œuvre sans titre est rejetée');
 });
 
 test('filtres combinés : recherche normalisée, catégorie et studio se cumulent', () => {
