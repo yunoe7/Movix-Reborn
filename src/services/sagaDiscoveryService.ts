@@ -451,7 +451,7 @@ async function tmdbGet<T>(path: string, params: Record<string, unknown> = {}): P
 
 async function discoverCollectionSeed(seed: CollectionSeed): Promise<{ collections: any[]; seed: CollectionSeed }> {
   const ids = new Set<number>(seed.ids || []);
-  const searches = await mapWithConcurrency(seed.queries, 2, async (query) => {
+  const searches = await mapWithConcurrency(seed.queries.slice(0, 3), 2, async (query) => {
     const response = await tmdbGet<{ results?: any[] }>('/search/collection', { query, include_adult: false, page: 1 });
     return Array.isArray(response?.results) ? response.results.slice(0, 3) : [];
   });
@@ -461,14 +461,14 @@ async function discoverCollectionSeed(seed: CollectionSeed): Promise<{ collectio
     if (!id || !name) return;
     if (matchesAliases({ name }, seed.aliases || [seed.name])) ids.add(id);
   });
-  const details = await mapWithConcurrency(Array.from(ids).slice(0, 8), 4, async (id) => {
+  const details = await mapWithConcurrency(Array.from(ids).slice(0, 4), 4, async (id) => {
     return tmdbGet<any>('/collection/' + id);
   });
   return { collections: details.filter(Boolean), seed };
 }
 
 async function discoverSearchGroup(seed: SearchGroupSeed): Promise<{ seed: SearchGroupSeed; items: SagaMediaItem[] }> {
-  const responses = await mapWithConcurrency(seed.queries, 3, async (query) => {
+  const searchQueries = seed.animeOnly ? seed.queries.slice(0, 1) : seed.queries.slice(0, 3);\n  const responses = await mapWithConcurrency(searchQueries, 3, async (query) => {
     const response = await tmdbGet<{ results?: any[] }>('/search/multi', {
       query,
       include_adult: false,
