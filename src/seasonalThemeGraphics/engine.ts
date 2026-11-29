@@ -202,9 +202,18 @@ export class SeasonalGraphicsEngine {
     this.layers = layers;
     this.particles = particle;
 
-    const components = selected.find((entry: SeasonalGraphicsSelection) => entry.definition.family === 'components');
-    if (components) root.dataset.seasonalComponents = components.id.startsWith('christmas') ? 'christmas' : 'halloween';
-    else delete root.dataset.seasonalComponents;
+    // Le thème visuel ne dépend pas de la seule décoration « components » :
+    // une publication peut activer la typographie ou le fond séparément. Le
+    // marqueur de thème doit donc suivre toute décoration saisonnière résolue,
+    // sinon les feuilles CSS restent inactives alors que la typo est appliquée.
+    const themedDecoration = selected.find((entry: SeasonalGraphicsSelection) => (
+      entry.id.startsWith('halloween.') || entry.id.startsWith('christmas.')
+    ));
+    if (themedDecoration) {
+      root.dataset.seasonalComponents = themedDecoration.id.startsWith('christmas') ? 'christmas' : 'halloween';
+    } else {
+      delete root.dataset.seasonalComponents;
+    }
 
     if (particle && !this.hidden) this.scheduler.start();
 
