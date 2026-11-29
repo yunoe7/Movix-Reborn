@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { useParams, useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import { PrefetchLink as Link } from '@/routing/PrefetchLink';
 import axios from 'axios';
-import { Loader, Star, Calendar, List, Check, ChevronRight, X, Download, Search, ArrowDownUp } from '../components/icons/Icons8';
+import { Loader, Star, Calendar, List, LayoutGrid, Check, ChevronRight, X, Download, Search, ArrowDownUp } from '../components/icons/Icons8';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
@@ -389,7 +389,7 @@ const TVDetails: React.FC = () => {
   const [episodeSearchOpen, setEpisodeSearchOpen] = useState(false);
   const [episodeSearch, setEpisodeSearch] = useState('');
   const [episodeSortDescending, setEpisodeSortDescending] = useState(false);
-  const [episodeView, setEpisodeView] = useState<'list' | 'grid'>('list');
+  const [episodeView, setEpisodeView] = useState<'list' | 'grid'>('grid');
   const [seasonPickerOpen, setSeasonPickerOpen] = useState(false);
   const seasonPickerMenuRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
@@ -827,7 +827,7 @@ const TVDetails: React.FC = () => {
       setEpisodeSearchOpen(false);
       setEpisodeSearch('');
       setEpisodeSortDescending(false);
-      setEpisodeView('list');
+      setEpisodeView('grid');
       setRecommendationsLoaded(false);
       setRecommendations([]);
       setShowCast(false);
