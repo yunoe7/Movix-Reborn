@@ -464,31 +464,41 @@ const Home: React.FC = () => {
       const cachedData = readLocalStorage(homeCacheKeys.data);
       const cacheTimestamp = readLocalStorage(homeCacheKeys.timestamp);
 
-      // Use cache if it exists and is less than 15 minutes old
+      // Use cache if it exists and is less than 15 minutes old. A corrupted
+      // or partially written entry must never prevent the live API fallback.
       if (cachedData && cacheTimestamp) {
-        const isRecent = (Date.now() - parseInt(cacheTimestamp)) < 15 * 60 * 1000; // 15 minutes
+        const timestamp = Number(cacheTimestamp);
+        const cacheAge = Date.now() - timestamp;
+        const isRecent = Number.isFinite(timestamp) && timestamp > 0
+          && cacheAge >= 0 && cacheAge < 15 * 60 * 1000;
 
         if (isRecent) {
-          const parsedData = JSON.parse(cachedData);
-          setHeroItems(getHomeHeroItems(
-            parsedData.heroItems || [],
-            t('home.hero.specialEventAnnouncement'),
-          ));
-          setTrending(parsedData.trending || []);
-          setPopularMovies(parsedData.popularMovies || []);
+          try {
+            const parsedData = JSON.parse(cachedData);
+            if (parsedData && typeof parsedData === 'object' && !Array.isArray(parsedData)) {
+              setHeroItems(getHomeHeroItems(
+                parsedData.heroItems || [],
+                t('home.hero.specialEventAnnouncement'),
+              ));
+              setTrending(parsedData.trending || []);
+              setPopularMovies(parsedData.popularMovies || []);
 
-          // Set topContent from cache or use trending as fallback
-          const cachedTopContent = parsedData.topContent || [];
-          const topContentFromCache = cachedTopContent.length > 0
-            ? cachedTopContent
-            : (parsedData.trending || []).filter((item: Media) => item.poster_path && item.overview).slice(0, 10);
-          setTopContent((topContentFromCache || []).map(normalizeHomeItem) as any);
+              // Set topContent from cache or use trending as fallback
+              const cachedTopContent = parsedData.topContent || [];
+              const topContentFromCache = cachedTopContent.length > 0
+                ? cachedTopContent
+                : (parsedData.trending || []).filter((item: Media) => item.poster_path && item.overview).slice(0, 10);
+              setTopContent((topContentFromCache || []).map(normalizeHomeItem) as any);
 
-          organizeContentByCategories(parsedData.allItems || []);
-          setLoading(false);
+              organizeContentByCategories(parsedData.allItems || []);
+              setLoading(false);
 
-          // Recommendations are fetched by loadContinueWatching
-          return;
+              // Recommendations are fetched by loadContinueWatching
+              return;
+            }
+          } catch (cacheError) {
+            console.warn('Ignoring invalid Movix home cache; refreshing from TMDB.', cacheError);
+          }
         }
       }
 
@@ -539,7 +549,9 @@ const Home: React.FC = () => {
             )
           );
 
-          return responses.filter(res => res !== null);
+          // Keep the original request positions. Filtering failures here shifts
+          // indices and can label popular movies as trending (or upcoming as top-rated).
+          return responses;
         } catch (error) {
           console.error('Error processing batch:', error);
           return [];
@@ -558,7 +570,7 @@ const Home: React.FC = () => {
 
       const batch1Responses = await batch1Promise;
       if (controller.signal.aborted) return;
-      if (batch1Responses.length === 0) {
+      if (batch1Responses.every((response) => response === null)) {
         setLoading(false);
         return;
       }
