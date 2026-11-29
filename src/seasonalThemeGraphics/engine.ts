@@ -168,6 +168,7 @@ export class SeasonalGraphicsEngine {
 
     if (!active) {
       delete root.dataset.seasonalComponents;
+      delete root.dataset.seasonalComponentDecor;
       this.cancelTypography();
       this.setState({
         ...this.state,
