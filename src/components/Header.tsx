@@ -117,6 +117,7 @@ const Header: React.FC = () => {
     { name: t('nav.home', 'Accueil'), path: '/', icon: <Home size={15} />, isActive: location.pathname === '/' },
     { name: t('nav.movies'), path: '/movies', icon: <Clapperboard size={15} />, isActive: location.pathname === '/movies' },
     { name: t('nav.tvShows'), path: '/tv-shows', icon: <Tv2 size={15} />, isActive: location.pathname === '/tv-shows' },
+    { name: t('nav.sagas', 'Sagas'), path: '/sagas', icon: <Film size={15} />, isActive: location.pathname.startsWith('/sagas') },
   ], [t, location.pathname]);
 
   const {
