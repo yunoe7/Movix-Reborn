@@ -50,14 +50,17 @@ export const setSeasonalThemePreference = (
   enabled: boolean,
 ): void => {
   const other = opposite(theme);
+  // An explicit choice also suppresses the other theme's calendar default.
+  // Otherwise turning Halloween off during Christmas week could immediately
+  // make Christmas turn itself back on (and vice versa).
   memoryChoice[theme] = enabled;
-  if (enabled) memoryChoice[other] = false;
+  memoryChoice[other] = false;
 
   writeLocalStorage(STORAGE_KEYS[theme], enabled ? '1' : '0');
-  if (enabled) writeLocalStorage(STORAGE_KEYS[other], '0');
+  writeLocalStorage(STORAGE_KEYS[other], '0');
 
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new Event(CHANGE_EVENTS[theme]));
-    if (enabled) window.dispatchEvent(new Event(CHANGE_EVENTS[other]));
+    window.dispatchEvent(new Event(CHANGE_EVENTS[other]));
   }
 };
