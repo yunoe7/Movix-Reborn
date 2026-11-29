@@ -615,7 +615,14 @@ async function buildSagaCatalog(
 ): Promise<SagaGroup[]> {
   if (!forceRefresh) {
     const cached = safeReadCache(cacheKey);
-    if (cached) return cached;
+    if (cached) {
+      // Hydratation progressive : les premières images manquantes sont récupérées
+      // au premier passage, puis les suivantes lors des ouvertures ultérieures.
+      await hydrateMissingPosters(cached);
+      cached.forEach((group) => updateGroupArtwork(group));
+      safeWriteCache(cached, cacheKey);
+      return cached;
+    }
   }
   if (!TMDB_API_KEY) return [];
 
