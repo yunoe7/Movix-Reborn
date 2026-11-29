@@ -317,3 +317,17 @@ test('anime : films et suites vérifiés ajoutés sans mélanger les continuité
   assert.equal(jojo!.members.some((member) => member.id === 431572), false, 'film live-action exclu de la saga anime');
   assert.ok(jojo!.exclusions.some((entry) => entry.id === 431572 && entry.media_type === 'movie'));
 });
+
+test('candidats 404 ou seulement observés en recherche ne sont jamais publiés', () => {
+  const unverifiedIds = [332002, 114472, 3122, 105971, 71412, 217993];
+  for (const id of unverifiedIds) {
+    assert.equal(
+      VERIFIED_SAGA_DEFINITIONS.some((definition) => definition.members.some((member) => member.id === id)),
+      false,
+      `ID non vérifié ${id} publié dans une saga`,
+    );
+  }
+  const bleach = VERIFIED_SAGA_DEFINITIONS.find((entry) => entry.slug === 'bleach');
+  assert.ok(bleach);
+  assert.ok(bleach!.exclusions.some((entry) => entry.id === 332002 && entry.media_type === 'tv'));
+});
