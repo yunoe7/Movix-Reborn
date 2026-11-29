@@ -51,3 +51,38 @@ Aucun scénario `tests/*.browser.*` n'ouvre `/sagas`. Les tests navigateur ne pe
 - Remplacer les logos distants non vérifiables par une identité textuelle déterministe (monogramme + nom), autorisée explicitement comme fallback propre et cohérent. Aucune image distante cassée ou mal associée ne reste dans le filtre studios.
 - Ne jamais utiliser un backdrop en lieu et place d'une affiche.
 - Centraliser la logique pure dans `src/services/sagaCatalogCore.ts` pour la rendre testable sans navigateur, puis garder `sagaDiscoveryService.ts` comme seule couche d'accès TMDB/localStorage.
+
+## 6. Corrections apportées
+
+| # | Correction | Fichiers |
+| --- | --- | --- |
+| 1 | Plus aucun backdrop n'est utilisé comme affiche : `updateGroupArtwork`, carte à la une, bandeau d'accueil et fiche saga passent par `pickSagaPoster` | `sagaCatalogCore.ts`, `Sagas.tsx`, `SagaFeaturedBanner.tsx`, `SagaDetails.tsx` |
+| 2 | Les 24 entrées Brandfetch (dont plusieurs partagées entre studios distincts) sont remplacées par 50 logos SVG locaux déterministes (monogramme + nom), un par studio/univers | `sagaStudioIdentity.ts`, `Sagas.tsx` |
+| 3 | Recherche normalisée (diacritiques, casse, titres originaux) et filtres catégorie/studio/recherche centralisés et combinables | `sagaCatalogCore.ts`, `Sagas.tsx` |
+| 4 | Limites de requêtes portées de 2/3 à 6/5 par graine, pour atteindre les volets tardifs | `sagaCatalogCore.ts`, `sagaDiscoveryService.ts` |
+| 5 | `The Sandman` retiré de la franchise DC (univers autonome) ; 7 branches cinéma DC ajoutées (Batman, Superman, Wonder Woman, Justice League, The Flash, Aquaman, Suicide Squad) | `sagaCatalogCore.ts` |
+| 6 | 3 sagas anime majeures ajoutées : One-Punch Man, Mob Psycho 100, Re:Zero | `sagaCatalogCore.ts` |
+| 7 | Cache validé structurellement (TTL, slug, items, studios, catégorie, drapeaux) et clé bumpée `v2` → `v3` | `sagaCatalogCore.ts`, `sagaDiscoveryService.ts` |
+| 8 | `/sagas/collection-<id>` réutilise les métadonnées curatées (catégorie, studios, repères chronologiques) quand l'ID est connu ; détection anime étendue au coréen | `sagaCatalogCore.ts`, `sagaDiscoveryService.ts`, `SagaDetails.tsx` |
+| 9 | Chargement initial et retry unifiés, garde anti-mises-à-jour après démontage ; 4 textes codés en dur traduits FR/EN | `Sagas.tsx`, `fr.json`, `en.json` |
+| 10 | Payloads TMDB typés (`TmdbRaw`) : zéro `any` dans les fichiers Saga modifiés | `sagaCatalogCore.ts`, `sagaDiscoveryService.ts` |
+
+Chevauchements conservés et documentés comme légitimes : `puss-in-boots` ↔ `shrek`, Spider-Man ↔ MCU, Alien ↔ Predator. Aucun ID TMDB nouveau n'a été inventé.
+
+## 7. État final du catalogue (statique)
+
+- 57 graines de collections TMDB, 12 graines de franchises films/séries, 34 graines anime : **103 définitions, 100 slugs uniques** (3 fusions explicites : Star Wars, MCU, Terre du Milieu).
+- **9 catégories**, **21 identifiants TMDB explicites** (tous préexistants), **50 studios/univers**, 13 graines mises en avant, 199 requêtes de découverte.
+- Les doublons internes sont bloqués par la clé `(media_type, id)` ; les chevauchements inter-sagas cités plus haut restent volontaires.
+
+## 8. Vérifications exécutées
+
+- `node --test tests/sagaCatalogIntegrity.test.ts` : **18/18 réussis**. Les tests ont été écrits avant les corrections : 6 échecs initiaux reproduisaient les défauts (affiche=backdrop, rotation sur fixtures vides, logos partagés, recherche, limites de requêtes, couverture DC/anime), puis 18/18 après correction.
+- `npx eslint` sur les 7 fichiers modifiés : **0 erreur**. Le `npm run lint` global reste rouge sur des erreurs préexistantes hors périmètre (API, app React Native, composants non liés aux sagas).
+- `npx tsc -p tsconfig.app.json --noEmit` : **0 erreur dans les fichiers Saga**. La vérification globale reste rouge sur des erreurs préexistantes non liées.
+- `npm run build` avec `VITE_SITE_URL=https://movix.example.test` : **succès** (exit 0 ; avertissements Vite préexistants sur la taille des chunks et les imports dynamiques).
+
+## 9. Non vérifiable dans ce checkout
+
+- Aucune clé `VITE_TMDB_API_KEY` ni fichier `.env` : le nombre exact de films, séries et animés renvoyés par TMDB, les titres/frises/affiches définitifs et les identifiants de collections non présentes dans le code ne peuvent pas être constatés. Aucun chiffre ni ID n'a été inventé pour combler ce vide.
+- Aucun scénario E2E navigateur n'a été lancé : aucun test `tests/*.browser.*` ne couvre `/sagas`, et le protocole du dépôt interdit d'ouvrir un panneau navigateur ou un serveur de dev sans demande explicite. Le rendu responsive/loading/error n'est donc pas validé visuellement ; seule la logique qui le pilote est couverte par les tests ci-dessus.
