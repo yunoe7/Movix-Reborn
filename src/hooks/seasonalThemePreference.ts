@@ -35,12 +35,19 @@ export const readSeasonalThemePreference = (
   const ownStored = readLocalStorage(STORAGE_KEYS[theme]);
   const otherStored = readLocalStorage(STORAGE_KEYS[other]);
 
-  if (ownStored === '1' && otherStored === '1') return theme === 'christmas';
-  if (ownStored !== null) return ownStored === '1';
-  if (otherStored === '1') return false;
-
+  // A failed write is authoritative for this tab. It must also win over a
+  // stale contradictory value left in storage by the browser.
   if (memoryChoice[theme] !== null) return memoryChoice[theme] === true;
   if (memoryChoice[other] === true) return false;
+
+  // Resolve legacy installs that had both keys set to "1" deterministically.
+  // An in-memory "opposite is off" marker means the user just chose this mode
+  // while the browser refused to persist the other key.
+  if (ownStored === '1' && otherStored === '1' && memoryChoice[other] !== false) {
+    return theme === 'christmas';
+  }
+  if (ownStored !== null) return ownStored === '1';
+  if (otherStored === '1') return false;
   return calendarDefault;
 };
 
@@ -53,11 +60,10 @@ export const setSeasonalThemePreference = (
   // An explicit choice also suppresses the other theme's calendar default.
   // Otherwise turning Halloween off during Christmas week could immediately
   // make Christmas turn itself back on (and vice versa).
-  memoryChoice[theme] = enabled;
-  memoryChoice[other] = false;
-
-  writeLocalStorage(STORAGE_KEYS[theme], enabled ? '1' : '0');
-  writeLocalStorage(STORAGE_KEYS[other], '0');
+  const ownSaved = writeLocalStorage(STORAGE_KEYS[theme], enabled ? '1' : '0');
+  const otherSaved = writeLocalStorage(STORAGE_KEYS[other], '0');
+  memoryChoice[theme] = ownSaved ? null : enabled;
+  memoryChoice[other] = otherSaved ? null : false;
 
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new Event(CHANGE_EVENTS[theme]));
