@@ -7,7 +7,6 @@ import { SquareBackground } from '../components/ui/square-background';
 import {
   fetchSagaCatalog,
   fetchSagaCollection,
-  findGroupForCollection,
   getSagaCounts,
   pickSagaPoster,
   SAGA_CATEGORY_META,
@@ -35,9 +34,7 @@ const SagaDetails: React.FC = () => {
       const collectionMatch = slug.match(/^collection-(\d+)$/);
       if (collectionMatch) {
         const collectionId = Number(collectionMatch[1]);
-        const catalog = await fetchSagaCatalog();
-        const curated = findGroupForCollection(catalog, collectionId);
-        const directCollection = curated || await fetchSagaCollection(collectionId);
+        const directCollection = await fetchSagaCollection(collectionId);
         if (active) {
           setGroup(directCollection);
           setOrder('release');
