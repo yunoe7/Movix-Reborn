@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
-import { useParams, useNavigate, Navigate, useLocation } from 'react-router-dom';
+import { useParams, useNavigate, Navigate, useLocation, Link } from 'react-router-dom';
 import axios from 'axios';
 import { Film, X, Download } from '../components/icons/Icons8';
 import { useTranslation } from 'react-i18next';
@@ -1170,6 +1170,15 @@ const MovieDetails = (): JSX.Element => {
             actions={
               <>
                 <WatchButtons />
+                {movie.belongs_to_collection?.id && (
+                  <Link
+                    to={`/sagas/collection-${movie.belongs_to_collection.id}`}
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-emerald-300/25 bg-emerald-300/10 px-4 py-2.5 text-sm font-bold text-emerald-100 transition hover:border-emerald-200/50 hover:bg-emerald-300/15"
+                  >
+                    <Film size={16} aria-hidden="true" />
+                    <span>{t('sagas.viewCollection', 'Voir la saga')}: {movie.belongs_to_collection.name}</span>
+                  </Link>
+                )}
                 <EstimateInfoDialog open={estimateInfoOpen} onOpenChange={setEstimateInfoOpen} />
               </>
             }
