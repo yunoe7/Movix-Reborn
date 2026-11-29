@@ -10154,6 +10154,10 @@
       "comedy": "Comedy sagas",
       "anime": "Anime & manga"
     },
-    "viewCollection": "View saga"
+    "viewCollection": "View saga",
+    "inSaga": "in this saga",
+    "exploreAll": "Explore sagas",
+    "marathonDescription": "Watch in order — all the chapters gathered for a seamless marathon.",
+    "openFeatured": "Open {{name}}"
   }
 }
