@@ -2106,8 +2106,9 @@ const AppWithIntro: React.FC = () => {
       <SmoothScroll />
       {/* Ne pas afficher le Header sur les routes lecteur et Wrapped */}
       {shouldShowHeader && <Header />}
-      {/* Thèmes historiques : coupés sur les routes protégées et dès qu'une
-          configuration publiée est appliquée par le moteur LOT 4A. */}
+      {/* Les atmosphères historiques restent le repli visuel quand le moteur
+          ne publie que la typographie ; elles sont suspendues lorsqu'il fournit
+          déjà des décorations graphiques, et sur les routes protégées. */}
       <HalloweenAtmosphere suspended={!shouldShowHeader || suppressLegacy} />
       <ChristmasAtmosphere suspended={!shouldShowHeader || suppressLegacy} />
       <PersistenceManager />

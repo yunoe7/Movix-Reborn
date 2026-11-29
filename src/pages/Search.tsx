@@ -640,6 +640,7 @@ const Search: React.FC = () => {
                                         <input
                                             ref={searchInputRef}
                                             type="text"
+                                            aria-label={t('search.searchPlaceholder')}
                                             value={query}
                                             onChange={handleQueryChange}
                                             onFocus={() => query.length >= 2 && setShowAutocomplete(true)}
@@ -662,6 +663,8 @@ const Search: React.FC = () => {
                                             type="button"
                                             onClick={() => setShowFilters(!showFilters)}
                                             aria-label="Filters"
+                                            aria-expanded={showFilters}
+                                            aria-controls="movix-search-filters"
                                             className={`group/icon px-4 transition-all border-l shrink-0 ${filtersActive
                                                 ? 'bg-red-600 border-red-500 text-white hover:bg-red-500'
                                                 : 'border-white/10 text-white/70 hover:text-white hover:bg-white/5'
@@ -722,6 +725,7 @@ const Search: React.FC = () => {
                                         initial={{ opacity: 0, y: -10 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         exit={{ opacity: 0, y: -10 }}
+                                        id="movix-search-filters"
                                         className="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-6 space-y-6"
                                     >
                                         <div className="flex justify-between items-center">
@@ -1325,12 +1329,18 @@ const Search: React.FC = () => {
                                             <div className="flex items-center gap-1">
                                                 <button
                                                     onClick={() => setViewType('grid')}
+                                                    type="button"
+                                                    aria-label="Grid view"
+                                                    aria-pressed={viewType === 'grid'}
                                                     className={`group/icon p-2 rounded-xl transition-all ${viewType === 'grid' ? 'bg-white/10 text-white' : 'text-white/40 hover:text-white hover:bg-white/5'}`}
                                                 >
                                                     <LayoutGrid className={(viewType === 'grid' ? "text-white opacity-100" : "text-white opacity-40 group-hover/icon:opacity-100")} size={18} />
                                                 </button>
                                                 <button
                                                     onClick={() => setViewType('list')}
+                                                    type="button"
+                                                    aria-label="List view"
+                                                    aria-pressed={viewType === 'list'}
                                                     className={`group/icon p-2 rounded-xl transition-all ${viewType === 'list' ? 'bg-white/10 text-white' : 'text-white/40 hover:text-white hover:bg-white/5'}`}
                                                 >
                                                     <List className={(viewType === 'list' ? "text-white opacity-100" : "text-white opacity-40 group-hover/icon:opacity-100")} size={18} />

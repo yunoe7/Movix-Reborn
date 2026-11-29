@@ -188,7 +188,7 @@ export const SearchGridCard: React.FC<GridCardProps> = React.memo(({ item, index
                         aria-pressed={starred}
                         onClick={toggle}
                         whileTap={{ scale: 0.7 }}
-                        className={`absolute top-2 right-2 z-20 p-2 rounded-full transition-all duration-200 md:opacity-0 md:group-hover:opacity-100 md:group-has-[:focus-visible]:opacity-100 ${starred ? 'bg-yellow-500/25 border border-yellow-400/30' : 'bg-black/55 hover:bg-black/70'}`}
+                        className={`absolute top-2 right-2 z-20 p-2 rounded-full transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:opacity-0 md:group-hover:opacity-100 md:group-has-[:focus-visible]:opacity-100 ${starred ? 'bg-yellow-500/25 border border-yellow-400/30' : 'bg-black/55 hover:bg-black/70'}`}
                     >
                         <motion.div
                             key={starred ? 'on' : 'off'}
@@ -254,7 +254,11 @@ export const SearchGridCard: React.FC<GridCardProps> = React.memo(({ item, index
             </div>
 
             {/* Main clickable area */}
-            <Link to={`/${item.media_type}/${encodeId(item.id)}`} className="absolute inset-0 z-10">
+            <Link
+                to={`/${item.media_type}/${encodeId(item.id)}`}
+                aria-label={`${title} — ${item.media_type === 'tv' ? serieLabel : movieLabel}`}
+                className="absolute inset-0 z-10 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-white"
+            >
                 <span className="sr-only">{item.title || item.name}</span>
             </Link>
         </motion.div>
@@ -319,7 +323,7 @@ export const SearchListCard: React.FC<ListCardProps> = React.memo(({ item, index
             <Link
                 to={`/${item.media_type}/${encodeId(item.id)}`}
                 aria-label={item.title || item.name}
-                className="relative flex-shrink-0"
+                className="relative flex-shrink-0 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
                 <span data-card-type-badge className="absolute top-1 left-1 z-10 px-2 py-1 rounded-lg bg-black/75 text-[10px] font-semibold uppercase tracking-wider text-white/80">
                     {item.media_type === 'tv' ? serieLabel : movieLabel}
@@ -338,7 +342,7 @@ export const SearchListCard: React.FC<ListCardProps> = React.memo(({ item, index
             <div className="flex-1 min-w-0 flex flex-col justify-between">
                 <Link
                     to={`/${item.media_type}/${encodeId(item.id)}`}
-                    className="block min-w-0"
+                    className="block min-w-0 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
                     <h3 className={`font-semibold text-white line-clamp-1 ${palette ? '' : 'group-hover:text-red-400'} transition-colors`}>
                         {item.title || item.name}

@@ -378,6 +378,7 @@ const Home: React.FC = () => {
   // allumé ou non.
   const showHalloweenRow = isHalloweenSeason();
   const [loading, setLoading] = useState(true);
+  const [homeLoadError, setHomeLoadError] = useState(false);
   const [heroItems, setHeroItems] = useState<Media[]>([]);
   const [trending, setTrending] = useState<Media[]>([]);
   const [popularMovies, setPopularMovies] = useState<Media[]>([]);
@@ -458,37 +459,57 @@ const Home: React.FC = () => {
 
     try {
       setLoading(true);
+      setHomeLoadError(false);
 
       // Check for cached data first — localStorage pour survivre aux F5/nouveaux onglets (perf)
       const homeCacheKeys = getHomeCacheKeys(tmdbLanguage);
       const cachedData = readLocalStorage(homeCacheKeys.data);
       const cacheTimestamp = readLocalStorage(homeCacheKeys.timestamp);
 
-      // Use cache if it exists and is less than 15 minutes old
+      // Use cache if it exists and is less than 15 minutes old. A corrupted
+      // or partially written entry must never prevent the live API fallback.
       if (cachedData && cacheTimestamp) {
-        const isRecent = (Date.now() - parseInt(cacheTimestamp)) < 15 * 60 * 1000; // 15 minutes
+        const timestamp = Number(cacheTimestamp);
+        const cacheAge = Date.now() - timestamp;
+        const isRecent = Number.isFinite(timestamp) && timestamp > 0
+          && cacheAge >= 0 && cacheAge < 15 * 60 * 1000;
 
         if (isRecent) {
-          const parsedData = JSON.parse(cachedData);
-          setHeroItems(getHomeHeroItems(
-            parsedData.heroItems || [],
-            t('home.hero.specialEventAnnouncement'),
-          ));
-          setTrending(parsedData.trending || []);
-          setPopularMovies(parsedData.popularMovies || []);
+          try {
+            const parsedData = JSON.parse(cachedData);
+            if (
+              parsedData && typeof parsedData === 'object' && !Array.isArray(parsedData)
+              && ['heroItems', 'trending', 'popularMovies', 'topContent', 'allItems']
+                .some((key) => Array.isArray(parsedData[key]) && parsedData[key].length > 0)
+            ) {
+              const cachedHeroItems = Array.isArray(parsedData.heroItems) ? parsedData.heroItems : [];
+              const cachedTrending = Array.isArray(parsedData.trending) ? parsedData.trending : [];
+              const cachedPopularMovies = Array.isArray(parsedData.popularMovies) ? parsedData.popularMovies : [];
+              const cachedTopContent = Array.isArray(parsedData.topContent) ? parsedData.topContent : [];
+              const cachedAllItems = Array.isArray(parsedData.allItems) ? parsedData.allItems : [];
 
-          // Set topContent from cache or use trending as fallback
-          const cachedTopContent = parsedData.topContent || [];
-          const topContentFromCache = cachedTopContent.length > 0
-            ? cachedTopContent
-            : (parsedData.trending || []).filter((item: Media) => item.poster_path && item.overview).slice(0, 10);
-          setTopContent((topContentFromCache || []).map(normalizeHomeItem) as any);
+              setHeroItems(getHomeHeroItems(
+                cachedHeroItems,
+                t('home.hero.specialEventAnnouncement'),
+              ));
+              setTrending(cachedTrending);
+              setPopularMovies(cachedPopularMovies);
 
-          organizeContentByCategories(parsedData.allItems || []);
-          setLoading(false);
+              // Set topContent from cache or use trending as fallback
+              const topContentFromCache = cachedTopContent.length > 0
+                ? cachedTopContent
+                : cachedTrending.filter((item: Media) => item.poster_path && item.overview).slice(0, 10);
+              setTopContent(topContentFromCache.map(normalizeHomeItem) as any);
 
-          // Recommendations are fetched by loadContinueWatching
-          return;
+              organizeContentByCategories(cachedAllItems);
+              setLoading(false);
+
+              // Recommendations are fetched by loadContinueWatching
+              return;
+            }
+          } catch (cacheError) {
+            console.warn('Ignoring invalid Movix home cache; refreshing from TMDB.', cacheError);
+          }
         }
       }
 
@@ -539,7 +560,9 @@ const Home: React.FC = () => {
             )
           );
 
-          return responses.filter(res => res !== null);
+          // Keep the original request positions. Filtering failures here shifts
+          // indices and can label popular movies as trending (or upcoming as top-rated).
+          return responses;
         } catch (error) {
           console.error('Error processing batch:', error);
           return [];
@@ -558,7 +581,43 @@ const Home: React.FC = () => {
 
       const batch1Responses = await batch1Promise;
       if (controller.signal.aborted) return;
-      if (batch1Responses.length === 0) {
+      if (batch1Responses.every((response) => response === null)) {
+        // If TMDB is temporarily unavailable, prefer slightly stale content to
+        // a completely empty home screen. The cache is language-scoped and is
+        // only used here after the live request has failed.
+        if (cachedData) {
+          try {
+            const staleData = JSON.parse(cachedData);
+            if (
+              staleData && typeof staleData === 'object' && !Array.isArray(staleData)
+              && ['heroItems', 'trending', 'popularMovies', 'topContent', 'allItems']
+                .some((key) => Array.isArray(staleData[key]) && staleData[key].length > 0)
+            ) {
+              const staleHeroItems = Array.isArray(staleData.heroItems) ? staleData.heroItems : [];
+              const staleTrending = Array.isArray(staleData.trending) ? staleData.trending : [];
+              const stalePopularMovies = Array.isArray(staleData.popularMovies) ? staleData.popularMovies : [];
+              const staleTopItems = Array.isArray(staleData.topContent) ? staleData.topContent : [];
+              const staleAllItems = Array.isArray(staleData.allItems) ? staleData.allItems : [];
+
+              setHeroItems(getHomeHeroItems(
+                staleHeroItems,
+                t('home.hero.specialEventAnnouncement'),
+              ));
+              setTrending(staleTrending);
+              setPopularMovies(stalePopularMovies);
+              const staleTopContent = staleTopItems.length > 0
+                ? staleTopItems
+                : staleTrending.filter((item: Media) => item.poster_path && item.overview).slice(0, 10);
+              setTopContent(staleTopContent.map(normalizeHomeItem) as any);
+              organizeContentByCategories(staleAllItems);
+              setLoading(false);
+              return;
+            }
+          } catch (cacheError) {
+            console.warn('Unable to restore stale Movix home cache.', cacheError);
+          }
+        }
+        setHomeLoadError(true);
         setLoading(false);
         return;
       }
@@ -694,6 +753,7 @@ const Home: React.FC = () => {
         console.log('Data fetching canceled:', error.message);
       } else {
         console.error('Error fetching data:', error);
+        setHomeLoadError(true);
       }
     } finally {
       if (fetchControllerRef.current === controller) setLoading(false);
@@ -1229,6 +1289,24 @@ const Home: React.FC = () => {
         className="w-full overflow-hidden content-wrapper relative z-10"
       >
         <style dangerouslySetInnerHTML={{ __html: homeStyles }} />
+        {homeLoadError && heroItems.length === 0 && trending.length === 0 && categories.length === 0 && (
+          <div role="alert" className="mx-auto flex min-h-[38vh] w-full max-w-3xl flex-col items-center justify-center gap-4 px-6 text-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-white/65">
+              <Info className="h-6 w-6" aria-hidden="true" />
+            </div>
+            <div className="space-y-2">
+              <h1 className="text-xl font-semibold text-white">{t('home.loadErrorTitle', 'Impossible de charger Movix')}</h1>
+              <p className="max-w-md text-sm leading-6 text-white/60">{t('home.loadErrorDescription', 'Le catalogue est momentanément indisponible. Vérifie ta connexion puis réessaie.')}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => { void fetchData(); }}
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-red-400/40 bg-red-500/15 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:border-red-300/60 hover:bg-red-500/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+            >
+              {t('common.retry', 'Réessayer')}
+            </button>
+          </div>
+        )}
         {loading ? (
           <motion.div
             initial={{ opacity: 0 }}

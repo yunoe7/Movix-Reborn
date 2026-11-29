@@ -484,7 +484,7 @@ const HeroSliderInner: React.FC<HeroSliderInnerProps> = ({ items, promos }) => {
                           to={`/${item.media_type}/${encodeId(item.id)}`}
                           state={{ heroImageUrl: morphImages[idx] || undefined, heroImagePosition: getSlideObjectPosition(slide) }}
                           data-hero-cta
-                          className="inline-flex items-center justify-center gap-2 bg-white text-zinc-950 hover:bg-red-500 hover:text-white px-5 sm:px-6 md:px-7 py-3 min-h-[48px] rounded-xl sm:rounded-2xl text-sm sm:text-base font-semibold border border-white/70 shadow-lg shadow-black/25 transition-all duration-300 touch-manipulation"
+                          className="inline-flex items-center justify-center gap-2 bg-white text-zinc-950 hover:bg-red-500 hover:text-white px-5 sm:px-6 md:px-7 py-3 min-h-[48px] rounded-xl sm:rounded-2xl text-sm sm:text-base font-semibold border border-white/70 shadow-lg shadow-black/25 transition-all duration-300 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                         >
                           <Info className="w-4 h-4 sm:w-5 sm:h-5" />
                           {t('home.hero.moreInfo')}
@@ -665,7 +665,7 @@ const HeroSliderInner: React.FC<HeroSliderInnerProps> = ({ items, promos }) => {
                   onClick={() => scrollTo(idx)}
                   aria-label={t('settings.carouselSlide', { position: idx + 1, total: slideCount })}
                   aria-current={idx === selectedIndex ? 'true' : undefined}
-                  className="group flex items-center justify-center px-1 -mx-1 py-3 -my-3 touch-manipulation"
+                  className="group flex items-center justify-center px-1 -mx-1 py-3 -my-3 touch-manipulation rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                 >
                   <span
                     className={`block transition-all rounded-full ${
@@ -695,7 +695,7 @@ const HeroSliderInner: React.FC<HeroSliderInnerProps> = ({ items, promos }) => {
               type="button"
               onClick={() => setUserPaused((p) => !p)}
               aria-label={t(isPaused ? 'settings.carouselResume' : 'settings.carouselPause')}
-              className="flex items-center justify-center p-2 -m-2 text-white/70 hover:text-white transition-colors touch-manipulation group/icon"
+              className="flex items-center justify-center p-2 -m-2 text-white/70 hover:text-white transition-colors touch-manipulation group/icon rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
             >
               {isPaused ? <Play className="w-3.5 h-3.5 fill-current text-white opacity-70 group-hover/icon:opacity-100 transition-[color,opacity]" /> : <Pause className="w-3.5 h-3.5 fill-current text-white opacity-70 group-hover/icon:opacity-100 transition-[color,opacity]" />}
             </button>}

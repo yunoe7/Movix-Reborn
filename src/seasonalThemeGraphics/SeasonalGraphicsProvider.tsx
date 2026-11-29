@@ -10,6 +10,7 @@ import { resolveSeasonalDecorMode } from '../routing/seasonalScope';
 import { IDLE_GRAPHICS_STATE, SeasonalGraphicsContext } from './context';
 import './seasonalGraphics.css';
 import './seasonalMediaCards.css';
+import './seasonalBrandDetails.css';
 
 /**
  * Point de montage unique du moteur. Sur une route exclue, ni le calque ni le
@@ -76,10 +77,31 @@ export const SeasonalGraphicsProvider = ({ children, resolve = resolveSeasonalTh
     return () => engine.destroy();
   }, [mode, resolve, systemReducedMotion, effectivePrefs.transitions, effectivePrefs.bgAnimations, onState]);
 
+  const activeTheme = state.decorations.find((id) => (
+    id.startsWith('halloween.') || id.startsWith('christmas.')
+  ))?.startsWith('christmas') ? 'christmas'
+    : state.decorations.some((id) => id.startsWith('halloween.')) ? 'halloween' : null;
+
+  // Le moteur remplace l'atmosphère historique seulement lorsqu'il apporte
+  // une vraie décoration graphique. Une publication typographique seule ne
+  // doit pas couper les cadres, textures et ornements historiques.
+  const hasPublishedGraphics = state.decorations.some((id) => !id.endsWith('.typography'));
+
+  useEffect(() => {
+    // Le moteur prend la main sur le décor, mais les feuilles CSS détaillées
+    // restent les mêmes que celles de l'atmosphère historique. Les charger
+    // ici évite de perdre cadres, en-tête et textures quand celle-ci est suspendue.
+    if (activeTheme === 'halloween') {
+      void import('../styles/halloween-ui.css').catch(() => undefined);
+    } else if (activeTheme === 'christmas') {
+      void import('../components/christmas-atmosphere.css').catch(() => undefined);
+    }
+  }, [activeTheme]);
+
   const value = useMemo<SeasonalGraphicsContextValue>(() => ({
     state,
-    suppressLegacy: mode !== 'none' && (state.active || state.emergency),
-  }), [state, mode]);
+    suppressLegacy: mode !== 'none' && (state.emergency || (state.active && hasPublishedGraphics)),
+  }), [state, mode, hasPublishedGraphics]);
 
   return (
     <SeasonalGraphicsContext.Provider value={value}>
