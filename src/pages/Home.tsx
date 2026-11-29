@@ -571,6 +571,31 @@ const Home: React.FC = () => {
       const batch1Responses = await batch1Promise;
       if (controller.signal.aborted) return;
       if (batch1Responses.every((response) => response === null)) {
+        // If TMDB is temporarily unavailable, prefer slightly stale content to
+        // a completely empty home screen. The cache is language-scoped and is
+        // only used here after the live request has failed.
+        if (cachedData) {
+          try {
+            const staleData = JSON.parse(cachedData);
+            if (staleData && typeof staleData === 'object' && !Array.isArray(staleData)) {
+              setHeroItems(getHomeHeroItems(
+                staleData.heroItems || [],
+                t('home.hero.specialEventAnnouncement'),
+              ));
+              setTrending(staleData.trending || []);
+              setPopularMovies(staleData.popularMovies || []);
+              const staleTopContent = staleData.topContent?.length
+                ? staleData.topContent
+                : (staleData.trending || []).filter((item: Media) => item.poster_path && item.overview).slice(0, 10);
+              setTopContent(staleTopContent.map(normalizeHomeItem) as any);
+              organizeContentByCategories(staleData.allItems || []);
+              setLoading(false);
+              return;
+            }
+          } catch (cacheError) {
+            console.warn('Unable to restore stale Movix home cache.', cacheError);
+          }
+        }
         setLoading(false);
         return;
       }
