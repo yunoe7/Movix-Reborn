@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { dedupeRequest } from '../utils/dedupeRequest';
 
 const TMDB_API_KEY = import.meta.env.VITE_TMDB_API_KEY || '';
 const TMDB_DISCOVER_URL = 'https://api.themoviedb.org/3/discover';
@@ -310,33 +311,35 @@ export const fetchProviderCatalog = async (
   const cached = getCachedResult(cacheKey);
   if (cached) return cached;
 
-  const response = await axios.get<TmdbCatalogResponse>(`${TMDB_DISCOVER_URL}/${mediaType}`, {
-    params,
-    signal,
-    timeout: 15000,
+  return dedupeRequest(cacheKey, signal, async (requestSignal) => {
+    const response = await axios.get<TmdbCatalogResponse>(`${TMDB_DISCOVER_URL}/${mediaType}`, {
+      params,
+      signal: requestSignal,
+      timeout: 15000,
+    });
+
+    const items = (response.data.results || [])
+      .filter((item) => Boolean(item.poster_path && item.overview?.trim()))
+      .map<CatalogItem>((item) => ({
+        id: item.id,
+        title: item.title || undefined,
+        name: item.name || undefined,
+        poster_path: item.poster_path as string,
+        backdrop_path: item.backdrop_path || undefined,
+        overview: item.overview || undefined,
+        vote_average: item.vote_average || 0,
+        release_date: item.release_date || undefined,
+        first_air_date: item.first_air_date || undefined,
+        genre_ids: item.genre_ids,
+        media_type: mediaType,
+      }));
+
+    const result: CatalogResult = {
+      items,
+      totalPages: Math.min(500, Math.max(1, response.data.total_pages || 1)),
+      totalResults: Math.max(0, response.data.total_results || 0),
+    };
+    cacheResult(cacheKey, result);
+    return result;
   });
-
-  const items = (response.data.results || [])
-    .filter((item) => Boolean(item.poster_path && item.overview?.trim()))
-    .map<CatalogItem>((item) => ({
-      id: item.id,
-      title: item.title || undefined,
-      name: item.name || undefined,
-      poster_path: item.poster_path as string,
-      backdrop_path: item.backdrop_path || undefined,
-      overview: item.overview || undefined,
-      vote_average: item.vote_average || 0,
-      release_date: item.release_date || undefined,
-      first_air_date: item.first_air_date || undefined,
-      genre_ids: item.genre_ids,
-      media_type: mediaType,
-    }));
-
-  const result: CatalogResult = {
-    items,
-    totalPages: Math.min(500, Math.max(1, response.data.total_pages || 1)),
-    totalResults: Math.max(0, response.data.total_results || 0),
-  };
-  cacheResult(cacheKey, result);
-  return result;
 };

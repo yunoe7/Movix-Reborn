@@ -134,12 +134,13 @@
   position: absolute;
   left: 0;
   top: 50%;
-  height: 0;
+  height: 18px;
   width: 2px;
-  transform: translateY(-50%);
+  transform: translateY(-50%) scaleY(0);
+  transform-origin: center;
   border-radius: 0 2px 2px 0;
   background: var(--admin-accent);
-  transition: height 160ms ease;
+  transition: transform var(--movix-motion-base) var(--movix-motion-ease-out);
 }
 
 .admin-nav-item:hover {
@@ -154,7 +155,7 @@
 }
 
 .admin-nav-item.is-active::before {
-  height: 18px;
+  transform: translateY(-50%) scaleY(1);
 }
 
 .admin-nav-active-dot {

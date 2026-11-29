@@ -20,7 +20,9 @@
    track; touch devices and TVs do not need desktop hover promotion. */
 @media (hover: hover) and (pointer: fine) {
   html:not([data-light-mode="true"]) .carousel-card:hover {
-    transform: scale(1.05);
+    transform: translateY(-2px) scale(1.025);
+    transition-duration: var(--movix-motion-base);
+    transition-timing-function: var(--movix-motion-ease-out);
   }
 
   .carousel-card:hover + .ranking-number {

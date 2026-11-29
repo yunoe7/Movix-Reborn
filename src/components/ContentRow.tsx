@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, ImageOff } from './icons/Icons8';
 import ContentRowSkeleton from './skeletons/ContentRowSkeleton';
 import { encodeId } from '../utils/idEncoder';
 import { useAgeRestrictedContent } from '../hooks/useAgeRestrictedContent';
+import { HISTORY_POSTER_PLACEHOLDER } from '../utils/imageFallbacks';
 
 interface Media {
   id: number;
@@ -57,7 +58,7 @@ export const ContentRow: React.FC<ContentRowProps> = ({ title, items, mediaType:
             <Link 
               key={item.id}
               to={`/${item.media_type}/${encodeId(item.id)}`}
-              className={`flex-none w-[150px] hover:scale-105 transition-transform duration-300 ${index === 9 ? "ml-7" : ""}`}
+              className={`movix-media-card flex-none w-[150px] ${index === 9 ? "ml-7" : ""}`}
             >
               {item.poster_path ? (
                 <motion.img
@@ -65,6 +66,7 @@ export const ContentRow: React.FC<ContentRowProps> = ({ title, items, mediaType:
                   alt={item.title || item.name || 'Movie poster'}
                   className="w-full h-[225px] object-cover rounded-lg"
                   loading="lazy"
+                  decoding="async"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ duration: 0.3 }}
@@ -73,7 +75,7 @@ export const ContentRow: React.FC<ContentRowProps> = ({ title, items, mediaType:
                     target.onerror = null;
                     target.src = item.backdrop_path 
                       ? `https://image.tmdb.org/t/p/w300${item.backdrop_path}` 
-                      : 'https://via.placeholder.com/150x225/1f1f1f/ffffff?text=No+Image';
+                      : HISTORY_POSTER_PLACEHOLDER;
                   }}
                 />
               ) : (

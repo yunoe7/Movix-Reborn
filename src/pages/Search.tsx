@@ -1371,7 +1371,7 @@ const Search: React.FC = () => {
                                 <div className={`grid ${getGridClasses()} gap-3`}>
                                     {ageFilteredResults.map((item, index) => (
                                         <SearchGridCard
-                                            key={`${item.id}-${item.media_type}-${index}`}
+                                            key={`${item.media_type}-${item.id}`}
                                             item={item}
                                             index={index}
                                             movieLabel={t('search.movieLabel')}
@@ -1386,7 +1386,7 @@ const Search: React.FC = () => {
                                 <div className="flex flex-col gap-3">
                                     {ageFilteredResults.map((item, index) => (
                                         <SearchListCard
-                                            key={`${item.id}-${item.media_type}-${index}`}
+                                            key={`${item.media_type}-${item.id}`}
                                             item={item}
                                             index={index}
                                             movieLabel={t('search.movieLabel')}

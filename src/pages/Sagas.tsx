@@ -9,6 +9,7 @@ import {
   type SagaCategory, type SagaGroup,
 } from '../services/sagaDiscoveryService';
 import { getStudioLogo } from '../services/sagaStudioIdentity';
+import { surfaceEnter } from '../utils/motion';
 
 const TMDB_IMAGE = 'https://image.tmdb.org/t/p/';
 
@@ -30,7 +31,7 @@ const SagaCard: React.FC<{
 }> = ({ group, t }) => (
   <Link
     to={'/sagas/' + group.slug}
-    className="group relative block w-[164px] flex-none overflow-hidden rounded-2xl border border-white/[0.09] bg-[#101713] shadow-[0_12px_30px_rgba(0,0,0,.22)] transition-all duration-300 hover:-translate-y-1 hover:border-emerald-300/35 hover:shadow-[0_18px_40px_rgba(0,0,0,.38)] sm:w-[184px]"
+    className="movix-media-card group relative block w-[164px] flex-none overflow-hidden rounded-2xl border border-white/[0.09] bg-[#101713] shadow-[0_12px_30px_rgba(0,0,0,.22)] hover:border-emerald-300/35 hover:shadow-[0_18px_40px_rgba(0,0,0,.38)] sm:w-[184px]"
   >
     <div className="relative aspect-[2/3] overflow-hidden bg-[#101713]">
       {group.poster_path ? (
@@ -38,7 +39,7 @@ const SagaCard: React.FC<{
           src={imageUrl(group.poster_path, 'w500')}
           alt=""
           loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.045]"
+          className="h-full w-full object-cover"
         />
       ) : (
         <div className="flex h-full items-center justify-center bg-gradient-to-br from-emerald-950 via-slate-950 to-black px-4 text-center">
@@ -185,6 +186,33 @@ const Sagas: React.FC = () => {
           </p>
         </header>
 
+        {loading && !hasFilters && (
+          // Réserve la même grille que la bannière à venir : sur mobile/tablette
+          // les deux colonnes s'empilent, donc une hauteur fixe de 350 px ne
+          // suffit pas et la recherche saute quand le catalogue arrive.
+          <section
+            aria-hidden="true"
+            className="relative mb-10 min-h-[350px] overflow-hidden rounded-[26px] border border-white/[0.06] bg-white/[0.035] sm:mb-12 lg:min-h-[390px]"
+          >
+            <div className="relative grid min-h-[350px] items-center gap-8 px-6 py-8 sm:px-10 lg:min-h-[390px] lg:grid-cols-[minmax(0,1fr)_minmax(280px,.8fr)] lg:px-12">
+              <div className="relative z-10 max-w-2xl">
+                <div className="mb-3 h-3 w-32 animate-pulse rounded bg-white/[0.08]" />
+                <div className="h-9 w-3/4 animate-pulse rounded bg-white/[0.08] sm:h-12" />
+                <div className="mt-3 h-4 w-40 animate-pulse rounded bg-white/[0.08]" />
+                <div className="mt-3 space-y-2">
+                  <div className="h-4 w-full animate-pulse rounded bg-white/[0.06]" />
+                  <div className="h-4 w-2/3 animate-pulse rounded bg-white/[0.06]" />
+                </div>
+                <div className="mt-5 h-11 w-48 animate-pulse rounded-full bg-white/[0.08]" />
+              </div>
+              <div className="relative mx-auto flex h-[240px] w-full max-w-[410px] items-center justify-center sm:h-[275px] lg:h-[300px]">
+                <div className="absolute left-1/2 top-1/2 h-[190px] w-[128px] -translate-x-1/2 -translate-y-1/2 -rotate-6 animate-pulse rounded-xl border border-white/[0.05] bg-white/[0.04] sm:h-[220px] sm:w-[148px]" />
+                <div className="absolute left-1/2 top-1/2 h-[218px] w-[146px] -translate-x-1/2 -translate-y-1/2 animate-pulse rounded-2xl border border-white/[0.08] bg-white/[0.06] sm:h-[250px] sm:w-[168px]" />
+              </div>
+            </div>
+          </section>
+        )}
+
         {featured && !hasFilters && (
           <section className="relative mb-10 min-h-[350px] overflow-hidden rounded-[26px] border border-white/10 bg-[#0b1210] shadow-[0_24px_70px_rgba(0,0,0,.35)] sm:mb-12 lg:min-h-[390px]">
             <AnimatePresence initial={false}>
@@ -207,10 +235,10 @@ const Sagas: React.FC = () => {
             <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={featured.slug + '-feature'}
-              initial={{ opacity: 0, y: 12, filter: 'blur(4px)' }}
-              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-              exit={{ opacity: 0, y: -8, filter: 'blur(3px)' }}
-              transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ opacity: 0, y: 12, scale: 0.995 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 1.004 }}
+              transition={surfaceEnter}
               className="relative grid min-h-[350px] items-center gap-8 px-6 py-8 sm:px-10 lg:min-h-[390px] lg:grid-cols-[minmax(0,1fr)_minmax(280px,.8fr)] lg:px-12"
             >
               <div className="relative z-10 max-w-2xl">

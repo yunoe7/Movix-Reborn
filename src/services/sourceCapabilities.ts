@@ -1,3 +1,5 @@
+import { dedupeRequest } from '../utils/dedupeRequest';
+
 export type OptionalStreamSource = 'kisskh' | 'cpasmal';
 
 export interface SourceCapabilities {
@@ -44,16 +46,18 @@ export async function getSourceCapabilities(
   const cached = cache.get(endpoint);
   if (cached && cached.expiresAt > Date.now()) return cached.value;
 
-  try {
-    const response = await fetch(endpoint, {
-      signal,
-      headers: { Accept: 'application/json' },
-    });
-    if (!response.ok) return null;
-    const value = parseCapabilities(await response.json());
-    cache.set(endpoint, { value, expiresAt: Date.now() + CAPABILITIES_TTL_MS });
-    return value;
-  } catch {
-    return null;
-  }
+  return dedupeRequest(endpoint, signal, async (requestSignal) => {
+    try {
+      const response = await fetch(endpoint, {
+        signal: requestSignal,
+        headers: { Accept: 'application/json' },
+      });
+      if (!response.ok) return null;
+      const value = parseCapabilities(await response.json());
+      cache.set(endpoint, { value, expiresAt: Date.now() + CAPABILITIES_TTL_MS });
+      return value;
+    } catch {
+      return null;
+    }
+  });
 }

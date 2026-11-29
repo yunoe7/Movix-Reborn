@@ -27,6 +27,7 @@ import { formatMovieReleaseDate, getMovieReleaseLabel, isMovieReleaseDatePending
 import { useMovieReleaseWarnings } from '@/hooks/useMovieReleaseWarnings';
 import { useImageQuality, useImageViewport } from '../hooks/useImageQuality';
 import { getCoverImageWidth, getTmdbImageUrl } from '../utils/tmdbImages';
+import { POSTER_PLACEHOLDER } from '../utils/imageFallbacks';
 import { readLocalStorage, writeLocalStorage } from '../utils/browserStorage';
 import { useTitleHistory } from '../hooks/useTitleHistory';
 import { movieResume, seedProgress } from '../utils/titleHistoryMerge';
@@ -170,7 +171,7 @@ const groupCrewMembers = (crew: CrewMember[]): GroupedCrewMember[] => {
   return Array.from(groupedMap.values());
 };
 
-const DEFAULT_IMAGE = 'https://via.placeholder.com/185x278/1F2937/FFFFFF?text=Aucune+image';
+const DEFAULT_IMAGE = POSTER_PLACEHOLDER;
 
 // Composant pour une image avec lazy loading
 

@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, CalendarDays, Film, ListOrdered, Tv } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import EmblaCarousel, { type Media } from '../components/EmblaCarousel';
+import SagasSkeleton from '../components/skeletons/SagasSkeleton';
 import { SquareBackground } from '../components/ui/square-background';
 import {
   fetchSagaCatalog,
@@ -73,20 +74,7 @@ const SagaDetails: React.FC = () => {
   const category = group ? SAGA_CATEGORY_META.find((item) => item.id === group.category) : null;
   const counts = group ? getSagaCounts(group) : null;
 
-  if (loading) {
-    return (
-      <SquareBackground squareSize={48} borderColor="rgba(52, 211, 153, 0.055)" className="min-h-screen w-full bg-[#07100c] px-4 py-8 text-white sm:px-7">
-        <div className="mx-auto max-w-[1500px]">
-          <div className="mb-6 h-9 w-24 animate-pulse rounded-full bg-white/[0.05]" />
-          <div className="h-[340px] animate-pulse rounded-[26px] border border-white/5 bg-white/[0.035]" />
-          <div className="mt-10 h-7 w-48 animate-pulse rounded bg-white/[0.06]" />
-          <div className="mt-4 flex gap-4 overflow-hidden">
-            {[1, 2, 3, 4, 5].map((item) => <div key={item} className="h-[280px] w-[184px] flex-none animate-pulse rounded-2xl bg-white/[0.045]" />)}
-          </div>
-        </div>
-      </SquareBackground>
-    );
-  }
+  if (loading) return <SagasSkeleton variant="details" />;
 
   if (!group || !counts) {
     return (

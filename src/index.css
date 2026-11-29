@@ -2460,7 +2460,9 @@ html.tv-mode :focus {
   height: 3px;
   border-radius: 999px;
   background: linear-gradient(90deg, #f11, #f66);
-  transition: width 180ms ease;
+  transform: scaleX(1);
+  transform-origin: left center;
+  transition: transform var(--movix-motion-base) var(--movix-motion-ease-out);
 }
 .catalog-section-title:hover,
 .section-title.section-title:hover {
@@ -2471,7 +2473,7 @@ html.tv-mode :focus {
 }
 .catalog-section-title:hover::after,
 .section-title.section-title:hover::after {
-  width: 40px;
+  transform: scaleX(1.18);
   background: linear-gradient(90deg, #f11, #f66);
 }
 

@@ -14,6 +14,7 @@ import { useMediaColorSettings } from '@/hooks/useMediaColorSettings';
 import { useImageQuality } from '@/hooks/useImageQuality';
 import { useImageSlot } from '@/hooks/useImageSlot';
 import { getTmdbImageProps } from '@/utils/tmdbImages';
+import { cardHover, surfaceEnter } from '@/utils/motion';
 
 interface SearchResult {
     id: number;
@@ -166,8 +167,8 @@ export const SearchGridCard: React.FC<GridCardProps> = React.memo(({ item, index
             // vignettes hors écran — coût réel, effet invisible.
             initial={animateEntrance && index < ANIMATED_CARD_COUNT ? { opacity: 0, y: 20 } : false}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, delay: Math.min(index * 0.03, 0.5) }}
-            whileHover={{ scale: 1.05 }}
+            transition={{ ...surfaceEnter, delay: Math.min(index * 0.03, 0.5) }}
+            whileHover={{ scale: 1.025, y: -2, transition: cardHover }}
             data-ambient-surface
             data-movix-media-card="grid"
             className={`${palette ? 'media-color-card' : ''} relative group flex flex-col rounded-xl overflow-hidden bg-[#101010] border border-white/10 hover:border-white/20 transition-colors`}

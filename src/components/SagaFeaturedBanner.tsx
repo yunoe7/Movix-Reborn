@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Clapperboard } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
 import { getDailySagaRotation, getSagaCounts, pickSagaPoster, type SagaGroup } from '../services/sagaDiscoveryService';
+import { surfaceEnter } from '../utils/motion';
 
 const TMDB_IMAGE = 'https://image.tmdb.org/t/p/';
 
@@ -85,10 +86,10 @@ const SagaFeaturedBanner: React.FC<SagaFeaturedBannerProps> = ({ groups }) => {
       <AnimatePresence mode="wait" initial={false}>
       <motion.div
         key={featured.slug + '-content'}
-        initial={{ opacity: 0, y: 12, filter: 'blur(4px)' }}
-        animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-        exit={{ opacity: 0, y: -8, filter: 'blur(3px)' }}
-        transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+        initial={{ opacity: 0, y: 12, scale: 0.995 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: -8, scale: 1.004 }}
+        transition={surfaceEnter}
         className="relative grid min-h-[430px] items-center gap-2 px-5 py-8 sm:min-h-[398px] sm:px-8 lg:min-h-[400px] lg:grid-cols-[minmax(0,1.1fr)_minmax(360px,.9fr)] lg:px-12"
       >
         <div className="relative z-20 max-w-[610px] self-center">
