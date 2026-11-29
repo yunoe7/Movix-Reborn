@@ -126,6 +126,10 @@ html:is(.halloween-theme, [data-seasonal-components="halloween"]) .sg-root {
 }
 
 @media (max-width: 767px) {
+  html:is(.christmas-theme, [data-seasonal-components="christmas"]) .sg-root::after {
+    animation: none;
+    opacity: .3;
+  }
   html:is(.christmas-theme, [data-seasonal-components="christmas"]) .sg-root {
     box-shadow: inset 0 0 72px rgba(171, 211, 235, .08);
   }
