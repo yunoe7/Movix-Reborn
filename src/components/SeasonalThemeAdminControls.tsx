@@ -7,7 +7,7 @@ import {
   publishSeasonalThemeConfig,
   type SeasonalThemeConfig,
 } from '@/services/seasonalThemeAdminService';
-import { buildSeasonalThemePatch } from './adminDecor/seasonalThemeForm';
+import { activateSeasonalThemePreset, buildSeasonalThemePatch } from './adminDecor/seasonalThemeForm';
 
 type ThemeKey = 'halloween' | 'christmas';
 type MenuVariant = 'panel' | 'sheet';
@@ -71,20 +71,9 @@ export function SeasonalThemeAdminControls({ variant }: { variant: MenuVariant }
         ...base,
         themes: base.themes.map((theme) => {
           if (theme.id === targetId) {
-            return {
-              ...theme,
-              enabled: enable,
-              // Le raccourci profil active le preset complet déjà configuré
-              // dans Admin Décoratif. On ne remplace ni options, ni priorités,
-              // ni plateformes/capacités : seule l'activation de chaque entrée
-              // est basculée. La désactivation conserve le preset pour la suite.
-              decorations: enable
-                ? theme.decorations.map((decoration) => ({ ...decoration, enabled: true }))
-                : theme.decorations,
-              // Une activation manuelle depuis le profil démarre immédiatement,
-              // sans attendre une fenêtre de programmation future.
-              windows: enable ? [] : theme.windows,
-            };
+            // Le bouton profil applique le preset complet configuré dans
+            // Décoratif, sans réinventer ses options ni ses réglages.
+            return enable ? activateSeasonalThemePreset(theme) : { ...theme, enabled: false };
           }
           if (enable && (theme.id === THEME_IDS.halloween || theme.id === THEME_IDS.christmas)) {
             return { ...theme, enabled: false };
