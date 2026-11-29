@@ -10,7 +10,7 @@ import TelegramPromotion from '../components/TelegramPromotion';
 import HeroSlider from '../components/HeroSlider';
 import EmblaCarousel from '../components/EmblaCarousel';
 import SagaFeaturedBanner from '../components/SagaFeaturedBanner';
-import { fetchFeaturedSagaCatalog, type SagaGroup } from '../services/sagaDiscoveryService';
+import { fetchSagaCatalog, type SagaGroup } from '../services/sagaDiscoveryService';
 import InlineStreamingCatalog from '../components/InlineStreamingCatalog';
 import StreamingPlatformSelector from '../components/StreamingPlatformSelector';
 import { useWrappedTracker } from '../hooks/useWrappedTracker';
@@ -766,7 +766,7 @@ const Home: React.FC = () => {
   // Le même index est réutilisé sur la page Sagas, avec cache local de 12 h.
   const fetchSagaGroups = useCallback(async () => {
     try {
-      const groups = await fetchFeaturedSagaCatalog();
+      const groups = await fetchSagaCatalog();
       setSagaGroups(groups);
     } catch {
       // Le reste de l'accueil reste utilisable même si TMDB est temporairement indisponible.
