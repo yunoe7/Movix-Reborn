@@ -3,7 +3,7 @@
    actif : cadres lumineux, en-tête, menu Explorer, titres, cartes,
    HeroSlider et parchemin des fiches. Les textures passent par Vite (nom
    hashé, cache d'un an) ; générées par scripts/generate-halloween-assets.py. */
-html.halloween-theme {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) {
   --halloween-font: 'Creepster', 'Impact', system-ui, sans-serif;
   /* Chauve-souris sombre (même silhouette que BAT_PATH dans
      HalloweenIcons.tsx), réutilisée trois fois sur le parchemin. */
@@ -16,9 +16,9 @@ html.halloween-theme {
    viennent de l'image (pas de `fill`) : étirer le centre de l'image sur toute
    la surface du bloc coûtait cher à dessiner. Le fond sombre est une simple
    couleur. */
-html.halloween-theme [data-halloween-frame],
-html.halloween-theme [data-hero-content] .rounded-full,
-html.halloween-theme [data-hero-cta] {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-halloween-frame],
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-hero-content] .rounded-full,
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-hero-cta] {
   position: relative;
   border-style: solid;
   border-width: 1px;
@@ -27,34 +27,34 @@ html.halloween-theme [data-hero-cta] {
   background: rgb(14 9 6 / 0.72) !important;
   box-shadow: none !important;
 }
-html.halloween-theme [data-halloween-frame='orange'],
-html.halloween-theme [data-hero-content] .rounded-full,
-html.halloween-theme [data-hero-cta] { border-image-source: url('../assets/halloween/frame-orange.webp'); }
-html.halloween-theme [data-halloween-frame='green'] { border-image-source: url('../assets/halloween/frame-green.webp'); }
-html.halloween-theme [data-halloween-frame='purple'] { border-image-source: url('../assets/halloween/frame-purple.webp'); }
-html.halloween-theme [data-halloween-frame='yellow'] { border-image-source: url('../assets/halloween/frame-yellow.webp'); }
-html.halloween-theme [data-halloween-frame='pink'] { border-image-source: url('../assets/halloween/frame-pink.webp'); }
-html.halloween-theme [data-halloween-frame='red'] { border-image-source: url('../assets/halloween/frame-red.webp'); }
-html.halloween-theme [data-halloween-frame='blue'] { border-image-source: url('../assets/halloween/frame-blue.webp'); }
-html.halloween-theme [data-halloween-frame='indigo'] { border-image-source: url('../assets/halloween/frame-indigo.webp'); }
-html.halloween-theme [data-halloween-frame='sky'] { border-image-source: url('../assets/halloween/frame-sky.webp'); }
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-halloween-frame='orange'],
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-hero-content] .rounded-full,
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-hero-cta] { border-image-source: url('../assets/halloween/frame-orange.webp'); }
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-halloween-frame='green'] { border-image-source: url('../assets/halloween/frame-green.webp'); }
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-halloween-frame='purple'] { border-image-source: url('../assets/halloween/frame-purple.webp'); }
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-halloween-frame='yellow'] { border-image-source: url('../assets/halloween/frame-yellow.webp'); }
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-halloween-frame='pink'] { border-image-source: url('../assets/halloween/frame-pink.webp'); }
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-halloween-frame='red'] { border-image-source: url('../assets/halloween/frame-red.webp'); }
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-halloween-frame='blue'] { border-image-source: url('../assets/halloween/frame-blue.webp'); }
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-halloween-frame='indigo'] { border-image-source: url('../assets/halloween/frame-indigo.webp'); }
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-halloween-frame='sky'] { border-image-source: url('../assets/halloween/frame-sky.webp'); }
 
 /* Badges de date de sortie : texte assorti au cadre. */
-html.halloween-theme span[data-halloween-frame='orange'] { color: #fed7aa; }
-html.halloween-theme span[data-halloween-frame='green'] { color: #bbf7d0; }
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) span[data-halloween-frame='orange'] { color: #fed7aa; }
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) span[data-halloween-frame='green'] { color: #bbf7d0; }
 
 /* ─── En-tête ─────────────────────────────────────────────────────────────── */
 
 /* Logo [Movix] avec une lueur rouge et une chauve-souris. La lueur est posée
    sur le SVG seul pour ne pas teinter la chauve-souris. */
-html.halloween-theme [data-movix-logo] {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-logo] {
   position: relative;
 }
-html.halloween-theme [data-movix-logo] > svg {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-logo] > svg {
   filter: drop-shadow(0 0 8px rgb(239 68 68 / 0.6));
 }
 /* Chauve-souris claire qui s'envole du coin du logo. */
-html.halloween-theme [data-movix-logo]::after {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-logo]::after {
   content: '';
   position: absolute;
   top: -12px;
@@ -66,24 +66,24 @@ html.halloween-theme [data-movix-logo]::after {
 }
 
 /* Liens du menu : icônes orange lumineuses, bouton Explorer cerclé d'orange. */
-html.halloween-theme [data-main-nav] > a svg {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-main-nav] > a svg {
   color: #fb923c;
   filter: drop-shadow(0 0 4px rgb(249 115 22 / 0.7));
 }
-html.halloween-theme [data-main-nav] [data-explore-trigger] {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-main-nav] [data-explore-trigger] {
   color: #fed7aa;
   border-color: rgb(251 146 60 / 0.45);
 }
 
 /* Recherche : bordure orange et toile au bout, comme sur la maquette. */
-html.halloween-theme [data-header-search] input {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-header-search] input {
   border-color: rgb(251 146 60 / 0.6);
   box-shadow: 0 0 12px rgb(249 115 22 / 0.4), inset 0 0 8px rgb(249 115 22 / 0.15);
 }
 /* La toile se loge dans le coin arrondi : coupée au même rayon que le
    champ (12 px). Le miroir inverse aussi le clip-path, d'où le rayon posé
    sur le coin haut gauche. */
-html.halloween-theme [data-header-search]::after {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-header-search]::after {
   content: '';
   position: absolute;
   top: 1px;
@@ -127,7 +127,7 @@ html[data-halloween-enabled] :has(> [data-source-panel-header]) {
 }
 
 /* Chapeau de sorcière sur l'avatar. */
-html.halloween-theme [data-profile-avatar]::before {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-profile-avatar]::before {
   content: '';
   position: absolute;
   z-index: 2;
@@ -144,22 +144,22 @@ html.halloween-theme [data-profile-avatar]::before {
 /* Ni ombre floue ni dégradé sur ces panneaux : une ombre externe de 40 px et
    une ombre interne de 60 px coûtaient ~110 ms de dessin à chaque ouverture
    du menu Explorer, et un dégradé radial autant. Un liseré violet suffit. */
-html.halloween-theme [data-liquid-edge] {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-liquid-edge] {
   stroke: rgb(140 120 170 / 0.45);
 }
 /* Fond des menus (tracé du déroulant, panneau mobile) : la nuit du thème
    plutôt que le gris neutre. */
-html.halloween-theme [data-liquid-surface] {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-liquid-surface] {
   background-color: rgb(22 20 28);
 }
-html.halloween-theme path[data-liquid-surface] {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) path[data-liquid-surface] {
   fill: rgb(22 20 28);
 }
 /* Bouton ouvert : rempli par le menu, il perd son contour orange. */
-html.halloween-theme [data-main-nav] [data-explore-trigger][aria-expanded='true'] {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-main-nav] [data-explore-trigger][aria-expanded='true'] {
   border-color: transparent;
 }
-html.halloween-theme [data-explore-group-title] {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-explore-group-title] {
   font-family: var(--halloween-font);
   font-size: 1.45rem;
   font-weight: 400;
@@ -173,40 +173,40 @@ html.halloween-theme [data-explore-group-title] {
    taille de la carte (2:3, dessinée en 2x), en trois variantes qui
    alternent. Les toiles des coins du bas sont sur un calque à part, effacé
    au survol pour laisser lire le résumé. */
-html.halloween-theme .carousel-card {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) .carousel-card {
   border-color: transparent;
   background-color: transparent;
   box-shadow: 0 0 12px rgb(234 88 12 / 0.22);
 }
-html.halloween-theme .carousel-card:hover {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) .carousel-card:hover {
   box-shadow: 0 0 18px rgb(234 88 12 / 0.4);
 }
-html.halloween-theme .carousel-card::before,
-html.halloween-theme .carousel-card::after {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) .carousel-card::before,
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) .carousel-card::after {
   content: '';
   position: absolute;
   inset: 0;
   background: url('../assets/halloween/card-frame-a.webp') 0 0 / 100% 100% no-repeat;
   pointer-events: none;
 }
-html.halloween-theme .carousel-card::after { z-index: 12; }
-html.halloween-theme .carousel-card::before {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) .carousel-card::after { z-index: 12; }
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) .carousel-card::before {
   z-index: 11;
   background-image: url('../assets/halloween/card-webs-a.webp');
   transition: opacity 0.3s ease;
 }
-html.halloween-theme .carousel-card:hover::before { opacity: 0; }
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) .carousel-card:hover::before { opacity: 0; }
 /* Sur petit écran, le résumé est toujours affiché : pas de toiles dessus. */
 @media (max-width: 767px) {
-  html.halloween-theme .carousel-card::before { content: none; }
+  html:is(.halloween-theme, [data-seasonal-components="halloween"]) .carousel-card::before { content: none; }
 }
-html.halloween-theme .embla-slide:nth-child(3n + 2) .carousel-card::after { background-image: url('../assets/halloween/card-frame-b.webp'); }
-html.halloween-theme .embla-slide:nth-child(3n + 2) .carousel-card::before { background-image: url('../assets/halloween/card-webs-b.webp'); }
-html.halloween-theme .embla-slide:nth-child(3n) .carousel-card::after { background-image: url('../assets/halloween/card-frame-c.webp'); }
-html.halloween-theme .embla-slide:nth-child(3n) .carousel-card::before { background-image: url('../assets/halloween/card-webs-c.webp'); }
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) .embla-slide:nth-child(3n + 2) .carousel-card::after { background-image: url('../assets/halloween/card-frame-b.webp'); }
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) .embla-slide:nth-child(3n + 2) .carousel-card::before { background-image: url('../assets/halloween/card-webs-b.webp'); }
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) .embla-slide:nth-child(3n) .carousel-card::after { background-image: url('../assets/halloween/card-frame-c.webp'); }
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) .embla-slide:nth-child(3n) .carousel-card::before { background-image: url('../assets/halloween/card-webs-c.webp'); }
 /* Badge « FILM / SÉRIE / SAGA » : petit cercueil prune, liseré cuivré,
    texte orange en capitales étroites sous les épaules. */
-html.halloween-theme [data-card-type-badge] {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-card-type-badge] {
   top: 8px;
   left: 12px;
   z-index: 14;
@@ -224,13 +224,13 @@ html.halloween-theme [data-card-type-badge] {
   text-shadow: 0 0 3px rgb(234 88 12 / 0.55);
 }
 /* Badge d'épisode de l'historique : sous le cercueil. */
-html.halloween-theme [data-card-episode-badge] {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-card-episode-badge] {
   top: 54px;
   left: 10px;
   z-index: 14;
 }
 @media (max-width: 767px) {
-  html.halloween-theme [data-card-type-badge] {
+  html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-card-type-badge] {
     top: 6px;
     left: 9px;
     width: 21px;
@@ -238,12 +238,12 @@ html.halloween-theme [data-card-episode-badge] {
     padding-top: 8.5px;
     font-size: 7px;
   }
-  html.halloween-theme [data-card-episode-badge] { top: 41px; }
+  html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-card-episode-badge] { top: 41px; }
 }
 /* Bouton « ma liste » : rond sombre cerclé d'orange, étoile orange. Au
    survol (souris seulement), une araignée pend au bouton ; à chaque ajout,
    elle se laisse tomber au bout de son fil puis remonte (aussi au doigt). */
-html.halloween-theme [data-card-watchlist] {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-card-watchlist] {
   top: 7px;
   right: 8px;
   padding: 6px;
@@ -251,10 +251,10 @@ html.halloween-theme [data-card-watchlist] {
   background-color: rgb(30 16 12 / 0.92);
   box-shadow: 0 0 6px rgb(234 88 12 / 0.4);
 }
-html.halloween-theme [data-card-watchlist] svg { color: #f39243; }
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-card-watchlist] svg { color: #f39243; }
 /* L'araignée est dessinée en bas du pseudo-élément et le fil le remplit au
    dessus : allonger sa hauteur la fait descendre sans étirer le dessin. */
-html.halloween-theme [data-card-watchlist]::after {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-card-watchlist]::after {
   position: absolute;
   top: calc(100% - 1px);
   left: calc(50% - 3px);
@@ -266,14 +266,14 @@ html.halloween-theme [data-card-watchlist]::after {
   pointer-events: none;
 }
 @media (hover: hover) and (pointer: fine) {
-  html.halloween-theme [data-card-watchlist]::after { content: ''; }
+  html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-card-watchlist]::after { content: ''; }
 }
 /* Deux noms d'animation identiques : passer de l'un à l'autre la relance. */
-html.halloween-theme [data-card-watchlist][data-spider-drop]::after {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-card-watchlist][data-spider-drop]::after {
   content: '';
   animation: halloween-watchlist-spider-a 2.6s both;
 }
-html.halloween-theme [data-card-watchlist][data-spider-drop='b']::after {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-card-watchlist][data-spider-drop='b']::after {
   animation-name: halloween-watchlist-spider-b;
 }
 @keyframes halloween-watchlist-spider-a {
@@ -291,21 +291,21 @@ html.halloween-theme [data-card-watchlist][data-spider-drop='b']::after {
   100% { height: 34px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  html.halloween-theme [data-card-watchlist][data-spider-drop]::after { animation: none; }
+  html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-card-watchlist][data-spider-drop]::after { animation: none; }
 }
 /* Détails au survol : note et année aux icônes orange. */
-html.halloween-theme [data-card-rating] svg,
-html.halloween-theme [data-card-year] svg {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-card-rating] svg,
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-card-year] svg {
   color: #f08a3a;
   opacity: 1;
 }
-html.halloween-theme [data-card-rating] span { color: #f6b27c; }
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-card-rating] span { color: #f6b27c; }
 /* Flèches du carrousel : panneau à bord cuivré et fond prune moucheté,
    volutes de fer forgé, branches et chauves-souris. Tout le décor (et le
    halo du chevron) est une seule image, dessinée pour la flèche droite et
    retournée pour la gauche ; le chevron reste l'icône, en orange, sans
    filtre. Le bouton garde la taille du panneau pour le clic. */
-html.halloween-theme [data-carousel-arrow] {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-carousel-arrow] {
   width: 54px;
   height: 120px;
   border-radius: 22px 22px 17px 17px;
@@ -314,7 +314,7 @@ html.halloween-theme [data-carousel-arrow] {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-html.halloween-theme [data-carousel-arrow]::before {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-carousel-arrow]::before {
   content: '';
   position: absolute;
   left: 50%;
@@ -325,8 +325,8 @@ html.halloween-theme [data-carousel-arrow]::before {
   background: url('../assets/halloween/carousel-arrow.webp') 0 0 / 100% 100% no-repeat;
   pointer-events: none;
 }
-html.halloween-theme [data-carousel-arrow='prev']::before { transform: scaleX(-1); }
-html.halloween-theme [data-carousel-arrow] svg {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-carousel-arrow='prev']::before { transform: scaleX(-1); }
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-carousel-arrow] svg {
   position: relative;
   width: 43px;
   height: 43px;
@@ -338,7 +338,7 @@ html.halloween-theme [data-carousel-arrow] svg {
 }
 
 /* ─── Titres ─────────────────────────────────────────────────────────────── */
-html.halloween-theme h1 {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) h1 {
   font-family: var(--halloween-font);
   font-weight: 400;
   color: #fcdcae;
@@ -346,13 +346,13 @@ html.halloween-theme h1 {
   text-shadow: 0 0 14px rgb(234 88 12 / 0.45);
 }
 /* Intertitres des fiches (« Synopsis »…) : police d'Halloween, orange. */
-html.halloween-theme h2.text-xl {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) h2.text-xl {
   font-family: var(--halloween-font);
   font-weight: 400;
   letter-spacing: 0.04em;
   color: #fb923c;
 }
-html.halloween-theme .section-title {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) .section-title {
   font-family: var(--halloween-font);
   font-weight: 400;
   letter-spacing: 0.05em;
@@ -363,7 +363,7 @@ html.halloween-theme .section-title {
   filter: drop-shadow(0 0 8px rgb(234 88 12 / 0.45));
 }
 /* Soulignement orange qui dégouline. */
-html.halloween-theme .section-title::after {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) .section-title::after {
   width: 100%;
   height: 10px;
   bottom: -6px;
@@ -376,8 +376,8 @@ html.halloween-theme .section-title::after {
 }
 
 /* Boutons pleins : lueur citrouille. */
-html.halloween-theme .bg-red-600,
-html.halloween-theme .bg-red-500 {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) .bg-red-600,
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) .bg-red-500 {
   box-shadow: 0 0 12px rgb(249 115 22 / 0.45);
 }
 
@@ -388,7 +388,7 @@ html.halloween-theme .bg-red-500 {
    blanche dans le coin haut gauche, sous le texte, et voile chaud au bas de
    l'image. Hors thème, les deux calques restent vides (sans fond ni ombre),
    donc invisibles. */
-html.halloween-theme .halloween-hero-glow {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) .halloween-hero-glow {
   box-shadow:
     0 0 2px 1px rgb(255 150 70 / 0.26),
     -10px 0 26px -2px rgb(120 44 28 / 0.5),
@@ -396,24 +396,24 @@ html.halloween-theme .halloween-hero-glow {
     0 -10px 26px -6px rgb(168 92 62 / 0.42),
     0 12px 30px -4px rgb(200 96 34 / 0.46);
 }
-html.halloween-theme .halloween-hero-inner {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) .halloween-hero-inner {
   box-shadow: inset 0 0 48px rgb(110 44 16 / 0.42);
   background:
     url('../assets/halloween/web-hero.webp') no-repeat left top / clamp(104px, 10.8vw, 214px) auto,
     radial-gradient(55% 45% at 75% 100%, rgb(234 88 12 / 0.2), transparent 70%),
     radial-gradient(40% 35% at 15% 100%, rgb(234 88 12 / 0.12), transparent 70%);
 }
-html.halloween-theme [data-hero-frame] {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-hero-frame] {
   border-color: rgb(240 140 70 / 0.38);
 }
-html.halloween-theme [data-hero-content] .rounded-full {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-hero-content] .rounded-full {
   color: #fed7aa;
 }
-html.halloween-theme [data-hero-cta] {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-hero-cta] {
   color: #fed7aa;
   text-shadow: 0 0 8px rgb(249 115 22 / 0.6);
 }
-html.halloween-theme [data-hero-cta] svg {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-hero-cta] svg {
   color: #fb923c;
   filter: drop-shadow(0 0 4px rgb(249 115 22 / 0.8));
 }
@@ -427,8 +427,8 @@ html.halloween-theme [data-hero-cta] svg {
    Seuls les fonds de page sont concernés : les SquareBackground posés en
    calque (`fixed` ou `absolute` : Wrapped) gardent leur fond noir, sinon le
    site se voit au travers. */
-html.halloween-theme #movix-fullscreen-host,
-html.halloween-theme [data-square-bg]:not(.fixed):not(.absolute) {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) #movix-fullscreen-host,
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-square-bg]:not(.fixed):not(.absolute) {
   background-color: transparent;
 }
 /* En-tête : en haut d'une page à HeroSlider (attribut posé par
@@ -438,10 +438,10 @@ html.halloween-theme [data-square-bg]:not(.fixed):not(.absolute) {
 /* Même mouvement que hors thème (Header.tsx) : opacity seule ici faisait
    sauter le dégradé hors de l'écran en une image à l'ouverture d'un panneau
    mobile. */
-html.halloween-theme header > div[aria-hidden='true']:first-child {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) header > div[aria-hidden='true']:first-child {
   transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.23, 1, 0.32, 1);
 }
-html.halloween-theme[data-halloween-top] header > div[aria-hidden='true']:first-child {
+html:is(.halloween-theme, [data-seasonal-components="halloween"])[data-halloween-top] header > div[aria-hidden='true']:first-child {
   opacity: 0.6;
 }
 
@@ -493,22 +493,22 @@ html[data-halloween-enabled] [data-ad-dialog] .text-blue-100\/80 { color: rgb(25
 html[data-halloween-enabled] [data-ad-dialog] .text-blue-200\/70 { color: rgb(254 215 170 / 0.7); }
 
 /* ─── Avertissement des fiches : parchemin brûlé ─────────────────────────── */
-html.halloween-theme [data-halloween-parchment] {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-halloween-parchment] {
   position: relative;
   padding: 1.1rem 1.6rem;
   border: 0;
   background: url('../assets/halloween/parchment.webp') no-repeat center / 100% 100%;
   filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.55));
 }
-html.halloween-theme [data-halloween-parchment] *,
-html.halloween-theme [data-halloween-parchment] svg {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-halloween-parchment] *,
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-halloween-parchment] svg {
   color: #3b2412;
 }
-html.halloween-theme [data-halloween-parchment] a {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-halloween-parchment] a {
   color: #9a3412;
 }
 /* Chauves-souris posées sur le bord haut, toile dans le coin bas droit. */
-html.halloween-theme [data-halloween-parchment]::before {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-halloween-parchment]::before {
   content: '';
   position: absolute;
   top: 3px;
@@ -521,7 +521,7 @@ html.halloween-theme [data-halloween-parchment]::before {
     var(--halloween-bat-dark) no-repeat right center / 30px 11.4px;
   pointer-events: none;
 }
-html.halloween-theme [data-halloween-parchment]::after {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-halloween-parchment]::after {
   content: '';
   position: absolute;
   right: 2px;
@@ -539,10 +539,10 @@ html.halloween-theme [data-halloween-parchment]::after {
    elle-même. Le sol du dessin a la teinte du pied de page : il s'y fond, et
    la bande se répète sur les très grands écrans.
    Rien n'est animé : peint une seule fois. */
-html.halloween-theme {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) {
   --halloween-graveyard-height: clamp(84px, 10vw, 140px);
 }
-html.halloween-theme [data-site-footer] {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-site-footer] {
   /* Pas de bordure : même transparente, le dégradé du fond s'y répète et son
      bas noir y traçait une fine ligne. */
   border-top-width: 0;
@@ -559,16 +559,16 @@ html.halloween-theme [data-site-footer] {
    comprise, continue derrière les tombes au lieu de s'arrêter au-dessus, et
    rien du contenu ne passe dessous. Sans :has(), l'ancienne bande reste. */
 @supports selector(:has(+ *)) {
-  html.halloween-theme [data-site-footer] {
+  html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-site-footer] {
     margin-top: calc(-1 * var(--halloween-graveyard-height));
   }
-  html.halloween-theme :has(+ [data-site-footer])::after {
+  html:is(.halloween-theme, [data-seasonal-components="halloween"]) :has(+ [data-site-footer])::after {
     content: '';
     display: block;
     height: var(--halloween-graveyard-height);
   }
 }
-html.halloween-theme [data-site-footer]::before {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-site-footer]::before {
   content: '';
   position: absolute;
   inset: 0 0 auto;
@@ -576,3 +576,5 @@ html.halloween-theme [data-site-footer]::before {
   background: url('../assets/halloween/graveyard.svg') center bottom / auto 100% repeat-x;
   pointer-events: none;
 }
+
+

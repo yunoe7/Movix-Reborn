@@ -169,11 +169,12 @@ export const SearchGridCard: React.FC<GridCardProps> = React.memo(({ item, index
             transition={{ duration: 0.3, delay: Math.min(index * 0.03, 0.5) }}
             whileHover={{ scale: 1.05 }}
             data-ambient-surface
+            data-movix-media-card="grid"
             className={`${palette ? 'media-color-card' : ''} relative group rounded-xl overflow-hidden bg-white/5 border border-white/10 hover:border-white/20 transition-colors`}
             style={palette?.style}
         >
             {/* Badge */}
-            <span className="absolute top-2 left-2 z-10 px-2 py-1 rounded-lg bg-black/75 text-[10px] font-semibold uppercase tracking-wider text-white/80">
+            <span data-card-type-badge className="absolute top-2 left-2 z-10 px-2 py-1 rounded-lg bg-black/75 text-[10px] font-semibold uppercase tracking-wider text-white/80">
                 {item.media_type === 'tv' ? serieLabel : movieLabel}
             </span>
 
@@ -181,6 +182,10 @@ export const SearchGridCard: React.FC<GridCardProps> = React.memo(({ item, index
             <Tooltip>
                 <TooltipTrigger asChild>
                     <motion.button
+                        type="button"
+                        data-card-watchlist
+                        aria-label={starred ? t('profile.removeFromWatchlist') : t('profile.addToWatchlist')}
+                        aria-pressed={starred}
                         onClick={toggle}
                         whileTap={{ scale: 0.7 }}
                         className={`absolute top-2 right-2 z-20 p-2 rounded-full transition-all duration-200 md:opacity-0 md:group-hover:opacity-100 md:group-has-[:focus-visible]:opacity-100 ${starred ? 'bg-yellow-500/25 border border-yellow-400/30' : 'bg-black/55 hover:bg-black/70'}`}
@@ -228,19 +233,19 @@ export const SearchGridCard: React.FC<GridCardProps> = React.memo(({ item, index
             </div>
 
             {/* Survol ou focus clavier : un clic ne doit pas garder les détails ouverts. */}
-            <div className="absolute bottom-0 left-0 right-0 p-3 md:opacity-0 md:group-hover:opacity-100 md:group-has-[:focus-visible]:opacity-100 md:translate-y-2 md:group-hover:translate-y-0 md:group-has-[:focus-visible]:translate-y-0 transition-all duration-300 pointer-events-none">
+            <div data-card-details className="absolute bottom-0 left-0 right-0 p-3 md:opacity-0 md:group-hover:opacity-100 md:group-has-[:focus-visible]:opacity-100 md:translate-y-2 md:group-hover:translate-y-0 md:group-has-[:focus-visible]:translate-y-0 transition-all duration-300 pointer-events-none">
                 <h3 className="text-sm font-bold text-white line-clamp-1 mb-1">
                     {item.title || item.name}
                 </h3>
                 <div className="flex items-center gap-2 mb-1">
-                    <div className="flex items-center gap-1">
+                    <div data-card-rating className="flex items-center gap-1">
                         <Star className="w-3 h-3 text-yellow-400" />
                         <span className="text-xs text-white/80">
                             {item.vote_average ? item.vote_average.toFixed(1) : 'N/A'}
                         </span>
                     </div>
-                    <span className="media-card-muted text-xs text-white/60">
-                        {new Date(item.release_date || item.first_air_date || '').getFullYear()}
+                    <span data-card-year className="media-card-muted text-xs text-white/60">
+                        {new Date(item.release_date || item.first_air_date || '').getFullYear() || 'N/A'}
                     </span>
                 </div>
                 <p className="media-card-muted text-xs text-white/50 line-clamp-3">
@@ -307,77 +312,85 @@ export const SearchListCard: React.FC<ListCardProps> = React.memo(({ item, index
             initial={animateEntrance ? { opacity: 0, x: -20 } : false}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.3, delay: Math.min(index * 0.04, 0.6) }}
+            data-movix-media-card="list"
+            className={`${palette ? 'media-color-card' : ''} flex gap-4 p-4 rounded-xl bg-white/5 border border-white/10 hover:border-white/20 hover:bg-white/[0.08] transition-all group`}
+            style={palette?.style}
         >
             <Link
                 to={`/${item.media_type}/${encodeId(item.id)}`}
-                className={`${palette ? 'media-color-card' : ''} flex gap-4 p-4 rounded-xl bg-white/5 border border-white/10 hover:border-white/20 hover:bg-white/[0.08] transition-all group`}
-                style={palette?.style}
+                aria-label={item.title || item.name}
+                className="relative flex-shrink-0"
             >
-                <div className="relative flex-shrink-0">
-                    <span className="absolute top-1 left-1 z-10 px-2 py-1 rounded-lg bg-black/75 text-[10px] font-semibold uppercase tracking-wider text-white/80">
-                        {item.media_type === 'tv' ? serieLabel : movieLabel}
-                    </span>
-                    <img
-                        className="w-20 h-28 sm:w-24 sm:h-36 rounded-lg object-cover"
-                        {...posterImage}
-                        ref={imageRef}
-                        onLoad={onLoad}
-                        alt={item.title || item.name}
-                        loading="lazy"
-                        decoding="async"
-                        onError={(e) => { e.currentTarget.removeAttribute('srcset'); e.currentTarget.onerror = null; e.currentTarget.src = POSTER_FALLBACK; }}
-                    />
-                </div>
-                <div className="flex-1 min-w-0 flex flex-col justify-between">
-                    <div>
-                        <h3 className={`font-semibold text-white line-clamp-1 ${palette ? '' : 'group-hover:text-red-400'} transition-colors`}>
-                            {item.title || item.name}
-                        </h3>
-                        <div className="media-card-muted flex items-center gap-3 text-sm text-white/50 mt-1">
-                            <div className="flex items-center gap-1">
-                                <Star className="w-4 h-4 text-yellow-400" fill="currentColor" />
-                                <span>{item.vote_average?.toFixed(1) || 'N/A'}</span>
-                            </div>
-                            <div className="flex items-center gap-1">
-                                <Calendar className="w-4 h-4 text-white opacity-30" />
-                                <span>{new Date(item.release_date || item.first_air_date || '').getFullYear() || 'N/A'}</span>
-                            </div>
-                        </div>
-                        <p className="media-card-muted text-sm text-white/40 line-clamp-2 mt-2">
-                            {item.overview || noDescLabel}
-                        </p>
-                    </div>
-                    <div className="flex items-center gap-2 mt-2">
-                        <Tooltip>
-                            <TooltipTrigger asChild>
-                                <motion.button
-                                    onClick={toggle}
-                                    whileTap={{ scale: 0.85 }}
-                                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all duration-200 relative z-10 ${starred ? 'bg-yellow-500/10 border border-yellow-400/20' : 'bg-white/5 hover:bg-white/10'}`}
-                                >
-                                    <motion.div
-                                        key={starred ? 'on' : 'off'}
-                                        initial={{ scale: 0.3, rotate: -45 }}
-                                        animate={{ scale: 1, rotate: 0 }}
-                                        transition={{ type: 'spring', stiffness: 500, damping: 15 }}
-                                    >
-                                        <Star
-                                            className={`w-4 h-4 transition-colors duration-150 ${starred ? 'text-yellow-400' : 'text-white opacity-60'}`}
-                                            fill={starred ? 'currentColor' : 'none'}
-                                        />
-                                    </motion.div>
-                                    <span className={`text-xs hidden md:inline transition-colors duration-150 ${starred ? 'text-yellow-400/80' : 'text-white/60'}`}>
-                                        {starred ? removeLabel : watchlistLabel}
-                                    </span>
-                                </motion.button>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                                {starred ? t('profile.removeFromWatchlist') : t('profile.addToWatchlist')}
-                            </TooltipContent>
-                        </Tooltip>
-                    </div>
-                </div>
+                <span data-card-type-badge className="absolute top-1 left-1 z-10 px-2 py-1 rounded-lg bg-black/75 text-[10px] font-semibold uppercase tracking-wider text-white/80">
+                    {item.media_type === 'tv' ? serieLabel : movieLabel}
+                </span>
+                <img
+                    className="w-20 h-28 sm:w-24 sm:h-36 rounded-lg object-cover"
+                    {...posterImage}
+                    ref={imageRef}
+                    onLoad={onLoad}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    onError={(e) => { e.currentTarget.removeAttribute('srcset'); e.currentTarget.onerror = null; e.currentTarget.src = POSTER_FALLBACK; }}
+                />
             </Link>
+            <div className="flex-1 min-w-0 flex flex-col justify-between">
+                <Link
+                    to={`/${item.media_type}/${encodeId(item.id)}`}
+                    className="block min-w-0"
+                >
+                    <h3 className={`font-semibold text-white line-clamp-1 ${palette ? '' : 'group-hover:text-red-400'} transition-colors`}>
+                        {item.title || item.name}
+                    </h3>
+                    <div className="media-card-muted flex items-center gap-3 text-sm text-white/50 mt-1">
+                        <div data-card-rating className="flex items-center gap-1">
+                            <Star className="w-4 h-4 text-yellow-400" fill="currentColor" />
+                            <span>{item.vote_average?.toFixed(1) || 'N/A'}</span>
+                        </div>
+                        <div data-card-year className="flex items-center gap-1">
+                            <Calendar className="w-4 h-4 text-white opacity-30" />
+                            <span>{new Date(item.release_date || item.first_air_date || '').getFullYear() || 'N/A'}</span>
+                        </div>
+                    </div>
+                    <p className="media-card-muted text-sm text-white/40 line-clamp-2 mt-2">
+                        {item.overview || noDescLabel}
+                    </p>
+                </Link>
+                <div className="flex items-center gap-2 mt-2">
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <motion.button
+                                type="button"
+                                data-card-watchlist-inline
+                                aria-label={starred ? t('profile.removeFromWatchlist') : t('profile.addToWatchlist')}
+                                aria-pressed={starred}
+                                onClick={toggle}
+                                whileTap={{ scale: 0.85 }}
+                                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all duration-200 relative z-10 ${starred ? 'bg-yellow-500/10 border border-yellow-400/20' : 'bg-white/5 hover:bg-white/10'}`}
+                            >
+                                <motion.div
+                                    key={starred ? 'on' : 'off'}
+                                    initial={{ scale: 0.3, rotate: -45 }}
+                                    animate={{ scale: 1, rotate: 0 }}
+                                    transition={{ type: 'spring', stiffness: 500, damping: 15 }}
+                                >
+                                    <Star
+                                        className={`w-4 h-4 transition-colors duration-150 ${starred ? 'text-yellow-400' : 'text-white opacity-60'}`}
+                                        fill={starred ? 'currentColor' : 'none'}
+                                    />
+                                </motion.div>
+                                <span className={`text-xs hidden md:inline transition-colors duration-150 ${starred ? 'text-yellow-400/80' : 'text-white/60'}`}>
+                                    {starred ? removeLabel : watchlistLabel}
+                                </span>
+                            </motion.button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            {starred ? t('profile.removeFromWatchlist') : t('profile.addToWatchlist')}
+                        </TooltipContent>
+                    </Tooltip>
+                </div>
+            </div>
         </motion.div>
     );
 });

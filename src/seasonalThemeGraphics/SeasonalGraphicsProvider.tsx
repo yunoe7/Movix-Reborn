@@ -9,6 +9,7 @@ import { detectPlatform } from './platform';
 import { resolveSeasonalDecorMode } from '../routing/seasonalScope';
 import { IDLE_GRAPHICS_STATE, SeasonalGraphicsContext } from './context';
 import './seasonalGraphics.css';
+import './seasonalMediaCards.css';
 
 /**
  * Point de montage unique du moteur. Sur une route exclue, ni le calque ni le
