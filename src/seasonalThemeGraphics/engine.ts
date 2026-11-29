@@ -218,6 +218,15 @@ export class SeasonalGraphicsEngine {
       delete root.dataset.seasonalComponents;
     }
 
+    // Les accents des surfaces de composants ne suivent que la décoration
+    // « components » publiée dans Décoratif, jamais un simple fond/particle.
+    const componentDecoration = selected.find((entry) => entry.definition.family === 'components');
+    if (componentDecoration) {
+      root.dataset.seasonalComponentDecor = componentDecoration.id.startsWith('christmas') ? 'christmas' : 'halloween';
+    } else {
+      delete root.dataset.seasonalComponentDecor;
+    }
+
     if (particle && !this.hidden) this.scheduler.start();
 
     this.requestTypography(snapshot.revision, snapshot.typography);
