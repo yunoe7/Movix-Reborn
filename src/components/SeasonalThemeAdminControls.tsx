@@ -94,6 +94,7 @@ export function SeasonalThemeAdminControls({ variant }: { variant: MenuVariant }
         expectedRevision: base.revision,
       });
       setConfig(published);
+      window.dispatchEvent(new Event('movix:seasonal-theme-published'));
       toast.success(enable
         ? `${THEME_COPY[key].title} activé sur le site`
         : `${THEME_COPY[key].title} désactivé sur le site`);
