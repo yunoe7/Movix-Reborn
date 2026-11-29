@@ -475,7 +475,11 @@ const Home: React.FC = () => {
         if (isRecent) {
           try {
             const parsedData = JSON.parse(cachedData);
-            if (parsedData && typeof parsedData === 'object' && !Array.isArray(parsedData)) {
+            if (
+              parsedData && typeof parsedData === 'object' && !Array.isArray(parsedData)
+              && ['heroItems', 'trending', 'popularMovies', 'topContent', 'allItems']
+                .some((key) => Array.isArray(parsedData[key]) && parsedData[key].length > 0)
+            ) {
               const cachedHeroItems = Array.isArray(parsedData.heroItems) ? parsedData.heroItems : [];
               const cachedTrending = Array.isArray(parsedData.trending) ? parsedData.trending : [];
               const cachedPopularMovies = Array.isArray(parsedData.popularMovies) ? parsedData.popularMovies : [];
@@ -582,7 +586,11 @@ const Home: React.FC = () => {
         if (cachedData) {
           try {
             const staleData = JSON.parse(cachedData);
-            if (staleData && typeof staleData === 'object' && !Array.isArray(staleData)) {
+            if (
+              staleData && typeof staleData === 'object' && !Array.isArray(staleData)
+              && ['heroItems', 'trending', 'popularMovies', 'topContent', 'allItems']
+                .some((key) => Array.isArray(staleData[key]) && staleData[key].length > 0)
+            ) {
               const staleHeroItems = Array.isArray(staleData.heroItems) ? staleData.heroItems : [];
               const staleTrending = Array.isArray(staleData.trending) ? staleData.trending : [];
               const stalePopularMovies = Array.isArray(staleData.popularMovies) ? staleData.popularMovies : [];
