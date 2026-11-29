@@ -3,7 +3,8 @@ import { getTmdbLanguage } from '../i18n';
 
 const TMDB_API = 'https://api.themoviedb.org/3';
 const TMDB_API_KEY = import.meta.env.VITE_TMDB_API_KEY || '';
-const CACHE_KEY = 'movix_saga_franchise_index_v1_' + getTmdbLanguage().toLowerCase();
+const CACHE_KEY = 'movix_saga_franchise_index_v2_' + getTmdbLanguage().toLowerCase();
+const POSTER_CACHE_KEY = CACHE_KEY + '_poster_artwork';
 const CACHE_TTL_MS = 12 * 60 * 60 * 1000;
 const REQUEST_TIMEOUT_MS = 10000;
 
@@ -121,12 +122,12 @@ const COLLECTION_SEEDS: CollectionSeed[] = [
   },
   {
     slug: 'x-men', name: 'X-Men', category: 'superheroes', studios: ['Marvel', '20th Century Studios'],
-    ids: [623], queries: ['X-Men'], aliases: ['X-Men', 'Wolverine', 'Deadpool'],
+    ids: [748], queries: ['X-Men'], aliases: ['X-Men', 'Wolverine', 'Deadpool'],
     description: 'Les mutants et leurs différentes générations.',
   },
   {
     slug: 'middle-earth', name: 'Terre du Milieu', category: 'fantasy', studios: ['Warner Bros.', 'New Line Cinema'],
-    ids: [748, 121938], queries: ['The Lord of the Rings', 'The Hobbit'],
+    ids: [119, 121938], queries: ['The Lord of the Rings', 'The Hobbit'],
     aliases: ['The Lord of the Rings', 'The Hobbit'], featured: true,
     description: 'Le Seigneur des anneaux et Le Hobbit réunis dans un même univers.',
     chronologicalHints: ['an unexpected journey', 'the desolation of smaug', 'the battle of the five armies', 'the fellowship of the ring', 'the two towers', 'the return of the king'],
@@ -184,7 +185,7 @@ const COLLECTION_SEEDS: CollectionSeed[] = [
   { slug: 'bourne', name: 'Jason Bourne', category: 'action', studios: ['Universal Pictures'], queries: ['Jason Bourne', 'The Bourne'], aliases: ['Bourne'], description: 'Les thrillers d’espionnage autour de Jason Bourne.' },
   { slug: 'john-wick', name: 'John Wick', category: 'action', studios: ['Lionsgate'], queries: ['John Wick'], aliases: ['John Wick'], description: 'L’univers de John Wick et de sa confrérie.' },
   { slug: 'hunger-games', name: 'Hunger Games', category: 'science-fiction', studios: ['Lionsgate'], queries: ['The Hunger Games', 'Hunger Games'], aliases: ['Hunger Games'], featured: true, description: 'Les révoltes et les jeux de Panem.' },
-  { slug: 'twilight', name: 'Twilight', category: 'fantasy', studios: ['Lionsgate'], queries: ['The Twilight Saga', 'Twilight'], aliases: ['Twilight'], description: 'La saga fantastique Twilight.' },
+  { slug: 'twilight', name: 'Twilight', category: 'fantasy', studios: ['Lionsgate'], ids: [33514], queries: ['The Twilight Saga', 'Twilight'], aliases: ['Twilight'], description: 'La saga fantastique Twilight.' },
   { slug: 'maze-runner', name: 'Le Labyrinthe', category: 'science-fiction', studios: ['20th Century Studios'], queries: ['The Maze Runner', 'Maze Runner'], aliases: ['Maze Runner'], description: 'Les épreuves et les mystères du Labyrinthe.' },
   { slug: 'divergent', name: 'Divergente', category: 'science-fiction', studios: ['Lionsgate'], queries: ['Divergent'], aliases: ['Divergent'], description: 'La dystopie de Divergente.' },
   { slug: 'narnia', name: 'Le Monde de Narnia', category: 'fantasy', studios: ['Disney', 'Walden Media'], queries: ['The Chronicles of Narnia', 'Narnia'], aliases: ['Narnia'], description: 'Les royaumes et les aventures de Narnia.' },
@@ -403,18 +404,43 @@ function normalizeMedia(raw: any, mediaType: 'movie' | 'tv'): SagaMediaItem | nu
 function isAnimeResult(raw: any): boolean {
   const language = String(raw?.original_language || '').toLowerCase();
   const countries: string[] = Array.isArray(raw?.origin_country) ? raw.origin_country : [];
-  return language === 'ja' || language === 'zh'
-    || countries.includes('JP') || countries.includes('CN') || countries.includes('TW');
+  const genreIds: number[] = Array.isArray(raw?.genre_ids)
+    ? raw.genre_ids.map(asNumber)
+    : Array.isArray(raw?.genres)
+      ? raw.genres.map((genre: any) => asNumber(genre?.id))
+      : [];
+
+  // Le pays/la langue seuls ne suffisent pas : on exclut les films live-action
+  // chinois, japonais et les dramas qui étaient auparavant mélangés aux animés.
+  if (!genreIds.includes(16)) return false;
+  return language === 'ja'
+    || (language === 'zh' && (countries.includes('CN') || countries.includes('TW')))
+    || (language === 'ko' && countries.includes('KR'));
 }
 
 function matchesAliases(raw: any, aliases: string[]): boolean {
-  const haystack = normalizeText([
-    raw?.title, raw?.name, raw?.original_title, raw?.original_name,
-  ].filter(Boolean).join(' '));
-  if (!haystack) return false;
+  const candidates = [
+    raw?.title,
+    raw?.name,
+    raw?.original_title,
+    raw?.original_name,
+  ]
+    .filter((value): value is string => typeof value === 'string' && value.trim().length > 0)
+    .map((value) => normalizeText(value).replace(/^(the|a|an)\\s+/, ''))
+    .filter(Boolean);
+
+  if (candidates.length === 0) return false;
+
   return aliases.some((alias) => {
-    const needle = normalizeText(alias);
-    return needle.length > 1 && (haystack.includes(needle) || needle.includes(haystack));
+    const needle = normalizeText(alias).replace(/^(the|a|an)\\s+/, '');
+    if (needle.length < 3) return false;
+    return candidates.some((title) =>
+      title === needle
+      || title.startsWith(needle + ' ')
+      || title.startsWith(needle + ':')
+      || title.startsWith(needle + ' -')
+      || title.startsWith(needle + '–')
+    );
   });
 }
 
@@ -458,22 +484,29 @@ async function tmdbGet<T>(path: string, params: Record<string, unknown> = {}): P
 }
 
 async function discoverCollectionSeed(seed: CollectionSeed): Promise<{ collections: any[]; seed: CollectionSeed }> {
+  // Les IDs explicites sont des raccourcis, jamais une preuve d'appartenance.
+  // On recherche aussi par nom, puis on revalide le vrai nom de chaque collection.
   const ids = new Set<number>(seed.ids || []);
-  const searchQueries = seed.ids?.length ? [] : seed.queries.slice(0, 1);
-  const searches = await mapWithConcurrency(searchQueries, 2, async (query) => {
+  const searches = await mapWithConcurrency(seed.queries.slice(0, 2), 2, async (query) => {
     const response = await tmdbGet<{ results?: any[] }>('/search/collection', { query, include_adult: false, page: 1 });
-    return Array.isArray(response?.results) ? response.results.slice(0, 3) : [];
+    return Array.isArray(response?.results) ? response.results.slice(0, 5) : [];
   });
   searches.flat().forEach((collection: any) => {
     const id = asNumber(collection?.id);
-    const name = String(collection?.name || '');
-    if (!id || !name) return;
-    if (matchesAliases({ name }, seed.aliases || [seed.name])) ids.add(id);
+    if (!id || !matchesAliases(collection, seed.aliases || [seed.name])) return;
+    ids.add(id);
   });
-  const details = await mapWithConcurrency(Array.from(ids).slice(0, 4), 4, async (id) => {
+
+  const details = await mapWithConcurrency(Array.from(ids).slice(0, 6), 4, async (id) => {
     return tmdbGet<any>('/collection/' + id);
   });
-  return { collections: details.filter(Boolean), seed };
+  const verified = details.filter((collection: any) =>
+    collection
+    && matchesAliases(collection, seed.aliases || [seed.name])
+    && Array.isArray(collection.parts)
+    && collection.parts.length >= 2
+  );
+  return { collections: verified, seed };
 }
 
 async function discoverSearchGroup(seed: SearchGroupSeed): Promise<{ seed: SearchGroupSeed; items: SagaMediaItem[] }> {
@@ -507,6 +540,70 @@ function toCollectionMedia(parts: any[]): SagaMediaItem[] {
 
 function makeSlugFallback(name: string): string {
   return normalizeText(name).replace(/\s+/g, '-').replace(/^-|-$/g, '') || 'saga';
+}
+
+type PosterCache = { timestamp: number; paths: Record<string, string | null> };
+
+function readPosterCache(): Record<string, string | null> {
+  try {
+    const raw = localStorage.getItem(POSTER_CACHE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as PosterCache;
+    if (!parsed || Date.now() - asNumber(parsed.timestamp) > CACHE_TTL_MS || !parsed.paths) return {};
+    return parsed.paths;
+  } catch {
+    return {};
+  }
+}
+
+function writePosterCache(paths: Record<string, string | null>): void {
+  try {
+    localStorage.setItem(POSTER_CACHE_KEY, JSON.stringify({ timestamp: Date.now(), paths }));
+  } catch {
+    // Le cache d'images reste facultatif.
+  }
+}
+
+async function fetchMissingPoster(item: SagaMediaItem): Promise<string | null> {
+  const endpoint = item.media_type === 'movie' ? '/movie/' : '/tv/';
+  const language = getTmdbLanguage().split('-')[0];
+  const images = await tmdbGet<{ posters?: Array<{ file_path?: string; iso_639_1?: string | null; vote_average?: number }> }>(
+    endpoint + item.id + '/images',
+    { include_image_language: language + ',en,null' },
+  );
+  const posters = Array.isArray(images?.posters) ? images.posters.filter((poster) => poster.file_path) : [];
+  posters.sort((left, right) => {
+    const rank = (poster: { iso_639_1?: string | null; vote_average?: number }) =>
+      poster.iso_639_1 === language ? 0 : poster.iso_639_1 === 'en' ? 1 : poster.iso_639_1 == null ? 2 : 3;
+    return rank(left) - rank(right) || asNumber(right.vote_average) - asNumber(left.vote_average);
+  });
+  return posters[0]?.file_path || null;
+}
+
+async function hydrateMissingPosters(groups: SagaGroup[]): Promise<void> {
+  const posterCache = readPosterCache();
+  const uniqueItems = new Map<string, SagaMediaItem>();
+  groups.forEach((group) => group.items.forEach((item) => {
+    if (!item.poster_path) uniqueItems.set(item.media_type + ':' + item.id, item);
+  }));
+
+  const pending = Array.from(uniqueItems.entries())
+    .filter(([key]) => !(key in posterCache))
+    .sort((left, right) => right[1].popularity - left[1].popularity)
+    .slice(0, 48);
+
+  const resolved = await mapWithConcurrency(pending, 3, async ([key, item]) => ({
+    key,
+    path: await fetchMissingPoster(item),
+  }));
+  resolved.forEach(({ key, path }) => { posterCache[key] = path; });
+
+  groups.forEach((group) => group.items.forEach((item) => {
+    const path = posterCache[item.media_type + ':' + item.id];
+    if (!item.poster_path && path) item.poster_path = path;
+  }));
+
+  if (pending.length > 0) writePosterCache(posterCache);
 }
 
 async function buildSagaCatalog(
@@ -564,6 +661,10 @@ async function buildSagaCatalog(
       || b.items.length - a.items.length
       || a.name.localeCompare(b.name));
 
+  // Complète les affiches manquantes depuis TMDB, sans bloquer plus de 48 images
+  // par index. Les chemins trouvés sont mis en cache et réutilisés partout.
+  await hydrateMissingPosters(result);
+  result.forEach((group) => updateGroupArtwork(group));
   safeWriteCache(result, cacheKey);
   return result;
 }
@@ -677,5 +778,7 @@ export async function fetchSagaCollection(collectionId: number): Promise<SagaGro
     featured: false,
     isAnime,
   };
+  await hydrateMissingPosters([group]);
+  updateGroupArtwork(group, collection);
   return group;
 }
