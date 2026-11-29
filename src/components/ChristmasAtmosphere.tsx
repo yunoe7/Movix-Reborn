@@ -16,7 +16,7 @@ export const ChristmasAtmosphere = ({ suspended }: { suspended: boolean }) => {
   // Même politique que le moteur LOT 4A/4B : aucune palette ni particule sur
   // une route exclue, même si le réglage local est activé.
   const routeAllowed = resolveSeasonalDecorMode(pathname) !== 'none';
-  const active = enabled && !suspended && !isLightMode && routeAllowed;
+  const active = enabled && !suspended && routeAllowed;
 
   useLayoutEffect(() => {
     const root = document.documentElement;
@@ -29,7 +29,9 @@ export const ChristmasAtmosphere = ({ suspended }: { suspended: boolean }) => {
     };
   }, [active, enabled, routeAllowed]);
 
-  if (!active) return null;
+  // Comme Halloween, le mode léger conserve la palette et les styles de l'interface,
+  // mais retire neige, traîneau et autres effets plein écran.
+  if (!active || isLightMode) return null;
   const isDetail = /^\/(movie|tv)\//.test(pathname);
 
   return createPortal(
