@@ -25,6 +25,8 @@ import { LiquidDropdown, LiquidSheet } from './header/liquidMenu';
 import { useSheetScrollLock } from './header/useSheetScrollLock';
 import { HeaderPanelsContext } from './header/headerPanels';
 import ReferralCodeField from './referral/ReferralCodeField';
+import { setHalloweenTheme, useHalloweenTheme } from '@/hooks/useHalloweenTheme';
+import { setChristmasTheme, useChristmasTheme } from '@/hooks/useChristmasTheme';
 
 /* ─── Menu profil et menu de connexion ───────────────────────────────────────
    Même liquide que le menu Explorer : sur ordinateur, la pastille du profil
@@ -82,6 +84,8 @@ const MenuDivider: React.FC = () => (
 
 const ProfileMenu: React.FC = () => {
   const { t, i18n } = useTranslation();
+  const halloweenEnabled = useHalloweenTheme();
+  const christmasEnabled = useChristmasTheme();
   const navigate = useNavigate();
   const location = useLocation();
   const isDesktopNav = useIsDesktopNav();
@@ -396,6 +400,37 @@ const ProfileMenu: React.FC = () => {
             </Link>
           </MenuItem>
         ))}
+        <MenuDivider />
+        <MenuItem variant={variant} value="seasonal-halloween">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={halloweenEnabled}
+            onClick={() => setHalloweenTheme(!halloweenEnabled)}
+            className={cn(rowClass(variant), halloweenEnabled && 'bg-orange-500/10 text-orange-200 hover:bg-orange-500/15')}
+          >
+            <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center text-[16px]" aria-hidden="true">🎃</span>
+            <span className="flex-1">Mode Halloween</span>
+            <span className={cn('relative h-5 w-9 shrink-0 rounded-full transition-colors', halloweenEnabled ? 'bg-orange-500' : 'bg-white/15')}>
+              <span className={cn('absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform', halloweenEnabled ? 'translate-x-[18px]' : 'translate-x-0.5')} />
+            </span>
+          </button>
+        </MenuItem>
+        <MenuItem variant={variant} value="seasonal-christmas">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={christmasEnabled}
+            onClick={() => setChristmasTheme(!christmasEnabled)}
+            className={cn(rowClass(variant), christmasEnabled && 'bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/15')}
+          >
+            <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center text-[16px]" aria-hidden="true">🎄</span>
+            <span className="flex-1">Mode Noël</span>
+            <span className={cn('relative h-5 w-9 shrink-0 rounded-full transition-colors', christmasEnabled ? 'bg-emerald-600' : 'bg-white/15')}>
+              <span className={cn('absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform', christmasEnabled ? 'translate-x-[18px]' : 'translate-x-0.5')} />
+            </span>
+          </button>
+        </MenuItem>
         <MenuDivider />
         {canAccessAdminPanel && !isHiddenOnTv('/admin') && (
           <MenuItem variant={variant} value="/admin">
