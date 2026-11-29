@@ -1,11 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ChevronLeft, ChevronRight, Clapperboard, Film, Layers3, Search, Sparkles } from 'lucide-react';
+import { ArrowDownUp, ArrowLeft, ChevronLeft, ChevronRight, Clapperboard, Film, Heart, Layers3, Search, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
 import { SquareBackground } from '../components/ui/square-background';
+import { useSagaFavorites, useSagaProgressMap, type SagaProgressMapEntry, type SagaStatus } from '../hooks/useSagaProgress';
 import {
-  fetchSagaCatalog, filterSagaGroups, getSagaCounts, pickSagaPoster, SAGA_CATEGORY_META,
+  fetchSagaCatalog, filterSagaGroups, getDailySagaRotation, getSagaCounts, getSagaRelated,
+  pickSagaPoster, SAGA_CATEGORY_META,
   type SagaCategory, type SagaGroup,
 } from '../services/sagaDiscoveryService';
 import { getStudioLogo } from '../services/sagaStudioIdentity';
@@ -25,10 +27,28 @@ const countLabel = (group: SagaGroup, t: (key: string, fallback: string) => stri
   return parts.join(' · ') || counts.total + ' ' + t('sagas.titles', 'titres');
 };
 
+const latestReleaseTime = (group: SagaGroup): number => group.items.reduce((latest, item) => {
+  if (!item.release_date) return latest;
+  const parsed = Date.parse(item.release_date);
+  return Number.isFinite(parsed) ? Math.max(latest, parsed) : latest;
+}, 0);
+
+const STATUS_LABELS: Record<SagaStatus, { key: string; fallback: string }> = {
+  planned: { key: 'sagas.statusPlanned', fallback: 'À voir' },
+  in_progress: { key: 'sagas.statusInProgress', fallback: 'En cours' },
+  completed: { key: 'sagas.statusCompleted', fallback: 'Vu' },
+  dropped: { key: 'sagas.statusDropped', fallback: 'Abandonné' },
+  rewatch: { key: 'sagas.statusRewatch', fallback: 'À revoir' },
+};
+
+type SagaSort = 'featured' | 'az' | 'recent' | 'progress';
+
 const SagaCard: React.FC<{
   group: SagaGroup;
   t: (key: string, fallback: string) => string;
-}> = ({ group, t }) => (
+  progress?: SagaProgressMapEntry;
+  isFavorite?: boolean;
+}> = ({ group, t, progress, isFavorite }) => (
   <Link
     to={'/sagas/' + group.slug}
     className="movix-media-card group relative block w-[164px] flex-none overflow-hidden rounded-2xl border border-white/[0.09] bg-[#101713] shadow-[0_12px_30px_rgba(0,0,0,.22)] hover:border-emerald-300/35 hover:shadow-[0_18px_40px_rgba(0,0,0,.38)] sm:w-[184px]"
@@ -50,11 +70,28 @@ const SagaCard: React.FC<{
       <span className="absolute left-3 top-3 rounded-full border border-emerald-100/20 bg-emerald-400/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#07120d] shadow-sm">
         {group.isAnime ? t('sagas.animeBadge', 'ANIME') : t('sagas.badge', 'SAGA')}
       </span>
+      <div className="absolute right-3 top-3 flex flex-col items-end gap-1.5">
+        {isFavorite && (
+          <span className="flex h-7 w-7 items-center justify-center rounded-full border border-rose-200/30 bg-rose-400/90 text-[#1a0710] shadow-sm">
+            <Heart className="h-3.5 w-3.5 fill-current" />
+          </span>
+        )}
+        {progress && progress.total > 0 && progress.hasActivity && (
+          <span className="rounded-full border border-white/20 bg-black/65 px-2 py-1 text-[10px] font-bold tabular-nums text-white backdrop-blur-sm">
+            {progress.watchedCount}/{progress.total}
+          </span>
+        )}
+      </div>
       <div className="absolute inset-x-0 bottom-0 p-3">
         <h3 className="line-clamp-2 text-[15px] font-extrabold leading-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,.9)]">
           {group.name}
         </h3>
         <p className="mt-1.5 text-xs font-medium text-white/75">{countLabel(group, t)}</p>
+        {progress?.status && (
+          <span className="mt-1.5 inline-flex rounded-full border border-emerald-200/25 bg-emerald-300/15 px-2 py-0.5 text-[10px] font-bold text-emerald-100">
+            {t(STATUS_LABELS[progress.status].key, STATUS_LABELS[progress.status].fallback)}
+          </span>
+        )}
       </div>
     </div>
   </Link>
@@ -65,7 +102,9 @@ const SagaRail: React.FC<{
   subtitle?: string;
   groups: SagaGroup[];
   t: (key: string, fallback: string) => string;
-}> = ({ title, subtitle, groups, t }) => {
+  progressMap?: Map<string, SagaProgressMapEntry>;
+  favorites?: Set<string>;
+}> = ({ title, subtitle, groups, t, progressMap, favorites }) => {
   const railRef = useRef<HTMLDivElement>(null);
   const scroll = (direction: -1 | 1) => {
     const node = railRef.current;
@@ -93,7 +132,16 @@ const SagaRail: React.FC<{
         </div>
       </div>
       <div ref={railRef} className="flex snap-x snap-mandatory gap-3 overflow-x-auto overflow-y-hidden pb-3 pr-2 [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,.18)_transparent] sm:gap-4">
-        {groups.map((group) => <div key={group.slug} className="snap-start"><SagaCard group={group} t={t} /></div>)}
+        {groups.map((group) => (
+          <div key={group.slug} className="snap-start">
+            <SagaCard
+              group={group}
+              t={t}
+              progress={progressMap?.get(group.slug)}
+              isFavorite={favorites?.has(group.slug)}
+            />
+          </div>
+        ))}
       </div>
     </section>
   );
@@ -107,9 +155,14 @@ const Sagas: React.FC = () => {
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState<'all' | SagaCategory>('all');
   const [activeStudio, setActiveStudio] = useState('all');
+  const [activeStatus, setActiveStatus] = useState<'all' | SagaStatus>('all');
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [sort, setSort] = useState<SagaSort>('featured');
   const studioRailRef = useRef<HTMLDivElement | null>(null);
   const [featuredIndex, setFeaturedIndex] = useState(0);
   const activeRef = useRef(true);
+  const progressMap = useSagaProgressMap(groups);
+  const sagaFavorites = useSagaFavorites();
 
   const loadCatalog = useCallback(async (force = false) => {
     activeRef.current = true;
@@ -145,17 +198,53 @@ const Sagas: React.FC = () => {
 
   const studios = useMemo(() => Array.from(new Set(groups.flatMap((group) => group.studios))).sort((a, b) => a.localeCompare(b)), [groups]);
 
-  const filteredGroups = useMemo(
-    () => filterSagaGroups(groups, { query: search, category: activeCategory, studio: activeStudio }),
-    [groups, search, activeCategory, activeStudio],
-  );
+  const filteredGroups = useMemo(() => {
+    const searched = filterSagaGroups(groups, { query: search, category: activeCategory, studio: activeStudio });
+    const filtered = searched.filter((group) => {
+      if (activeStatus !== 'all' && progressMap.get(group.slug)?.status !== activeStatus) return false;
+      if (favoritesOnly && !sagaFavorites.favorites.has(group.slug)) return false;
+      return true;
+    });
+    if (sort === 'az') return [...filtered].sort((a, b) => a.name.localeCompare(b.name));
+    if (sort === 'recent') return [...filtered].sort((a, b) => latestReleaseTime(b) - latestReleaseTime(a) || a.name.localeCompare(b.name));
+    if (sort === 'progress') return [...filtered].sort((a, b) =>
+      (progressMap.get(b.slug)?.percent || 0) - (progressMap.get(a.slug)?.percent || 0) || a.name.localeCompare(b.name));
+    return filtered;
+  }, [groups, search, activeCategory, activeStudio, activeStatus, favoritesOnly, sort, progressMap, sagaFavorites.favorites]);
 
-  const hasFilters = search.trim().length > 0 || activeCategory !== 'all' || activeStudio !== 'all';
+  const hasFilters = search.trim().length > 0 || activeCategory !== 'all' || activeStudio !== 'all'
+    || activeStatus !== 'all' || favoritesOnly || sort !== 'featured';
 
   const categoryGroups = useMemo(() => SAGA_CATEGORY_META.map((category) => ({
     ...category,
-    groups: groups.filter((group) => group.category === category.id),
-  })).filter((category) => category.groups.length > 0), [groups]);
+    groups: filteredGroups.filter((group) => group.category === category.id),
+  })).filter((category) => category.groups.length > 0), [filteredGroups]);
+
+  const suggestions = useMemo(() => {
+    const bySlug = new Map(groups.map((group) => [group.slug, group]));
+    const relatedSlugs = new Set<string>();
+    groups.forEach((group) => getSagaRelated(group.slug).forEach((relation) => {
+      if (bySlug.has(relation.slug)) relatedSlugs.add(relation.slug);
+    }));
+    const relatedGroups = [...relatedSlugs].map((slug) => bySlug.get(slug)!).filter(Boolean).slice(0, 8);
+    if (relatedGroups.length > 0) return { groups: relatedGroups, verified: true };
+    return { groups: getDailySagaRotation(groups).slice(0, 8), verified: false };
+  }, [groups]);
+
+  const catalogStats = useMemo(() => {
+    let watched = 0;
+    let inProgress = 0;
+    let planned = 0;
+    let completedSagas = 0;
+    groups.forEach((group) => {
+      const state = progressMap.get(group.slug);
+      watched += state?.watchedCount || 0;
+      inProgress += state && state.status === 'in_progress' ? 1 : 0;
+      planned += state && state.status === 'planned' ? 1 : 0;
+      if (state?.status === 'completed') completedSagas += 1;
+    });
+    return { watched, inProgress, planned, completedSagas, favorites: sagaFavorites.favorites.size };
+  }, [groups, progressMap, sagaFavorites.favorites]);
 
   const nextFeatured = (step: number) => {
     if (featuredGroups.length < 2) return;
@@ -294,6 +383,27 @@ const Sagas: React.FC = () => {
           </section>
         )}
 
+        {!loading && groups.length > 0 && (
+          <section data-testid="saga-catalog-stats" aria-label={t('sagas.statsTitle', 'Chiffres de tes univers')} className="mb-8 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+            <div className="rounded-2xl border border-emerald-300/15 bg-emerald-300/[0.055] p-3 sm:p-4">
+              <p className="text-xl font-black tabular-nums text-white sm:text-2xl">{catalogStats.watched}</p>
+              <p className="mt-0.5 text-[11px] text-slate-400">{t('sagas.statsWatchedWorks', 'Œuvres vues')}</p>
+            </div>
+            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.035] p-3 sm:p-4">
+              <p className="text-xl font-black tabular-nums text-white sm:text-2xl">{catalogStats.completedSagas}</p>
+              <p className="mt-0.5 text-[11px] text-slate-400">{t('sagas.statsCompletedSagas', 'Sagas terminées')}</p>
+            </div>
+            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.035] p-3 sm:p-4">
+              <p className="text-xl font-black tabular-nums text-white sm:text-2xl">{catalogStats.inProgress}</p>
+              <p className="mt-0.5 text-[11px] text-slate-400">{t('sagas.statsInProgress', 'En cours')}</p>
+            </div>
+            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.035] p-3 sm:p-4">
+              <p className="text-xl font-black tabular-nums text-white sm:text-2xl">{catalogStats.favorites}</p>
+              <p className="mt-0.5 text-[11px] text-slate-400">{t('sagas.statsFavorites', 'Favoris')}</p>
+            </div>
+          </section>
+        )}
+
         <section className="mx-auto mb-8 max-w-3xl">
           <label className="relative block">
             <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" />
@@ -305,6 +415,67 @@ const Sagas: React.FC = () => {
             />
           </label>
         </section>
+
+        {!loading && groups.length > 0 && (
+          <section aria-label={t('sagas.refineTitle', 'Affiner les univers')} className="mb-8">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-sm font-bold text-white">
+                <Sparkles className="h-4 w-4 text-emerald-300" />
+                {t('sagas.refineTitle', 'Affiner les univers')}
+              </div>
+              <label className="inline-flex max-w-full items-center gap-2 rounded-full border border-white/10 bg-[#101b15] px-3 py-2 text-xs font-semibold text-slate-300">
+                <ArrowDownUp className="h-3.5 w-3.5 flex-none text-emerald-300" />
+                <span className="sr-only">{t('sagas.sortLabel', 'Trier')}</span>
+                <select
+                  data-testid="saga-sort"
+                  value={sort}
+                  onChange={(event) => setSort(event.target.value as SagaSort)}
+                  className="max-w-full bg-transparent text-xs text-white outline-none [&>option]:bg-[#101b15]"
+                >
+                  <option value="featured">{t('sagas.sortFeatured', 'Sélection')}</option>
+                  <option value="az">{t('sagas.sortAz', 'A → Z')}</option>
+                  <option value="recent">{t('sagas.sortRecent', 'Plus récents')}</option>
+                  <option value="progress">{t('sagas.sortProgress', 'Ma progression')}</option>
+                </select>
+              </label>
+            </div>
+            <div className="flex flex-wrap gap-2" role="group" aria-label={t('sagas.statusFilterLabel', 'Filtrer par suivi')}>
+              <button
+                type="button"
+                data-testid="saga-status-filter"
+                data-status="all"
+                aria-pressed={activeStatus === 'all'}
+                onClick={() => setActiveStatus('all')}
+                className={'inline-flex min-h-9 items-center rounded-full border px-3.5 text-xs font-bold transition ' + (activeStatus === 'all' ? 'border-emerald-300/50 bg-emerald-300/15 text-emerald-100' : 'border-white/10 bg-white/[0.035] text-slate-400 hover:border-white/20 hover:text-white')}
+              >
+                {t('sagas.all', 'Tout')}
+              </button>
+              {(['planned', 'in_progress', 'completed', 'dropped', 'rewatch'] as SagaStatus[]).map((status) => (
+                <button
+                  key={status}
+                  type="button"
+                  data-testid="saga-status-filter"
+                  data-status={status}
+                  aria-pressed={activeStatus === status}
+                  onClick={() => setActiveStatus(status)}
+                  className={'inline-flex min-h-9 items-center rounded-full border px-3.5 text-xs font-bold transition ' + (activeStatus === status ? 'border-emerald-300/50 bg-emerald-300/15 text-emerald-100' : 'border-white/10 bg-white/[0.035] text-slate-400 hover:border-white/20 hover:text-white')}
+                >
+                  {t(STATUS_LABELS[status].key, STATUS_LABELS[status].fallback)}
+                </button>
+              ))}
+              <button
+                type="button"
+                data-testid="saga-favorites-filter"
+                aria-pressed={favoritesOnly}
+                onClick={() => setFavoritesOnly((value) => !value)}
+                className={'inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold transition ' + (favoritesOnly ? 'border-rose-300/45 bg-rose-300/15 text-rose-100' : 'border-white/10 bg-white/[0.035] text-slate-400 hover:border-white/20 hover:text-white')}
+              >
+                <Heart className={'h-3.5 w-3.5 ' + (favoritesOnly ? 'fill-current' : '')} />
+                {t('sagas.favoritesOnly', 'Favoris')}
+              </button>
+            </div>
+          </section>
+        )}
 
         {!loading && groups.length > 0 && (
           <>
@@ -319,7 +490,7 @@ const Sagas: React.FC = () => {
                 </button>
                 {SAGA_CATEGORY_META.filter((category) => groups.some((group) => group.category === category.id)).map((category) => (
                   <button key={category.id} type="button" onClick={() => setActiveCategory(category.id)} className={'rounded-full border px-4 py-2 text-xs font-bold transition ' + (activeCategory === category.id ? 'border-emerald-300/50 bg-emerald-400/15 text-emerald-100' : 'border-white/10 bg-white/[0.035] text-slate-400 hover:border-white/20 hover:text-white')}>
-                    {category.label}
+                    {t('sagas.category.' + category.id, category.label)}
                   </button>
                 ))}
               </div>
@@ -423,7 +594,15 @@ const Sagas: React.FC = () => {
             </div>
             {filteredGroups.length > 0 ? (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7">
-                {filteredGroups.map((group) => <SagaCard key={group.slug} group={group} t={t as (key: string, fallback: string) => string} />)}
+                {filteredGroups.map((group) => (
+                  <SagaCard
+                    key={group.slug}
+                    group={group}
+                    t={t as (key: string, fallback: string) => string}
+                    progress={progressMap.get(group.slug)}
+                    isFavorite={sagaFavorites.favorites.has(group.slug)}
+                  />
+                ))}
               </div>
             ) : (
               <p className="rounded-2xl border border-white/[0.08] bg-white/[0.025] px-5 py-10 text-center text-sm text-slate-400">{t('sagas.noResults', 'Aucune saga ne correspond à ta recherche.')}</p>
@@ -433,8 +612,24 @@ const Sagas: React.FC = () => {
 
         {!loading && !hasFilters && groups.length > 0 && (
           <div>
+            <SagaRail
+              title={t(suggestions.verified ? 'sagas.suggestionsTitle' : 'sagas.discoverTitle', suggestions.verified ? 'Connexions vérifiées' : 'À découvrir')}
+              subtitle={t(suggestions.verified ? 'sagas.suggestionsDesc' : 'sagas.discoverDesc', suggestions.verified ? 'Univers liés par des appartenances confirmées.' : 'Sélection déterministe du jour, sans donnée inventée.')}
+              groups={suggestions.groups}
+              t={t as (key: string, fallback: string) => string}
+              progressMap={progressMap}
+              favorites={sagaFavorites.favorites}
+            />
             {categoryGroups.map((category) => (
-              <SagaRail key={category.id} title={t('sagas.category.' + category.id, category.label)} subtitle={category.description} groups={category.groups} t={t as (key: string, fallback: string) => string} />
+              <SagaRail
+                key={category.id}
+                title={t('sagas.category.' + category.id, category.label)}
+                subtitle={t('sagas.categoryDescription.' + category.id, category.description)}
+                groups={category.groups}
+                t={t as (key: string, fallback: string) => string}
+                progressMap={progressMap}
+                favorites={sagaFavorites.favorites}
+              />
             ))}
             <section className="mt-8 rounded-2xl border border-emerald-400/20 bg-[linear-gradient(115deg,rgba(16,54,38,.68),rgba(12,21,17,.92))] p-5 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-6">
               <div>

@@ -1,0 +1,79 @@
+.saga-universe-hero-backdrop {
+  transform-origin: center 30%;
+  animation: saga-hero-settle 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.saga-timeline-track {
+  position: relative;
+}
+
+.saga-timeline-track::before {
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: 8px;
+  bottom: 8px;
+  width: 1px;
+  background: linear-gradient(
+    to bottom,
+    rgba(52, 211, 153, 0.05),
+    rgba(52, 211, 153, 0.55),
+    rgba(52, 211, 153, 0.05)
+  );
+}
+
+.saga-timeline-item {
+  animation: saga-timeline-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.saga-timeline-item:hover .saga-timeline-node {
+  border-color: rgba(110, 231, 183, 0.9);
+  color: white;
+}
+
+.saga-universe-focus:hover {
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+@keyframes saga-hero-settle {
+  from {
+    opacity: 0.4;
+    transform: scale(1.035);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes saga-timeline-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (min-width: 640px) {
+  .saga-timeline-track::before {
+    left: 19px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .saga-universe-hero-backdrop,
+  .saga-timeline-item {
+    animation: none;
+  }
+
+  .saga-universe-focus,
+  .saga-timeline-item,
+  .saga-timeline-item article,
+  .saga-timeline-item img {
+    transition-duration: 1ms !important;
+    transform: none !important;
+  }
+}
