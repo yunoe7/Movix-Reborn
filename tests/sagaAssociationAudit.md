@@ -1005,5 +1005,7 @@ Fichiers déjà portés par la PR #228 et conservés dans cette branche : `src/p
 - `aeb32be2` — fix(saga): valider les collections TMDB en français et corriger les fiches observées (tests rouges TMDB, noms localisés, année du court métrage 17963, captures API réelle).
 - `49d3c68a` — docs(saga): consigner le commit final de validation TMDB.
 - `9bc355c4` — feat(saga): publier les œuvres anime vérifiées via l’API TMDB (tests rouges puis 131 œuvres vérifiées ajoutées dans 19 sagas, exclusion explicite de `movie/137773`, rapport et trois captures complémentaires).
-- PR dédiée : [#229](https://github.com/yunoe7/Movix-Reborn/pull/229), base `audit/fix-saga-catalog`, en référence explicite aux PR [#228](https://github.com/yunoe7/Movix-Reborn/pull/228) et [#227](https://github.com/yunoe7/Movix-Reborn/pull/227).
-- Aucune fusion automatique ; PR #227 et PR #228 n’ont pas été modifiées ni écrasées.
+- `fe10f41d` — docs(saga): consigner le commit de la passe anime.
+- PR initiale : [#229](https://github.com/yunoe7/Movix-Reborn/pull/229), base `audit/fix-saga-catalog`, en référence explicite aux PR [#228](https://github.com/yunoe7/Movix-Reborn/pull/228) et [#227](https://github.com/yunoe7/Movix-Reborn/pull/227). Elle a été fusionnée par `yunoe7` le 29 novembre 2026 à 19:20 UTC, alors que la passe anime était encore en cours : son état livré s’arrête à `49d3c68a`.
+- PR de suivi : [#230](https://github.com/yunoe7/Movix-Reborn/pull/230), base `audit/fix-saga-catalog`, ouverte et non fusionnée ; elle contient les commits de la passe anime (`9bc355c4`, `fe10f41d`) et la documentation de suivi.
+- Aucune fusion automatique de la part de l’agent ; PR #227 et PR #228 n’ont pas été modifiées ni écrasées.
