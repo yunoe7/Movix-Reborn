@@ -182,6 +182,7 @@ export const SearchGridCard: React.FC<GridCardProps> = React.memo(({ item, index
             <Tooltip>
                 <TooltipTrigger asChild>
                     <motion.button
+                        type="button"
                         data-card-watchlist
                         aria-label={starred ? t('profile.removeFromWatchlist') : t('profile.addToWatchlist')}
                         aria-pressed={starred}
