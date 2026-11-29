@@ -3,7 +3,7 @@ import { getTmdbLanguage } from '../i18n';
 
 const TMDB_API = 'https://api.themoviedb.org/3';
 const TMDB_API_KEY = import.meta.env.VITE_TMDB_API_KEY || '';
-const CACHE_KEY = 'movix_saga_franchise_index_v1';
+const CACHE_KEY = 'movix_saga_franchise_index_v1_' + getTmdbLanguage().toLowerCase();
 const CACHE_TTL_MS = 12 * 60 * 60 * 1000;
 const REQUEST_TIMEOUT_MS = 10000;
 
