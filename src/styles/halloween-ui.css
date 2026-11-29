@@ -50,6 +50,7 @@ html:is(.halloween-theme, [data-seasonal-components="halloween"]) span[data-hall
 html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-logo] {
   position: relative;
 }
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-logo] > img,
 html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-logo] > svg {
   filter: drop-shadow(0 0 8px rgb(239 68 68 / 0.6));
 }
