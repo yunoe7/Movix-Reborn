@@ -2,22 +2,49 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ChevronLeft, ChevronRight, Clapperboard, Film, Layers3, Search, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { AnimatePresence, motion } from 'framer-motion';
 import { SquareBackground } from '../components/ui/square-background';
 import { fetchSagaCatalog, getSagaCounts, SAGA_CATEGORY_META, type SagaCategory, type SagaGroup } from '../services/sagaDiscoveryService';
 
 const TMDB_IMAGE = 'https://image.tmdb.org/t/p/';
 
 const STUDIO_LOGOS: Array<{ match: string[]; src: string }> = [
-  { match: ['marvel'], src: '/platforms/logos/marvel-studios.svg' },
-  { match: ['dc'], src: '/platforms/logos/dc-comics.svg' },
-  { match: ['warner'], src: '/platforms/logos/warner-bros.svg' },
-  { match: ['disney'], src: '/platforms/logos/disney-plus.svg' },
-  { match: ['paramount'], src: '/platforms/logos/paramount-plus.svg' },
+  { match: ['20th century studios', '20th century', '20th television'], src: 'https://cdn.brandfetch.io/id80eyhRc1/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['a-1 pictures', 'cloverworks', 'wit studio'], src: 'https://cdn.brandfetch.io/id0944pKEt/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['8bit', 'mappa'], src: 'https://cdn.brandfetch.io/idquVsEJmS/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['amc'], src: 'https://cdn.brandfetch.io/id3Yt2Btzp/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['anime', 'ufotable'], src: 'https://cdn.brandfetch.io/id0XKwSDEq/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['bones', 'madhouse'], src: 'https://cdn.brandfetch.io/idY88OQtJw/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['dc'], src: 'https://cdn.brandfetch.io/idRU-HiA-s/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['disney'], src: 'https://cdn.brandfetch.io/idxASqzkm_/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['dreamworks'], src: 'https://cdn.brandfetch.io/idj7QnEvUG/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['illumination'], src: 'https://cdn.brandfetch.io/idDf1_1RKB/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['lionsgate'], src: 'https://cdn.brandfetch.io/id8GSjDuDU/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['lucasfilm'], src: 'https://cdn.brandfetch.io/idd0qGZlK5/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['marvel'], src: 'https://cdn.brandfetch.io/idaI8wwJGu/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['metro-goldwyn-mayer', 'mgm'], src: 'https://cdn.brandfetch.io/idLI5gJfl8/w/161/h/86/theme/dark/logo.png?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['new line cinema'], src: 'https://cdn.brandfetch.io/idTzC5o569/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['nickelodeon'], src: 'https://cdn.brandfetch.io/idtGMJi0aZ/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['paramount'], src: 'https://cdn.brandfetch.io/idrAEeTLeo/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['pierrot', 'toei animation'], src: 'https://cdn.brandfetch.io/ideuaYIk4G/w/820/h/113/theme/dark/logo.png?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['pixar'], src: 'https://cdn.brandfetch.io/idYVybSjsA/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['sony pictures'], src: 'https://cdn.brandfetch.io/idIBgcvFOi/w/820/h/63/theme/light/logo.png?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['studio ghibli'], src: 'https://cdn.brandfetch.io/iddRJ8RbCx/w/435/h/196/theme/light/logo.png?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['universal pictures'], src: 'https://cdn.brandfetch.io/id4AnmmNSk/theme/light/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['warner bros'], src: 'https://cdn.brandfetch.io/idTzC5o569/theme/light/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['crunchyroll'], src: 'https://cdn.brandfetch.io/id0XKwSDEq/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
 ];
 
 const getStudioLogo = (studio: string): string | undefined => {
   const name = studio.toLocaleLowerCase();
   return STUDIO_LOGOS.find((entry) => entry.match.some((match) => name.includes(match)))?.src;
+};
+
+const getStudioMonogram = (studio: string): string => {
+  const cleaned = studio.replace(/[^a-zA-Z0-9 ]/g, ' ').trim();
+  const words = cleaned.split(/\s+/).filter(Boolean);
+  if (words.length > 1) return words.slice(0, 2).map((word) => word.slice(0, 1)).join('').toUpperCase();
+  return (words[0] || studio).slice(0, 3).toUpperCase();
 };
 
 const imageUrl = (path: string | null | undefined, size = 'w500'): string | undefined =>
@@ -201,12 +228,32 @@ const Sagas: React.FC = () => {
 
         {featured && !hasFilters && (
           <section className="relative mb-10 min-h-[350px] overflow-hidden rounded-[26px] border border-white/10 bg-[#0b1210] shadow-[0_24px_70px_rgba(0,0,0,.35)] sm:mb-12 lg:min-h-[390px]">
-            {featured.backdrop_path && (
-              <img src={imageUrl(featured.backdrop_path, 'w1280')} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover object-center opacity-55" />
-            )}
+            <AnimatePresence initial={false}>
+              {featured.backdrop_path && (
+                <motion.img
+                  key={featured.slug + '-backdrop'}
+                  src={imageUrl(featured.backdrop_path, 'w1280')}
+                  alt=""
+                  aria-hidden="true"
+                  initial={{ opacity: 0, scale: 1.035 }}
+                  animate={{ opacity: 0.55, scale: 1 }}
+                  exit={{ opacity: 0, scale: 1.015 }}
+                  transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute inset-0 h-full w-full object-cover object-center"
+                />
+              )}
+            </AnimatePresence>
             <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(5,11,10,.98)_0%,rgba(5,11,10,.87)_35%,rgba(5,11,10,.34)_72%,rgba(5,11,10,.55)_100%)]" />
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_78%_48%,rgba(34,197,94,.22),transparent_35%)]" />
-            <div className="relative grid min-h-[350px] items-center gap-8 px-6 py-8 sm:px-10 lg:min-h-[390px] lg:grid-cols-[minmax(0,1fr)_minmax(280px,.8fr)] lg:px-12">
+            <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={featured.slug + '-feature'}
+              initial={{ opacity: 0, y: 12, filter: 'blur(4px)' }}
+              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              exit={{ opacity: 0, y: -8, filter: 'blur(3px)' }}
+              transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+              className="relative grid min-h-[350px] items-center gap-8 px-6 py-8 sm:px-10 lg:min-h-[390px] lg:grid-cols-[minmax(0,1fr)_minmax(280px,.8fr)] lg:px-12"
+            >
               <div className="relative z-10 max-w-2xl">
                 <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.2em] text-emerald-300">{t('sagas.featured', 'Sagas & franchises')}</p>
                 <h2 className="text-3xl font-black tracking-tight text-white drop-shadow-lg sm:text-4xl lg:text-5xl">{featured.name}</h2>
@@ -230,11 +277,18 @@ const Sagas: React.FC = () => {
                       zIndex: index + 1,
                     }}
                   >
-                    {item.poster_path && <img src={imageUrl(item.poster_path, 'w342')} alt="" className="h-full w-full object-cover" />}
+                    {(item.poster_path || featured.poster_path) && <img src={imageUrl(item.poster_path || featured.poster_path, 'w342')} alt="" loading="lazy" className="h-full w-full object-cover" />}
                   </div>
                 ))}
                 <div className="absolute left-1/2 top-1/2 z-10 h-[218px] w-[146px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl border border-emerald-300/50 bg-black shadow-[0_22px_55px_rgba(0,0,0,.65)] sm:h-[250px] sm:w-[168px]">
-                  {featured.poster_path && <img src={imageUrl(featured.poster_path, 'w500')} alt={featured.name} className="h-full w-full object-cover" />}
+                  {(featured.poster_path || featured.items.find((item) => item.poster_path)?.poster_path || featured.items.find((item) => item.backdrop_path)?.backdrop_path) && (
+                    <img
+                      src={imageUrl(featured.poster_path || featured.items.find((item) => item.poster_path)?.poster_path || featured.items.find((item) => item.backdrop_path)?.backdrop_path, 'w500')}
+                      alt={featured.name}
+                      loading="lazy"
+                      className="h-full w-full object-cover"
+                    />
+                  )}
                   <span className="absolute right-2 top-2 rounded-full bg-emerald-400 px-2 py-1 text-[10px] font-black text-slate-950">{getSagaCounts(featured).total}</span>
                 </div>
                 {featuredGroups.length > 1 && (
@@ -248,7 +302,8 @@ const Sagas: React.FC = () => {
                   </>
                 )}
               </div>
-            </div>
+            </motion.div>
+            </AnimatePresence>
           </section>
         )}
 
@@ -297,8 +352,23 @@ const Sagas: React.FC = () => {
                     const logo = getStudioLogo(studio);
                     return (
                       <button key={studio} type="button" onClick={() => setActiveStudio(studio)} className={'flex min-h-[76px] flex-col items-center justify-center gap-2 rounded-xl border px-3 py-3 text-center transition ' + (activeStudio === studio ? 'border-emerald-300/40 bg-emerald-400/10 text-emerald-100 shadow-[0_0_24px_rgba(16,185,129,.08)]' : 'border-white/[0.08] bg-[linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.012))] text-slate-300 hover:border-white/20 hover:bg-white/[0.045] hover:text-white')}>
-                        <span className="flex h-8 w-full items-center justify-center">
-                          {logo ? <img src={logo} alt="" loading="lazy" className="max-h-8 max-w-[112px] object-contain opacity-90" /> : <span className="line-clamp-1 text-sm font-black tracking-wide">{studio}</span>}
+                        <span className="relative flex h-[82px] w-full items-center justify-center overflow-hidden rounded-xl border border-white/[0.05] bg-[linear-gradient(145deg,rgba(22,34,28,.98),rgba(10,18,14,.98))] px-4 py-3 shadow-inner">
+                          <span aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(52,211,153,.08),transparent_70%)]" />
+                          <span className="relative flex h-full w-full items-center justify-center">
+                            {logo ? (
+                              <img
+                                src={logo}
+                                alt={studio}
+                                loading="lazy"
+                                onError={(event) => { event.currentTarget.style.display = 'none'; }}
+                                className="max-h-[58px] max-w-[92%] object-contain drop-shadow-[0_1px_8px_rgba(255,255,255,.08)]"
+                              />
+                            ) : (
+                              <span className="flex h-12 min-w-14 items-center justify-center rounded-lg border border-emerald-300/15 bg-emerald-300/[0.08] px-3 text-lg font-black tracking-[0.08em] text-emerald-100/90 shadow-inner">
+                                {getStudioMonogram(studio)}
+                              </span>
+                            )}
+                          </span>
                         </span>
                         <span className="text-[11px] font-semibold text-slate-400">{studio}</span>
                       </button>
