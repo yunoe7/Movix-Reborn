@@ -411,7 +411,7 @@ const Sagas: React.FC = () => {
                   })}
                 </div>
               </section>
-            )}}
+            )}
           </>
         )}
 
