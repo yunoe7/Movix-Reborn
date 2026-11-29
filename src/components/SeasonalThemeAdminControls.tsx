@@ -95,16 +95,17 @@ export function SeasonalThemeAdminControls({ variant }: { variant: MenuVariant }
       });
       setConfig(published);
       window.dispatchEvent(new Event('movix:seasonal-theme-published'));
+      const themeTitle = t(`seasonalThemes.${key}`, THEME_COPY[key].title);
       toast.success(enable
-        ? `${THEME_COPY[key].title} activé sur le site`
-        : `${THEME_COPY[key].title} désactivé sur le site`);
+        ? t('seasonalThemes.enabledGlobally', '{{theme}} activé sur le site', { theme: themeTitle })
+        : t('seasonalThemes.disabledGlobally', '{{theme}} désactivé sur le site', { theme: themeTitle }));
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'La modification de l’ambiance a échoué');
       await refresh();
     } finally {
       setBusy(null);
     }
-  }, [busy, refresh]);
+  }, [busy, refresh, t]);
 
   return (
     <>
@@ -126,7 +127,7 @@ export function SeasonalThemeAdminControls({ variant }: { variant: MenuVariant }
               type="button"
               role="switch"
               aria-checked={enabled}
-              aria-label={item.title}
+              aria-label={t(`seasonalThemes.${key}`, item.title)}
               aria-busy={busy === key}
               disabled={disabled}
               onClick={() => void toggle(key)}
@@ -143,8 +144,8 @@ export function SeasonalThemeAdminControls({ variant }: { variant: MenuVariant }
                 enabled ? 'border-white/15 bg-white/[0.07]' : 'border-white/[0.07] bg-white/[0.035]',
               )} aria-hidden="true">{item.icon}</span>
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="text-[13px] font-semibold leading-4">{item.title}</span>
-                <span className="text-[10px] font-normal leading-4 text-white/45">{item.description}</span>
+                <span className="text-[13px] font-semibold leading-4">{t(`seasonalThemes.${key}`, item.title)}</span>
+                <span className="text-[10px] font-normal leading-4 text-white/45">{t(`seasonalThemes.${key}Description`, item.description)}</span>
               </span>
               <span
                 aria-hidden="true"
