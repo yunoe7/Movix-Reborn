@@ -1842,6 +1842,26 @@ const TVDetails: React.FC = () => {
               >
                 <ArrowDownUp className="h-4 w-4" />
               </button>
+              <div className="ml-1 inline-flex items-center gap-0.5 rounded-full border border-white/10 bg-white/[0.055] p-0.5" role="group" aria-label={t('details.episodeDisplay', 'Affichage des épisodes')}>
+                <button
+                  type="button"
+                  aria-label={t('search.gridView', 'Affichage en grille')}
+                  aria-pressed={episodeView === 'grid'}
+                  onClick={() => setEpisodeView('grid')}
+                  className={`inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors ${episodeView === 'grid' ? 'bg-white text-black' : 'text-white/55 hover:bg-white/10 hover:text-white'}`}
+                >
+                  <LayoutGrid className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  aria-label={t('search.listView', 'Affichage en liste')}
+                  aria-pressed={episodeView === 'list'}
+                  onClick={() => setEpisodeView('list')}
+                  className={`inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors ${episodeView === 'list' ? 'bg-white text-black' : 'text-white/55 hover:bg-white/10 hover:text-white'}`}
+                >
+                  <List className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
 
             </div>
           </div>
@@ -1883,7 +1903,7 @@ const TVDetails: React.FC = () => {
             transition={{ duration: 0.15 }}
           >
             <div className={episodeView === 'grid'
-              ? "mb-6 grid grid-cols-1 gap-3 xl:grid-cols-2"
+              ? "mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6"
               : "mb-6 flex flex-col gap-2"}>
               {visibleEpisodes.map((ep: any, index: number) => {
                   const episodeKey = `s${selectedSeason}e${ep.episode_number}`;
@@ -1936,14 +1956,16 @@ const TVDetails: React.FC = () => {
                         // TVmaze attendait plus d'une seconde avant d'apparaître.
                         transition: { delay: Math.min(index * 0.03, 0.25), duration: 0.25 }
                       }}
-                      className={`group relative flex min-h-[112px] flex-row items-stretch overflow-hidden rounded-xl border border-white/[0.075] bg-[#151517] transition-[background,border-color] duration-200 hover:border-white/20 hover:bg-[#1b1b1e] md:min-h-[132px] ${isSelected ? 'border-white/25 ring-1 ring-white/10' : ''}`}
+                      className={`group relative min-w-0 overflow-hidden rounded-xl border border-white/[0.075] bg-[#151517] transition-[background,border-color] duration-200 hover:border-white/20 hover:bg-[#1b1b1e] ${episodeView === 'grid' ? 'flex h-full flex-col' : 'flex min-h-[112px] flex-row items-stretch md:min-h-[132px]'} ${isSelected ? 'border-white/25 ring-1 ring-white/10' : ''}`}
                       whileHover={{ y: -2, transition: { duration: 0.18 } }}
                       layout={false}
                     >
                       <div
                         role="button"
                         tabIndex={0}
-                        className="flex w-full min-w-0 flex-1 flex-row items-center gap-3 p-2 text-left cursor-pointer md:gap-4 md:p-3"
+                        className={episodeView === 'grid'
+                        ? "flex w-full min-w-0 flex-1 flex-col items-stretch gap-0 text-left cursor-pointer"
+                        : "flex w-full min-w-0 flex-1 flex-row items-center gap-3 p-2 text-left cursor-pointer md:gap-4 md:p-3"}
                         onClick={() => handleEpisodeChange(ep.episode_number)}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter' || e.key === ' ') {
@@ -1952,8 +1974,13 @@ const TVDetails: React.FC = () => {
                         }}
                       >
                         {/* ... Grid item content for standard episodes ... */}
-                        <div className="flex min-w-0 flex-1 flex-row items-center gap-3 md:gap-4"><span className="hidden w-7 shrink-0 text-center text-xl font-semibold text-white/45 sm:inline-flex">{ep.episode_number}</span>
-                          <div className="relative aspect-video w-[36%] min-w-[108px] max-w-[220px] shrink-0 overflow-hidden rounded-lg bg-black/30">
+                        <div className={episodeView === 'grid'
+                          ? "flex min-w-0 w-full flex-1 flex-col items-stretch gap-0"
+                          : "flex min-w-0 flex-1 flex-row items-center gap-3 md:gap-4"}>
+                          <span className={episodeView === 'grid' ? "sr-only" : "hidden w-7 shrink-0 text-center text-xl font-semibold text-white/45 sm:inline-flex"}>{ep.episode_number}</span>
+                          <div className={episodeView === 'grid'
+                            ? "relative aspect-video w-full min-w-0 max-w-none shrink-0 overflow-hidden rounded-t-xl bg-black/30"
+                            : "relative aspect-video w-[36%] min-w-[108px] max-w-[220px] shrink-0 overflow-hidden rounded-lg bg-black/30"}>
                             {(() => {
 
                               const stillSource = firstNonEmptyImage(ep.still_path, ep.still_url);
@@ -2049,11 +2076,15 @@ const TVDetails: React.FC = () => {
                             )}
 
                           </div>
-                          <div className="flex min-w-0 flex-1 items-center justify-between gap-3 p-2 md:gap-5 md:p-4">
+                          <div className={episodeView === 'grid'
+                            ? "flex min-w-0 w-full flex-1 flex-col justify-between gap-2 p-3"
+                            : "flex min-w-0 flex-1 items-center justify-between gap-3 p-2 md:gap-5 md:p-4"}>
                             <div className="flex items-start justify-between gap-4">
                               <div className="min-w-0">
                                 {/* Hauteur fixe de deux lignes : la date reste au même niveau sur toutes les cartes. */}
-                                <h4 className="text-lg leading-7 h-14 line-clamp-2 font-medium group-hover:text-white/85 transition-colors" title={ep.name}>
+                                <h4 className={episodeView === 'grid'
+                                  ? "h-10 line-clamp-2 text-sm font-bold leading-5 text-white transition-colors group-hover:text-white/85"
+                                  : "h-14 line-clamp-2 text-lg font-medium leading-7 transition-colors group-hover:text-white/85"} title={ep.name}>
                                   {`${ep.episode_number}. ${ep.name}`}
                                 </h4>
                                 <div className="flex flex-wrap items-center gap-3 mt-1 text-sm text-white/60">
@@ -2080,7 +2111,9 @@ const TVDetails: React.FC = () => {
                                 )}
                               </div>
                             </div>
-                            <div className="flex gap-2 mt-auto pt-3 justify-end opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
+                            <div className={episodeView === 'grid'
+                              ? "mt-1 flex items-center justify-start gap-2 border-t border-white/[0.06] pt-2 opacity-100"
+                              : "mt-auto flex justify-end gap-2 pt-3 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"}>
                               <button
                                 onClick={(e) => {
                                   e.stopPropagation();
@@ -2147,7 +2180,9 @@ const TVDetails: React.FC = () => {
                           event.stopPropagation();
                           navigate(`/watch/tv/${encodeId(Number(tvShow?.id ?? id))}/s/${selectedSeason}/e/${ep.episode_number}`);
                         }}
-                        className="absolute right-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/[0.08] text-white/75 transition-colors hover:bg-white/[0.16] hover:text-white"
+                        className={episodeView === 'grid'
+                          ? "absolute right-2 top-2 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-black/65 text-white/80 opacity-100 transition-colors hover:bg-black/85 hover:text-white sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
+                          : "absolute right-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/[0.08] text-white/75 transition-colors hover:bg-white/[0.16] hover:text-white"}
                       >
                         <Download className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -2192,8 +2227,9 @@ const TVDetails: React.FC = () => {
     })
     : null;
   const measuredDetailsWidth = Math.max(1, detailsMediaSlot.width);
-  const gridCardWidth = (columns: number) => Math.max(1, (measuredDetailsWidth - 16 * (columns - 1)) / columns);
-  const episodeCardCssWidth = gridCardWidth(viewportWidth < 768 ? 1 : viewportWidth < 1024 ? 3 : 4);
+  const gridCardWidth = (columns: number) => Math.max(1, (measuredDetailsWidth - 12 * (columns - 1)) / columns);
+  const episodeGridColumns = viewportWidth < 640 ? 2 : viewportWidth < 768 ? 3 : viewportWidth < 1280 ? 4 : 6;
+  const episodeCardCssWidth = gridCardWidth(episodeGridColumns);
 
   return (
     <MotionConfig reducedMotion="user">
