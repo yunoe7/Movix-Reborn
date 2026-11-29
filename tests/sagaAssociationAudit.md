@@ -856,6 +856,6 @@ Fichiers déjà portés par la PR #228 et conservés dans cette branche : `src/p
 - `82e51757` — fix(saga): finaliser les œuvres vérifiées et le rapport d’audit.
 - `6f4f621d` — chore(saga): synchroniser la branche avec la base auditée.
 - `1421720c` — docs(saga): renseigner la PR finale dans le rapport.
-- Commit final (à venir) : tests rouges TMDB, noms de collections localisés, année du court métrage 17963, rapport et captures API réelle.
+- `aeb32be2` — fix(saga): valider les collections TMDB en français et corriger les fiches observées (tests rouges TMDB, noms localisés des 62 collections, année du court métrage 17963, rapport et captures API réelle).
 - PR dédiée : [#229](https://github.com/yunoe7/Movix-Reborn/pull/229), base `audit/fix-saga-catalog`, en référence explicite aux PR [#228](https://github.com/yunoe7/Movix-Reborn/pull/228) et [#227](https://github.com/yunoe7/Movix-Reborn/pull/227).
 - Aucune fusion automatique ; PR #227 et PR #228 n’ont pas été modifiées ni écrasées.
