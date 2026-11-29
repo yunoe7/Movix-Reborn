@@ -468,7 +468,7 @@ async function discoverCollectionSeed(seed: CollectionSeed): Promise<{ collectio
 }
 
 async function discoverSearchGroup(seed: SearchGroupSeed): Promise<{ seed: SearchGroupSeed; items: SagaMediaItem[] }> {
-  const searchQueries = seed.animeOnly ? seed.queries.slice(0, 1) : seed.queries.slice(0, 3);
+  const searchQueries = seed.queries.slice(0, seed.animeOnly ? 4 : 3);
   const responses = await mapWithConcurrency(searchQueries, 3, async (query) => {
     const response = await tmdbGet<{ results?: any[] }>('/search/multi', {
       query,
