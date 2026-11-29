@@ -420,31 +420,66 @@ export function getSagaPrimaryWork(slug: string): SagaWork | undefined {
 
 const logoRequests = new Map<string, Promise<string | null>>();
 
-/** Logo officiel TMDB de l'œuvre principale, chargé une seule fois par saga. */
+type LogoWork = { media_type: 'movie' | 'tv'; id: number };
+
+/**
+ * Candidats au logo d'une saga : œuvres vérifiées d'abord, puis œuvres du
+ * catalogue déjà chargé. Cela couvre les sagas sans membre curaté et celles
+ * dont la première fiche TMDB n'a aucun logo, sans interroger tout le catalogue.
+ */
+function logoWorkCandidates(slug: string): LogoWork[] {
+  const definition = definitionForSlug(slug);
+  if (!definition) return [];
+  const curated = definition.members.map((member) => ({ media_type: member.media_type, id: member.id }));
+  const group = safeReadCache(CACHE_KEY)?.find((candidate) => candidate.slug === slug);
+  const seen = new Set(curated.map((work) => work.media_type + ':' + work.id));
+  const fromCatalog = (group?.items || [])
+    .map((item) => ({ media_type: item.media_type, id: item.id }))
+    .filter((work) => !seen.has(work.media_type + ':' + work.id));
+  return [...curated, ...fromCatalog].slice(0, 5);
+}
+
+async function logoForWork(work: LogoWork): Promise<string | null> {
+  const data = await tmdbGet<{
+    logos?: Array<{ file_path?: string; iso_639_1?: string | null; vote_average?: number }>;
+  }>('/' + work.media_type + '/' + work.id + '/images');
+  const logos = (data?.logos || []).filter((logo) => Boolean(logo.file_path));
+  const language = getTmdbLanguage().split('-')[0];
+  const rank = (logo: { iso_639_1?: string | null }) => {
+    if (logo.iso_639_1 === language) return 0;
+    if (logo.iso_639_1 === 'en') return 1;
+    if (logo.iso_639_1 == null) return 2;
+    return 3;
+  };
+  logos.sort((left, right) => rank(left) - rank(right)
+    || asNumber(right.vote_average) - asNumber(left.vote_average));
+  return logos[0]?.file_path || null;
+}
+
+/** Logo officiel TMDB d'une saga, chargé une seule fois par slug. */
 export function fetchSagaLogo(slug: string): Promise<string | null> {
-  const cached = logoRequests.get(slug);
+  // Le choix du logo dépend de la langue de l'interface : la clé mémoire doit
+  // en tenir compte pour ne pas figer un logo anglais après un changement FR.
+  const key = getTmdbLanguage() + ':' + slug;
+  const cached = logoRequests.get(key);
   if (cached) return cached;
 
   const request = (async () => {
-    const work = getSagaPrimaryWork(slug);
-    if (!work || !TMDB_API_KEY) return null;
-    const data = await tmdbGet<{
-      logos?: Array<{ file_path?: string; iso_639_1?: string | null; vote_average?: number }>;
-    }>('/' + work.media_type + '/' + work.id + '/images');
-    const logos = (data?.logos || []).filter((logo) => Boolean(logo.file_path));
-    const language = getTmdbLanguage().split('-')[0];
-    const rank = (logo: { iso_639_1?: string | null }) => {
-      if (logo.iso_639_1 === language) return 0;
-      if (logo.iso_639_1 === 'en') return 1;
-      if (logo.iso_639_1 == null) return 2;
-      return 3;
-    };
-    logos.sort((left, right) => rank(left) - rank(right)
-      || asNumber(right.vote_average) - asNumber(left.vote_average));
-    return logos[0]?.file_path || null;
+    if (!TMDB_API_KEY) return null;
+    const works = logoWorkCandidates(slug);
+    for (let index = 0; index < works.length; index += 1) {
+      // La première œuvre est tentée seule ; les suivantes sont parallélisées
+      // pour garder une fiche rapide quand le logo n'existe pas sur TMDB.
+      const batch = index === 0 ? works.slice(0, 1) : works.slice(index, index + 4);
+      const paths = await mapWithConcurrency(batch, 4, logoForWork);
+      const found = paths.find((path) => Boolean(path));
+      if (found) return found;
+      index += batch.length - 1;
+    }
+    return null;
   })();
 
-  logoRequests.set(slug, request);
+  logoRequests.set(key, request);
   return request;
 }
 
@@ -460,7 +495,7 @@ const creditRequests = new Map<string, Promise<SagaCredit[]>>();
 
 /** Distribution et création TMDB, avec une seule requête par œuvre. */
 export function fetchSagaCredits(mediaType: 'movie' | 'tv', id: number): Promise<SagaCredit[]> {
-  const key = mediaType + ':' + id;
+  const key = getTmdbLanguage() + ':' + mediaType + ':' + id;
   const cached = creditRequests.get(key);
   if (cached) return cached;
 

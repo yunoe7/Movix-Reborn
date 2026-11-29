@@ -46,7 +46,8 @@ const SagaTimeline: React.FC<Props> = ({ group, items, renderStatusControl }) =>
 
   const chronology = useMemo(() => {
     if (order !== 'chronological' || hints.length === 0) return null;
-    const scores = new Map<number, number>();
+    const keyOf = (item: SagaMediaItem) => item.media_type + ':' + item.id;
+    const scores = new Map<string, number>();
     const scoreOf = (item: SagaMediaItem) => {
       const title = normalize(item.title + ' ' + (item.original_title || ''));
       const index = hints.findIndex((hint) => {
@@ -55,11 +56,11 @@ const SagaTimeline: React.FC<Props> = ({ group, items, renderStatusControl }) =>
       });
       return index < 0 ? Number.MAX_SAFE_INTEGER : index;
     };
-    releaseItems.forEach((item) => scores.set(item.id, scoreOf(item)));
+    releaseItems.forEach((item) => scores.set(keyOf(item), scoreOf(item)));
     const verified = releaseItems
-      .filter((item) => (scores.get(item.id) ?? Number.MAX_SAFE_INTEGER) !== Number.MAX_SAFE_INTEGER)
-      .sort((a, b) => (scores.get(a.id) || 0) - (scores.get(b.id) || 0));
-    const unverified = releaseItems.filter((item) => (scores.get(item.id) ?? Number.MAX_SAFE_INTEGER) === Number.MAX_SAFE_INTEGER);
+      .filter((item) => (scores.get(keyOf(item)) ?? Number.MAX_SAFE_INTEGER) !== Number.MAX_SAFE_INTEGER)
+      .sort((a, b) => (scores.get(keyOf(a)) || 0) - (scores.get(keyOf(b)) || 0));
+    const unverified = releaseItems.filter((item) => (scores.get(keyOf(item)) ?? Number.MAX_SAFE_INTEGER) === Number.MAX_SAFE_INTEGER);
     return { verified, unverified };
   }, [hints, order, releaseItems]);
 

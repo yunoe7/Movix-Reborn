@@ -257,7 +257,7 @@ const report = {
     'progression et statuts dérivés de clés de profil existantes, sans écriture au montage',
     'connexions uniquement issues des relations vérifiées',
     'aucun débordement horizontal, image cassée ou texte coupé aux cinq viewports',
-    'hero collé sous la navigation, image sans grille ni motif, aucun bouton Favori dans la progression',
+    'catalogue et hero sans grille ni motif, hero collé sous la navigation, aucun bouton Favori dans la progression',
     'reduced-motion : animations et transitions neutralisées',
   ],
   viewports: [],
@@ -301,6 +301,8 @@ try {
     const catalogMetrics = await layoutMetrics(page);
     assert.ok(catalogMetrics.overflow <= 2, `${viewport.name}: débordement catalogue ${catalogMetrics.overflow}px`);
     assert.deepEqual(catalogMetrics.brokenImages, [], `${viewport.name}: images cassées sur le catalogue`);
+    assert.equal(catalogMetrics.squareBackground, false, `${viewport.name}: grille SquareBackground sur le catalogue`);
+    assert.equal(catalogMetrics.heroGrid, false, `${viewport.name}: quadrillage sur le catalogue`);
 
     await page.getByPlaceholder(/Rechercher une saga/).fill('wizarding');
     await page.getByText('Résultats').waitFor();

@@ -56,7 +56,7 @@ type LibrarySnapshot = {
 
 const workKey = (item: Pick<SagaMediaItem, 'media_type' | 'id'>) => item.media_type + ':' + item.id;
 
-function readJsonIds(key: string): Set<string> {
+function readJsonIds(key: string, mediaType: 'movie' | 'tv'): Set<string> {
   try {
     const parsed = JSON.parse(localStorage.getItem(key) || '[]');
     if (!Array.isArray(parsed)) return new Set();
@@ -66,7 +66,10 @@ function readJsonIds(key: string): Set<string> {
         if (entry && typeof entry === 'object' && 'id' in entry) return String((entry as { id: unknown }).id);
         return null;
       })
-      .filter((value): value is string => Boolean(value && value !== 'undefined' && value !== 'null')));
+      .filter((value): value is string => Boolean(value && value !== 'undefined' && value !== 'null'))
+      // Les identifiants TMDB ne sont uniques que par type de média : sans ce
+      // préfixe, un film 668 marquerait la série 668 comme vue dans une autre saga.
+      .map((value) => mediaType + ':' + value));
   } catch {
     return new Set();
   }
@@ -86,9 +89,9 @@ function readPercent(raw: string | null): number | null {
 }
 
 function readLibrarySnapshot(): LibrarySnapshot {
-  const watched = new Set([...readJsonIds('watched_movie'), ...readJsonIds('watched_tv')]);
-  const watchlist = new Set([...readJsonIds('watchlist_movie'), ...readJsonIds('watchlist_tv')]);
-  const favorites = new Set([...readJsonIds('favorite_movie'), ...readJsonIds('favorites_tv')]);
+  const watched = new Set([...readJsonIds('watched_movie', 'movie'), ...readJsonIds('watched_tv', 'tv')]);
+  const watchlist = new Set([...readJsonIds('watchlist_movie', 'movie'), ...readJsonIds('watchlist_tv', 'tv')]);
+  const favorites = new Set([...readJsonIds('favorite_movie', 'movie'), ...readJsonIds('favorites_tv', 'tv')]);
   const progress = new Map<string, number>();
   const statuses = new Map<string, SagaStatus>();
 
@@ -133,10 +136,10 @@ function buildSnapshot(items: SagaMediaItem[], slug: string, library: LibrarySna
   items.forEach((item) => {
     const key = workKey(item);
     const percent = library.progress.get(key) ?? null;
-    const isWatched = library.watched.has(String(item.id))
+    const isWatched = library.watched.has(key)
       || (item.media_type === 'movie' && percent !== null && percent >= 95);
-    const isWatchlist = library.watchlist.has(String(item.id));
-    const isFavorite = library.favorites.has(String(item.id));
+    const isWatchlist = library.watchlist.has(key);
+    const isFavorite = library.favorites.has(key);
     if (isWatched) watchedCount += 1;
     else if (percent !== null && percent >= 5) inProgressCount += 1;
     else if (isWatchlist) plannedCount += 1;
