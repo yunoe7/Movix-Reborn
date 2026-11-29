@@ -217,7 +217,7 @@ html.tv-mode .mx-xmas-sleigh-flight { display: none !important; }
   .mx-xmas-sleigh-flight { display: none !important; }
   .mx-xmas-light-string span,
   .mx-xmas-ornament,
-  .mx-xmas-sparkle { animation-duration: 0s; }
+  .mx-xmas-sparkle { animation: none; will-change: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mx-xmas-snow { animation: none !important; will-change: auto; }
