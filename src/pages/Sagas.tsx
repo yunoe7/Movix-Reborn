@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ChevronLeft, ChevronRight, Clapperboard, Film, Layers3, Search, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { AnimatePresence, motion } from 'framer-motion';
 import { SquareBackground } from '../components/ui/square-background';
 import { fetchSagaCatalog, getSagaCounts, SAGA_CATEGORY_META, type SagaCategory, type SagaGroup } from '../services/sagaDiscoveryService';
 
@@ -18,6 +19,13 @@ const STUDIO_LOGOS: Array<{ match: string[]; src: string }> = [
 const getStudioLogo = (studio: string): string | undefined => {
   const name = studio.toLocaleLowerCase();
   return STUDIO_LOGOS.find((entry) => entry.match.some((match) => name.includes(match)))?.src;
+};
+
+const getStudioMonogram = (studio: string): string => {
+  const cleaned = studio.replace(/[^a-zA-Z0-9 ]/g, ' ').trim();
+  const words = cleaned.split(/\\s+/).filter(Boolean);
+  if (words.length > 1) return words.slice(0, 2).map((word) => word.slice(0, 1)).join('').toUpperCase();
+  return (words[0] || studio).slice(0, 3).toUpperCase();
 };
 
 const imageUrl = (path: string | null | undefined, size = 'w500'): string | undefined =>
@@ -201,12 +209,32 @@ const Sagas: React.FC = () => {
 
         {featured && !hasFilters && (
           <section className="relative mb-10 min-h-[350px] overflow-hidden rounded-[26px] border border-white/10 bg-[#0b1210] shadow-[0_24px_70px_rgba(0,0,0,.35)] sm:mb-12 lg:min-h-[390px]">
-            {featured.backdrop_path && (
-              <img src={imageUrl(featured.backdrop_path, 'w1280')} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover object-center opacity-55" />
-            )}
+            <AnimatePresence initial={false}>
+              {featured.backdrop_path && (
+                <motion.img
+                  key={featured.slug + '-backdrop'}
+                  src={imageUrl(featured.backdrop_path, 'w1280')}
+                  alt=""
+                  aria-hidden="true"
+                  initial={{ opacity: 0, scale: 1.035 }}
+                  animate={{ opacity: 0.55, scale: 1 }}
+                  exit={{ opacity: 0, scale: 1.015 }}
+                  transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute inset-0 h-full w-full object-cover object-center"
+                />
+              )}
+            </AnimatePresence>
             <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(5,11,10,.98)_0%,rgba(5,11,10,.87)_35%,rgba(5,11,10,.34)_72%,rgba(5,11,10,.55)_100%)]" />
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_78%_48%,rgba(34,197,94,.22),transparent_35%)]" />
-            <div className="relative grid min-h-[350px] items-center gap-8 px-6 py-8 sm:px-10 lg:min-h-[390px] lg:grid-cols-[minmax(0,1fr)_minmax(280px,.8fr)] lg:px-12">
+            <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={featured.slug + '-feature'}
+              initial={{ opacity: 0, y: 12, filter: 'blur(4px)' }}
+              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              exit={{ opacity: 0, y: -8, filter: 'blur(3px)' }}
+              transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+              className="relative grid min-h-[350px] items-center gap-8 px-6 py-8 sm:px-10 lg:min-h-[390px] lg:grid-cols-[minmax(0,1fr)_minmax(280px,.8fr)] lg:px-12"
+            >
               <div className="relative z-10 max-w-2xl">
                 <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.2em] text-emerald-300">{t('sagas.featured', 'Sagas & franchises')}</p>
                 <h2 className="text-3xl font-black tracking-tight text-white drop-shadow-lg sm:text-4xl lg:text-5xl">{featured.name}</h2>
@@ -230,11 +258,11 @@ const Sagas: React.FC = () => {
                       zIndex: index + 1,
                     }}
                   >
-                    {item.poster_path && <img src={imageUrl(item.poster_path, 'w342')} alt="" className="h-full w-full object-cover" />}
+                    {(item.poster_path || featured.poster_path) && <img src={imageUrl(item.poster_path || featured.poster_path, 'w342')} alt="" loading="lazy" className="h-full w-full object-cover" />}
                   </div>
                 ))}
                 <div className="absolute left-1/2 top-1/2 z-10 h-[218px] w-[146px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl border border-emerald-300/50 bg-black shadow-[0_22px_55px_rgba(0,0,0,.65)] sm:h-[250px] sm:w-[168px]">
-                  {featured.poster_path && <img src={imageUrl(featured.poster_path, 'w500')} alt={featured.name} className="h-full w-full object-cover" />}
+                  {featured.poster_path || featured.items.find((item) => item.poster_path)?.poster_path || featured.items.find((item) => item.backdrop_path)?.backdrop_path && <img src={imageUrl(featured.poster_path || featured.items.find((item) => item.poster_path)?.poster_path || featured.items.find((item) => item.backdrop_path)?.backdrop_path, 'w500')} alt={featured.name} loading="lazy" className="h-full w-full object-cover" />}
                   <span className="absolute right-2 top-2 rounded-full bg-emerald-400 px-2 py-1 text-[10px] font-black text-slate-950">{getSagaCounts(featured).total}</span>
                 </div>
                 {featuredGroups.length > 1 && (
@@ -248,7 +276,8 @@ const Sagas: React.FC = () => {
                   </>
                 )}
               </div>
-            </div>
+            </motion.div>
+            </AnimatePresence>
           </section>
         )}
 
@@ -297,8 +326,19 @@ const Sagas: React.FC = () => {
                     const logo = getStudioLogo(studio);
                     return (
                       <button key={studio} type="button" onClick={() => setActiveStudio(studio)} className={'flex min-h-[76px] flex-col items-center justify-center gap-2 rounded-xl border px-3 py-3 text-center transition ' + (activeStudio === studio ? 'border-emerald-300/40 bg-emerald-400/10 text-emerald-100 shadow-[0_0_24px_rgba(16,185,129,.08)]' : 'border-white/[0.08] bg-[linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.012))] text-slate-300 hover:border-white/20 hover:bg-white/[0.045] hover:text-white')}>
-                        <span className="flex h-8 w-full items-center justify-center">
-                          {logo ? <img src={logo} alt="" loading="lazy" className="max-h-8 max-w-[112px] object-contain opacity-90" /> : <span className="line-clamp-1 text-sm font-black tracking-wide">{studio}</span>}
+                        <span className="relative flex h-9 w-full items-center justify-center overflow-hidden">
+                          <span aria-hidden="true" className="flex h-8 min-w-9 items-center justify-center rounded-lg border border-emerald-300/15 bg-[linear-gradient(145deg,rgba(16,185,129,.22),rgba(15,23,42,.35))] px-2 text-sm font-black tracking-[0.08em] text-emerald-100/90 shadow-inner">
+                            {getStudioMonogram(studio)}
+                          </span>
+                          {logo && (
+                            <img
+                              src={logo}
+                              alt=""
+                              loading="lazy"
+                              onError={(event) => { event.currentTarget.style.display = 'none'; }}
+                              className="absolute inset-0 mx-auto h-8 max-w-[112px] bg-[#101b15] object-contain opacity-95"
+                            />
+                          )}
                         </span>
                         <span className="text-[11px] font-semibold text-slate-400">{studio}</span>
                       </button>
