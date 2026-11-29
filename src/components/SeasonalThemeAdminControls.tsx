@@ -106,10 +106,10 @@ export function SeasonalThemeAdminControls({ variant }: { variant: MenuVariant }
   return (
     <>
       <li data-sheet-item className="px-3 pb-1 pt-2">
-        <p className="text-[9px] font-extrabold uppercase tracking-[0.2em] text-white/35">
+        <p data-seasonal-typography="sectionTitle" className="text-[9px] font-extrabold uppercase tracking-[0.2em] text-white/35">
           {t('seasonalThemes.section', 'Ambiances saisonnières · Administration')}
         </p>
-        <p className="mt-1 text-[10px] leading-4 text-white/35">
+        <p data-seasonal-typography="categoryTitle" className="mt-1 text-[10px] leading-4 text-white/35">
           Commandes globales : les changements sont publiés pour tous les visiteurs.
         </p>
       </li>
@@ -140,8 +140,8 @@ export function SeasonalThemeAdminControls({ variant }: { variant: MenuVariant }
                 enabled ? 'border-white/15 bg-white/[0.07]' : 'border-white/[0.07] bg-white/[0.035]',
               )} aria-hidden="true">{item.icon}</span>
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="text-[13px] font-semibold leading-4">{t(`seasonalThemes.${key}`, item.title)}</span>
-                <span className="text-[10px] font-normal leading-4 text-white/45">{t(`seasonalThemes.${key}Description`, item.description)}</span>
+                <span data-seasonal-typography="categoryTitle" className="text-[13px] font-semibold leading-4">{t(`seasonalThemes.${key}`, item.title)}</span>
+                <span data-seasonal-typography="categoryTitle" className="text-[10px] font-normal leading-4 text-white/45">{t(`seasonalThemes.${key}Description`, item.description)}</span>
               </span>
               <span
                 aria-hidden="true"
