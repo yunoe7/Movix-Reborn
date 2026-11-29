@@ -44,6 +44,7 @@
 8. Identités studio centralisées : raison sociale, nature juridique, activité, alias, relations et sources ; libellés corrigés par saga dans `normalizeStudioLabels()`.
 9. Validation visuelle dans l’application réelle : catalogue complet et fiches Rocky, Narnia, Star Wars, L’Âge de glace, Naruto et One Piece avec un cache `v5` contrôlé, plus vérification de la suppression d’un cache `v4` contaminé.
 10. Vérification directe des fiches TMDB dans le navigateur pour les IDs ajoutés ; les pages 404 et les simples résultats de recherche restent en attente.
+11. Passe anime : tests rouges écrits avant l’ajout des 131 œuvres ; chaque candidat vérifié par appel direct à l’API TMDB (type, ID, année, langue, genre, affiche, collection ou titre officiel de franchise), puis contrôle du rendu réel dans les huit fiches saga.
 
 ## Validation API TMDB réelle (clé locale)
 
@@ -53,8 +54,10 @@
 - `/collection/137697?language=fr-FR` → 200 (*Le Monde de Nemo - Saga*, 2 pièces) et `/movie/127380` → 200 (*Le Monde de Dory*, 2016) : ces deux fiches manquantes dans le catalogue ont été ajoutées.
 - `/movie/17963` → 200 (*L’Aventure inédite de Scrat*, sortie 2004, fiche TMDB ouverte dans le navigateur) : l’année curatée erronée (2002) a été corrigée.
 - Les 62 collections curatées ont été interrogées en `fr-FR` et `en-US` : toutes répondent 200. Leurs noms officiels des deux langues sont désormais reconnus par `isVerifiedCollection()` ; auparavant les noms français (« Saw - Saga », « Les Indestructibles - Saga », etc.) étaient rejetés et quatre sagas uniquement issues de collections n’étaient pas publiées.
-- Après purge du cache `v5` et reconstruction depuis TMDB : 63 groupes, 453 œuvres affichées (422 œuvres curatées + 31 pièces de collections), 0 œuvre curatée manquante, 0 groupe absent, 0 erreur console, 0 image TMDB cassée sur les pages contrôlées.
+- Après purge du cache `v5` et reconstruction depuis TMDB : 63 groupes, 584 œuvres affichées (553 œuvres curatées + 31 pièces de collections), 0 œuvre curatée manquante, 0 groupe absent, 0 erreur console, 0 image TMDB cassée sur les pages contrôlées.
 - Échantillons Films (8 IDs) et Séries (8 IDs) : toutes les fiches TMDB répondent 200 avec un ID cohérent et une affiche présente.
+- Passe anime : 166 candidats issus de fiches TMDB et de collections officielles ont été interrogés un par un avec la clé locale ; 162 ont satisfait tous les contrôles (HTTP 200, ID, type, langue japonaise, genre animation, année, affiche, appartenance). Les quatre autres étaient des étiquettes de relation à corriger, pas des fiches invalides. Après déduplication, 131 œuvres vérifiées manquantes ont été ajoutées dans 19 sagas.
+- `movie/137773` (*Pokémon: The Mastermind of Mirage Pokémon*) a le genre animation et la langue japonaise mais `origin_country: ["US"]` sur TMDB : il n’est donc pas retenu comme anime japonais vérifiable. Il est exclu explicitement de `pokemon` et vérifié absent du rendu après reconstruction du cache.
 
 ## Comptes finaux
 
@@ -67,13 +70,13 @@
 | Sagas utilisant des pièces de collections vérifiées | 23 |
 | Sagas avec au moins une collection curatée | 47 |
 | Sagas avec œuvres explicitement vérifiées | 59 |
-| Œuvres explicitement vérifiées | 422 |
-| Films explicitement vérifiés | 329 |
-| Séries/animes explicitement vérifiés | 93 |
-| Ajouts de la dernière passe (depuis `f8d8a4b0`) | 289 œuvres dans 41 sagas |
+| Œuvres explicitement vérifiées | 553 |
+| Films explicitement vérifiés | 436 |
+| Séries/animes explicitement vérifiés | 117 |
+| Ajouts de la dernière passe (depuis `f8d8a4b0`) | 420 œuvres dans 52 sagas |
 | Retraits de la dernière passe | 1 œuvre, 1 collection |
 | Sagas autorisant `tv` | 48 |
-| Exclusions par ID encodées | 9 |
+| Exclusions par ID encodées | 10 |
 | Titres explicitement interdits | 10 |
 | Œuvres cross-listées avec preuve | 1 |
 | Identités studio/franchise déclarées | 57 |
@@ -96,9 +99,9 @@ Par catégorie (œuvres explicitement vérifiées) :
 | adventure | 1 | 7 | 2 |
 | horror | 5 | 16 | 0 |
 | animation | 12 | 57 | 15 |
-| anime | 26 | 56 | 43 |
+| anime | 26 | 163 | 67 |
 
-Les sagas sans œuvres explicites utilisent exclusivement des collections TMDB curatées (ID + nom officiel) ; leurs pièces sont filtrées à l’exécution et ne sont pas comptées ici faute de clé TMDB locale.
+Les sagas sans œuvres explicites utilisent exclusivement des collections TMDB curatées (ID + nom officiel) ; leurs pièces sont filtrées à l’exécution et ne sont pas comptées ici. Les 31 pièces de collections observées avec la clé locale s’ajoutent à ces 553 entrées pour donner 584 œuvres affichées.
 
 ## Sagas publiées et sources d’appartenance
 
@@ -140,37 +143,37 @@ Les sagas sans œuvres explicites utilisent exclusivement des collections TMDB c
 | `hotel-transylvania` | Hôtel Transylvanie | animation | movie+tv | 5 | 185103 | <https://www.themoviedb.org/collection/185103-hotel-transylvania-collection> |
 | `the-incredibles` | Les Indestructibles | superheroes | movie | 0 | 468222 | <https://www.themoviedb.org/collection/468222-the-incredibles-collection> |
 | `terminator` | Terminator | science-fiction | movie+tv | 7 | 528 | <https://www.themoviedb.org/collection/528-the-terminator-collection> |
-| `naruto` | Naruto | anime | movie+tv | 8 | 23616 | <https://www.themoviedb.org/tv/46260> |
-| `one-piece` | One Piece | anime | movie+tv | 6 | 23456 | <https://www.themoviedb.org/movie/900667> |
-| `dragon-ball` | Dragon Ball | anime | movie+tv | 9 | 386410 | <https://www.themoviedb.org/tv/12609> |
-| `demon-slayer` | Demon Slayer | anime | movie+tv | 3 | — | <https://www.themoviedb.org/tv/85937> |
-| `attack-on-titan` | L’Attaque des Titans | anime | movie+tv | 4 | 383987 | <https://www.themoviedb.org/tv/1429> |
-| `jujutsu-kaisen` | Jujutsu Kaisen | anime | movie+tv | 2 | — | <https://www.themoviedb.org/tv/95479> |
+| `naruto` | Naruto | anime | movie+tv | 15 | 23616 | <https://www.themoviedb.org/tv/46260> |
+| `one-piece` | One Piece | anime | movie+tv | 16 | 23456 | <https://www.themoviedb.org/movie/900667> |
+| `dragon-ball` | Dragon Ball | anime | movie+tv | 27 | 386410 | <https://www.themoviedb.org/tv/12609> |
+| `demon-slayer` | Demon Slayer | anime | movie+tv | 5 | — | <https://www.themoviedb.org/tv/85937> |
+| `attack-on-titan` | L’Attaque des Titans | anime | movie+tv | 8 | 383987 | <https://www.themoviedb.org/tv/1429> |
+| `jujutsu-kaisen` | Jujutsu Kaisen | anime | movie+tv | 3 | — | <https://www.themoviedb.org/tv/95479> |
 | `my-hero-academia` | My Hero Academia | anime | movie+tv | 5 | — | <https://www.themoviedb.org/tv/65930> |
 | `bleach` | Bleach | anime | movie+tv | 5 | 23497 | <https://www.themoviedb.org/tv/30984> |
-| `pokemon` | Pokémon | anime | movie+tv | 3 | 661025 | <https://www.themoviedb.org/tv/60572> |
-| `detective-conan` | Détective Conan | anime | movie+tv | 6 | 39199 | <https://www.themoviedb.org/tv/30983> |
-| `digimon` | Digimon | anime | tv | 3 | — | <https://www.themoviedb.org/tv/31654> |
-| `sword-art-online` | Sword Art Online | anime | movie+tv | 4 | — | <https://www.themoviedb.org/tv/45782> |
-| `evangelion` | Neon Genesis Evangelion | anime | movie+tv | 6 | 96850, 210303 | <https://www.themoviedb.org/tv/890> |
-| `fate` | Fate | anime | tv | 3 | — | <https://www.themoviedb.org/tv/61415> |
-| `sailor-moon` | Sailor Moon | anime | movie+tv | 4 | 263101, 1096766, 824215, 968880 | <https://www.themoviedb.org/tv/3570> |
-| `saint-seiya` | Les Chevaliers du Zodiaque | anime | tv | 2 | 109079 | <https://www.themoviedb.org/tv/42444> |
-| `jojos-bizarre-adventure` | JoJo’s Bizarre Adventure | anime | movie+tv | 2 | — | <https://www.themoviedb.org/tv/45790> |
-| `fullmetal-alchemist` | Fullmetal Alchemist | anime | movie+tv | 3 | — | <https://www.themoviedb.org/tv/31911> |
-| `inuyasha` | Inuyasha | anime | movie+tv | 4 | 53154 | <https://www.themoviedb.org/movie/42360> |
+| `pokemon` | Pokémon | anime | movie+tv | 16 | 661025 | <https://www.themoviedb.org/tv/60572> |
+| `detective-conan` | Détective Conan | anime | movie+tv | 33 | 39199 | <https://www.themoviedb.org/tv/30983> |
+| `digimon` | Digimon | anime | movie+tv | 17 | — | <https://www.themoviedb.org/tv/31654> |
+| `sword-art-online` | Sword Art Online | anime | movie+tv | 5 | — | <https://www.themoviedb.org/tv/45782> |
+| `evangelion` | Neon Genesis Evangelion | anime | movie+tv | 8 | 96850, 210303 | <https://www.themoviedb.org/tv/890> |
+| `fate` | Fate | anime | movie+tv | 11 | — | <https://www.themoviedb.org/tv/61415> |
+| `sailor-moon` | Sailor Moon | anime | movie+tv | 9 | 263101, 1096766, 824215, 968880 | <https://www.themoviedb.org/tv/3570> |
+| `saint-seiya` | Les Chevaliers du Zodiaque | anime | movie+tv | 12 | 109079 | <https://www.themoviedb.org/tv/42444> |
+| `jojos-bizarre-adventure` | JoJo’s Bizarre Adventure | anime | movie+tv | 3 | — | <https://www.themoviedb.org/tv/45790> |
+| `fullmetal-alchemist` | Fullmetal Alchemist | anime | movie+tv | 4 | — | <https://www.themoviedb.org/tv/31911> |
+| `inuyasha` | Inuyasha | anime | movie+tv | 6 | 53154 | <https://www.themoviedb.org/movie/42360> |
 | `tokyo-ghoul` | Tokyo Ghoul | anime | movie+tv | 2 | — | <https://www.themoviedb.org/tv/61374> |
 | `spy-x-family` | Spy × Family | anime | movie+tv | 2 | — | <https://www.themoviedb.org/tv/120089> |
 | `haikyu` | Haikyu!! | anime | movie+tv | 4 | — | <https://www.themoviedb.org/tv/60863> |
 | `blue-lock` | Blue Lock | anime | movie+tv | 2 | — | <https://www.themoviedb.org/tv/131041> |
-| `black-clover` | Black Clover | anime | movie+tv | 2 | — | <https://www.themoviedb.org/tv/73223> |
-| `the-seven-deadly-sins` | Seven Deadly Sins | anime | movie+tv | 2 | — | <https://www.themoviedb.org/tv/62104> |
+| `black-clover` | Black Clover | anime | movie+tv | 4 | — | <https://www.themoviedb.org/tv/73223> |
+| `the-seven-deadly-sins` | Seven Deadly Sins | anime | movie+tv | 5 | — | <https://www.themoviedb.org/tv/62104> |
 | `re-zero` | Re:Zero | anime | movie+tv | 3 | — | <https://www.themoviedb.org/movie/532321> |
 | `narnia` | The Chronicles of Narnia | fantasy | movie | 6 | 420, 925022 | <https://www.themoviedb.org/collection/420-the-chronicles-of-narnia-collection> |
 
 ## Œuvres explicitement vérifiées
 
-422 entrées curatées. Chaque ligne porte l’identifiant TMDB, le type de média, le titre, l’année, la continuité et la preuve enregistrée. « Ajouté » signifie une entrée absente du commit `f8d8a4b0` ; « Conservé » désigne une entrée déjà présente à ce commit.
+553 entrées curatées. Chaque ligne porte l’identifiant TMDB, le type de média, le titre, l’année, la continuité et la preuve enregistrée. « Ajouté » signifie une entrée absente du commit `f8d8a4b0` ; « Conservé » désigne une entrée déjà présente à ce commit.
 
 | Saga | Type | ID | Titre | Année | Continuité | Preuve | Statut |
 | --- | --- | ---: | --- | ---: | --- | --- | --- |
@@ -499,12 +502,29 @@ Les sagas sans œuvres explicites utilisent exclusivement des collections TMDB c
 | `naruto` | movie | 36728 | Naruto Shippuden: The Will of Fire | 2009 | univers Naruto/Boruto | TMDB film 36728 : anime japonais vérifié | Ajouté |
 | `naruto` | movie | 317442 | The Last: Naruto the Movie | 2014 | univers Naruto/Boruto | TMDB film 317442 : anime japonais vérifié | Ajouté |
 | `naruto` | movie | 347201 | Boruto: Naruto the Movie | 2015 | univers Naruto/Boruto | TMDB film 347201 : anime japonais vérifié | Ajouté |
+| `naruto` | movie | 16907 | Naruto the Movie: Ninja Clash in the Land of Snow | 2004 | univers Naruto/Boruto | TMDB movie 16907 : animation japonaise vérifiée, collection 23616 | Ajouté |
+| `naruto` | movie | 20982 | Naruto Shippuden the Movie | 2007 | univers Naruto/Boruto | TMDB movie 20982 : animation japonaise vérifiée, collection 23616 | Ajouté |
+| `naruto` | movie | 17581 | Naruto Shippuden the Movie: Bonds | 2008 | univers Naruto/Boruto | TMDB movie 17581 : animation japonaise vérifiée, collection 23616 | Ajouté |
+| `naruto` | movie | 50723 | Naruto Shippuden the Movie: The Lost Tower | 2010 | univers Naruto/Boruto | TMDB movie 50723 : animation japonaise vérifiée, collection 23616 | Ajouté |
+| `naruto` | movie | 75624 | Naruto Shippuden the Movie: Blood Prison | 2011 | univers Naruto/Boruto | TMDB movie 75624 : animation japonaise vérifiée, collection 23616 | Ajouté |
+| `naruto` | movie | 118406 | Road to Ninja: Naruto the Movie | 2012 | univers Naruto/Boruto | TMDB movie 118406 : animation japonaise vérifiée, collection 23616 | Ajouté |
+| `naruto` | movie | 699249 | Naruto OVA 6: The Cross Roads | 2009 | univers Naruto/Boruto (OVA) | TMDB movie 699249 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
 | `one-piece` | tv | 241709 | THE ONE PIECE | — | univers One Piece | TMDB série 241709 : anime japonais vérifié | Conservé |
 | `one-piece` | tv | 37854 | One Piece | 1999 | One Piece (série 1999) | TMDB série 37854 : anime japonais vérifié | Ajouté |
 | `one-piece` | movie | 900667 | One Piece Film Red | 2022 | univers One Piece | TMDB film 900667 : anime japonais vérifié | Conservé |
 | `one-piece` | movie | 176983 | One Piece Film: Z | 2012 | univers One Piece | TMDB film 176983 : anime japonais vérifié | Ajouté |
 | `one-piece` | movie | 374205 | One Piece Film: Gold | 2016 | univers One Piece | TMDB film 374205 : anime japonais vérifié | Ajouté |
 | `one-piece` | movie | 568012 | One Piece: Stampede | 2019 | univers One Piece | TMDB film 568012 : anime japonais vérifié | Ajouté |
+| `one-piece` | movie | 19576 | One Piece: The Movie | 2000 | univers One Piece | TMDB movie 19576 : animation japonaise vérifiée, collection 23456 | Ajouté |
+| `one-piece` | movie | 23446 | One Piece: Clockwork Island Adventure | 2001 | univers One Piece | TMDB movie 23446 : animation japonaise vérifiée, collection 23456 | Ajouté |
+| `one-piece` | movie | 44725 | One Piece: Chopper's Kingdom in the Strange Animal Island | 2002 | univers One Piece | TMDB movie 44725 : animation japonaise vérifiée, collection 23456 | Ajouté |
+| `one-piece` | movie | 44727 | One Piece: Dead End Adventure | 2003 | univers One Piece | TMDB movie 44727 : animation japonaise vérifiée, collection 23456 | Ajouté |
+| `one-piece` | movie | 44728 | One Piece: Curse of the Sacred Sword | 2004 | univers One Piece | TMDB movie 44728 : animation japonaise vérifiée, collection 23456 | Ajouté |
+| `one-piece` | movie | 44729 | One Piece: Baron Omatsuri and the Secret Island | 2005 | univers One Piece | TMDB movie 44729 : animation japonaise vérifiée, collection 23456 | Ajouté |
+| `one-piece` | movie | 44730 | One Piece: Giant Mecha Soldier of Karakuri Castle | 2006 | univers One Piece | TMDB movie 44730 : animation japonaise vérifiée, collection 23456 | Ajouté |
+| `one-piece` | movie | 25278 | One Piece: The Desert Princess and the Pirates: Adventure in Alabasta | 2007 | univers One Piece | TMDB movie 25278 : animation japonaise vérifiée, collection 23456 | Ajouté |
+| `one-piece` | movie | 44731 | One Piece: Episode of Chopper Plus: Bloom in the Winter, Miracle Cherry Blossom | 2008 | univers One Piece | TMDB movie 44731 : animation japonaise vérifiée, collection 23456 | Ajouté |
+| `one-piece` | movie | 41498 | One Piece Film: Strong World | 2010 | univers One Piece | TMDB movie 41498 : animation japonaise vérifiée, collection 23456 | Ajouté |
 | `dragon-ball` | tv | 12609 | Dragon Ball | 1986 | univers Dragon Ball | TMDB séries 12609, 12971, 62715 et film 503314 : animation japonaise | Conservé |
 | `dragon-ball` | tv | 12971 | Dragon Ball Z | 1989 | univers Dragon Ball | TMDB séries 12609, 12971, 62715 et film 503314 : animation japonaise | Conservé |
 | `dragon-ball` | tv | 12697 | Dragon Ball GT | 1996 | Dragon Ball (série anime exclusive) | TMDB série 12697 : anime vérifié | Ajouté |
@@ -514,15 +534,40 @@ Les sagas sans œuvres explicites utilisent exclusivement des collections TMDB c
 | `dragon-ball` | movie | 126963 | Dragon Ball Z: Battle of Gods | 2013 | univers Dragon Ball | TMDB film 126963 : anime vérifié | Ajouté |
 | `dragon-ball` | movie | 303857 | Dragon Ball Z: Resurrection ‘F’ | 2015 | univers Dragon Ball | TMDB film 303857 : anime vérifié | Ajouté |
 | `dragon-ball` | movie | 610150 | Dragon Ball Super: Super Hero | 2022 | univers Dragon Ball | TMDB film 610150 : anime vérifié | Ajouté |
+| `dragon-ball` | tv | 61709 | Dragon Ball Z Kai | 2009 | univers Dragon Ball | TMDB tv 61709 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `dragon-ball` | movie | 39144 | Dragon Ball: Curse of the Blood Rubies | 1986 | univers Dragon Ball | TMDB movie 39144 : animation japonaise vérifiée, collection 386410 | Ajouté |
+| `dragon-ball` | movie | 39145 | Dragon Ball: Sleeping Princess in Devil's Castle | 1987 | univers Dragon Ball | TMDB movie 39145 : animation japonaise vérifiée, collection 386410 | Ajouté |
+| `dragon-ball` | movie | 116776 | Dragon Ball: Mystical Adventure | 1988 | univers Dragon Ball | TMDB movie 116776 : animation japonaise vérifiée, collection 386410 | Ajouté |
+| `dragon-ball` | movie | 39148 | Dragon Ball: The Path to Power | 1996 | univers Dragon Ball | TMDB movie 39148 : animation japonaise vérifiée, collection 386410 | Ajouté |
+| `dragon-ball` | movie | 28609 | Dragon Ball Z: Dead Zone | 1989 | univers Dragon Ball | TMDB movie 28609 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `dragon-ball` | movie | 39101 | Dragon Ball Z: The Tree of Might | 1990 | univers Dragon Ball | TMDB movie 39101 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `dragon-ball` | movie | 39102 | Dragon Ball Z: Lord Slug | 1991 | univers Dragon Ball | TMDB movie 39102 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `dragon-ball` | movie | 24752 | Dragon Ball Z: Cooler's Revenge | 1991 | univers Dragon Ball | TMDB movie 24752 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `dragon-ball` | movie | 39103 | Dragon Ball Z: The Return of Cooler | 1992 | univers Dragon Ball | TMDB movie 39103 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `dragon-ball` | movie | 39104 | Dragon Ball Z: Super Android 13! | 1992 | univers Dragon Ball | TMDB movie 39104 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `dragon-ball` | movie | 34433 | Dragon Ball Z: Broly - The Legendary Super Saiyan | 1993 | univers Dragon Ball | TMDB movie 34433 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `dragon-ball` | movie | 39105 | Dragon Ball Z: Bojack Unbound | 1993 | univers Dragon Ball | TMDB movie 39105 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `dragon-ball` | movie | 39323 | Dragon Ball Z: Bardock - The Father of Goku | 1990 | univers Dragon Ball | TMDB movie 39323 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `dragon-ball` | movie | 39324 | Dragon Ball Z: The History of Trunks | 1993 | univers Dragon Ball | TMDB movie 39324 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `dragon-ball` | movie | 44251 | Dragon Ball Z: Broly - Second Coming | 1994 | univers Dragon Ball | TMDB movie 44251 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `dragon-ball` | movie | 39107 | Dragon Ball Z: Fusion Reborn | 1995 | univers Dragon Ball | TMDB movie 39107 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `dragon-ball` | movie | 39108 | Dragon Ball Z: Wrath of the Dragon | 1995 | univers Dragon Ball | TMDB movie 39108 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
 | `demon-slayer` | tv | 85937 | Demon Slayer: Kimetsu no Yaiba | 2019 | univers Demon Slayer | TMDB série 85937 et films 635302, 1311031 : animation japonaise | Conservé |
 | `demon-slayer` | movie | 635302 | Demon Slayer: Mugen Train | 2020 | univers Demon Slayer | TMDB série 85937 et films 635302, 1311031 : animation japonaise | Conservé |
 | `demon-slayer` | movie | 1311031 | Demon Slayer: Infinity Castle | 2025 | univers Demon Slayer | TMDB série 85937 et films 635302, 1311031 : animation japonaise | Conservé |
+| `demon-slayer` | movie | 1067282 | Demon Slayer: Kimetsu no Yaiba -To the Swordsmith Village- | 2023 | univers Demon Slayer (film compilation) | TMDB movie 1067282 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `demon-slayer` | movie | 1216221 | Demon Slayer: Kimetsu no Yaiba -To the Hashira Training- | 2024 | univers Demon Slayer (film compilation) | TMDB movie 1216221 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
 | `attack-on-titan` | tv | 1429 | Attack on Titan | 2013 | univers anime Attack on Titan | TMDB série 1429 et films animés 330081, 714194, 1333100 | Conservé |
 | `attack-on-titan` | movie | 330081 | Attack on Titan: Wings of Freedom | 2015 | univers anime Attack on Titan | TMDB série 1429 et films animés 330081, 714194, 1333100 | Conservé |
 | `attack-on-titan` | movie | 714194 | Attack on Titan: Chronicle | 2020 | univers anime Attack on Titan | TMDB série 1429 et films animés 330081, 714194, 1333100 | Conservé |
 | `attack-on-titan` | movie | 1333100 | Attack on Titan: THE LAST ATTACK | 2024 | univers anime Attack on Titan | TMDB série 1429 et films animés 330081, 714194, 1333100 | Conservé |
+| `attack-on-titan` | tv | 63510 | Attack on Titan: Junior High | 2015 | univers anime Attack on Titan (spin-off) | TMDB tv 63510 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `attack-on-titan` | tv | 224499 | Attack on Titan: Chibi Theater | 2013 | univers anime Attack on Titan (spin-off) | TMDB tv 224499 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `attack-on-titan` | movie | 379088 | Attack on Titan: Crimson Bow and Arrow | 2014 | univers anime Attack on Titan (film compilation) | TMDB movie 379088 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `attack-on-titan` | movie | 492999 | Attack on Titan: The Roar of Awakening | 2018 | univers anime Attack on Titan (film compilation) | TMDB movie 492999 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
 | `jujutsu-kaisen` | tv | 95479 | Jujutsu Kaisen | 2020 | univers Jujutsu Kaisen | TMDB série 95479 et film 810693 : animation japonaise | Conservé |
 | `jujutsu-kaisen` | movie | 810693 | Jujutsu Kaisen 0 | 2021 | univers Jujutsu Kaisen | TMDB série 95479 et film 810693 : animation japonaise | Conservé |
+| `jujutsu-kaisen` | movie | 1539104 | JUJUTSU KAISEN: Execution | 2025 | univers Jujutsu Kaisen (film compilation) | TMDB movie 1539104 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
 | `my-hero-academia` | tv | 65930 | My Hero Academia | 2016 | univers My Hero Academia | TMDB série 65930 et film 505262 : animation japonaise | Conservé |
 | `my-hero-academia` | movie | 505262 | My Hero Academia: Two Heroes | 2018 | univers My Hero Academia | TMDB série 65930 et film 505262 : animation japonaise | Conservé |
 | `my-hero-academia` | movie | 592350 | My Hero Academia: Heroes Rising | 2019 | univers My Hero Academia | TMDB film 592350 : anime vérifié | Ajouté |
@@ -536,43 +581,127 @@ Les sagas sans œuvres explicites utilisent exclusivement des collections TMDB c
 | `pokemon` | tv | 60572 | Pokémon | 1997 | univers Pokémon | TMDB séries 60572, 67882 et film 10228 : animation japonaise | Conservé |
 | `pokemon` | tv | 67882 | Pokémon Generations | 2016 | univers Pokémon | TMDB séries 60572, 67882 et film 10228 : animation japonaise | Conservé |
 | `pokemon` | movie | 10228 | Pokémon: The First Movie | 1998 | univers Pokémon | TMDB séries 60572, 67882 et film 10228 : animation japonaise | Conservé |
+| `pokemon` | movie | 12599 | Pokémon the Movie 2000 | 1999 | univers Pokémon | TMDB movie 12599 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `pokemon` | movie | 10991 | Pokémon 3: The Movie | 2000 | univers Pokémon | TMDB movie 10991 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `pokemon` | movie | 12600 | Pokémon 4Ever | 2001 | univers Pokémon | TMDB movie 12600 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `pokemon` | movie | 33875 | Pokémon Heroes | 2002 | univers Pokémon | TMDB movie 33875 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `pokemon` | movie | 36218 | Pokémon: Jirachi Wish Maker | 2003 | univers Pokémon | TMDB movie 36218 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `pokemon` | movie | 34065 | Pokémon: Destiny Deoxys | 2004 | univers Pokémon | TMDB movie 34065 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `pokemon` | movie | 47292 | Pokémon: Giratina and the Sky Warrior | 2008 | univers Pokémon | TMDB movie 47292 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `pokemon` | movie | 50087 | Pokémon: Zoroark - Master of Illusions | 2010 | univers Pokémon | TMDB movie 50087 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `pokemon` | tv | 61295 | Pokémon Origins | 2013 | univers Pokémon (special) | TMDB tv 61295 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `pokemon` | movie | 436931 | Pokémon the Movie: I Choose You! | 2017 | univers Pokémon | TMDB movie 436931 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `pokemon` | movie | 494407 | Pokémon the Movie: The Power of Us | 2018 | univers Pokémon | TMDB movie 494407 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `pokemon` | movie | 662708 | Pokémon the Movie: Secrets of the Jungle | 2020 | univers Pokémon | TMDB movie 662708 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `pokemon` | tv | 220150 | Pokémon Horizons | 2023 | univers Pokémon (série Horizons) | TMDB tv 220150 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
 | `detective-conan` | tv | 30983 | Detective Conan | 1996 | univers Détective Conan | TMDB séries 30983, 195053 et films 28764, 662638 : animation japonaise | Conservé |
 | `detective-conan` | tv | 195053 | Case Closed: Zero's Tea Time | 2022 | univers Détective Conan | TMDB séries 30983, 195053 et films 28764, 662638 : animation japonaise | Conservé |
 | `detective-conan` | movie | 28764 | Detective Conan: The Raven Chaser | 2009 | univers Détective Conan | TMDB séries 30983, 195053 et films 28764, 662638 : animation japonaise | Conservé |
 | `detective-conan` | movie | 662638 | Detective Conan: The Scarlet Bullet | 2021 | univers Détective Conan | TMDB séries 30983, 195053 et films 28764, 662638 : animation japonaise | Conservé |
 | `detective-conan` | movie | 374856 | Detective Conan: The Darkest Nightmare | 2016 | univers Détective Conan | TMDB film 374856 : anime vérifié | Ajouté |
 | `detective-conan` | movie | 566555 | Detective Conan: The Fist of Blue Sapphire | 2019 | univers Détective Conan | TMDB film 566555 : anime vérifié | Ajouté |
+| `detective-conan` | movie | 21422 | Detective Conan: The Time Bombed Skyscraper | 1997 | univers Détective Conan | TMDB movie 21422 : animation japonaise vérifiée, collection 39199 | Ajouté |
+| `detective-conan` | movie | 21452 | Case Closed: The Fourteenth Target | 1998 | univers Détective Conan | TMDB movie 21452 : animation japonaise vérifiée, collection 39199 | Ajouté |
+| `detective-conan` | movie | 28808 | Detective Conan: The Last Wizard of the Century | 1999 | univers Détective Conan | TMDB movie 28808 : animation japonaise vérifiée, collection 39199 | Ajouté |
+| `detective-conan` | movie | 20677 | Detective Conan: Captured in Her Eyes | 2000 | univers Détective Conan | TMDB movie 20677 : animation japonaise vérifiée, collection 39199 | Ajouté |
+| `detective-conan` | movie | 32022 | Case Closed: Countdown to Heaven | 2001 | univers Détective Conan | TMDB movie 32022 : animation japonaise vérifiée, collection 39199 | Ajouté |
+| `detective-conan` | movie | 26662 | Detective Conan: The Phantom of Baker Street | 2002 | univers Détective Conan | TMDB movie 26662 : animation japonaise vérifiée, collection 39199 | Ajouté |
+| `detective-conan` | movie | 39202 | Detective Conan: Crossroad in the Ancient Capital | 2003 | univers Détective Conan | TMDB movie 39202 : animation japonaise vérifiée, collection 39199 | Ajouté |
+| `detective-conan` | movie | 39203 | Detective Conan: Magician of the Silver Sky | 2004 | univers Détective Conan | TMDB movie 39203 : animation japonaise vérifiée, collection 39199 | Ajouté |
+| `detective-conan` | movie | 39204 | Detective Conan: Strategy Above the Depths | 2005 | univers Détective Conan | TMDB movie 39204 : animation japonaise vérifiée, collection 39199 | Ajouté |
+| `detective-conan` | movie | 39205 | Detective Conan: The Private Eyes' Requiem | 2006 | univers Détective Conan | TMDB movie 39205 : animation japonaise vérifiée, collection 39199 | Ajouté |
+| `detective-conan` | movie | 39206 | Detective Conan: Jolly Roger in the Deep Azure | 2007 | univers Détective Conan | TMDB movie 39206 : animation japonaise vérifiée, collection 39199 | Ajouté |
+| `detective-conan` | movie | 39207 | Detective Conan: Full Score of Fear | 2008 | univers Détective Conan | TMDB movie 39207 : animation japonaise vérifiée, collection 39199 | Ajouté |
+| `detective-conan` | movie | 97375 | Detective Conan: The Lost Ship in the Sky | 2010 | univers Détective Conan | TMDB movie 97375 : animation japonaise vérifiée, collection 39199 | Ajouté |
+| `detective-conan` | movie | 77617 | Detective Conan: Quarter of Silence | 2011 | univers Détective Conan | TMDB movie 77617 : animation japonaise vérifiée, collection 39199 | Ajouté |
+| `detective-conan` | movie | 122583 | Detective Conan: The Eleventh Striker | 2012 | univers Détective Conan | TMDB movie 122583 : animation japonaise vérifiée, collection 39199 | Ajouté |
+| `detective-conan` | movie | 228805 | Detective Conan: Private Eye in the Distant Sea | 2013 | univers Détective Conan | TMDB movie 228805 : animation japonaise vérifiée, collection 39199 | Ajouté |
+| `detective-conan` | movie | 257512 | Detective Conan: Dimensional Sniper | 2014 | univers Détective Conan | TMDB movie 257512 : animation japonaise vérifiée, collection 39199 | Ajouté |
+| `detective-conan` | movie | 316873 | Detective Conan: Sunflowers of Inferno | 2015 | univers Détective Conan | TMDB movie 316873 : animation japonaise vérifiée, collection 39199 | Ajouté |
+| `detective-conan` | movie | 438058 | Case Closed: The Crimson Love Letter | 2017 | univers Détective Conan | TMDB movie 438058 : animation japonaise vérifiée, collection 39199 | Ajouté |
+| `detective-conan` | movie | 493006 | Case Closed: Zero the Enforcer | 2018 | univers Détective Conan | TMDB movie 493006 : animation japonaise vérifiée, collection 39199 | Ajouté |
+| `detective-conan` | movie | 903939 | Detective Conan: The Bride of Halloween | 2022 | univers Détective Conan | TMDB movie 903939 : animation japonaise vérifiée, collection 39199 | Ajouté |
+| `detective-conan` | movie | 1047041 | Detective Conan: Black Iron Submarine | 2023 | univers Détective Conan | TMDB movie 1047041 : animation japonaise vérifiée, collection 39199 | Ajouté |
+| `detective-conan` | movie | 1209217 | Detective Conan: The Million-Dollar Pentagram | 2024 | univers Détective Conan | TMDB movie 1209217 : animation japonaise vérifiée, collection 39199 | Ajouté |
+| `detective-conan` | movie | 1396965 | Detective Conan: One-Eyed Flashback | 2025 | univers Détective Conan | TMDB movie 1396965 : animation japonaise vérifiée, collection 39199 | Ajouté |
+| `detective-conan` | movie | 1545621 | Detective Conan: Fallen Angel of the Highway | 2026 | univers Détective Conan | TMDB movie 1545621 : animation japonaise vérifiée, collection 39199 | Ajouté |
+| `detective-conan` | movie | 573364 | Detective Conan: Episode One - The Great Detective Turned Small | 2017 | univers Détective Conan (special TV) | TMDB movie 573364 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `detective-conan` | movie | 769922 | Detective Conan: The Scarlet School Trip | 2019 | univers Détective Conan (special TV) | TMDB movie 769922 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
 | `digimon` | tv | 31654 | Digimon: Digital Monsters | 1999 | univers Digimon | TMDB séries 31654, 98034 et 286791 : animation japonaise | Conservé |
 | `digimon` | tv | 98034 | Digimon Adventure: | 2020 | univers Digimon | TMDB séries 31654, 98034 et 286791 : animation japonaise | Conservé |
 | `digimon` | tv | 286791 | Digimon Beatbreak | 2025 | univers Digimon | TMDB séries 31654, 98034 et 286791 : animation japonaise | Conservé |
+| `digimon` | tv | 9302 | Digimon Tamers | 2001 | univers Digimon | TMDB tv 9302 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `digimon` | tv | 8991 | Digimon Frontier | 2002 | univers Digimon | TMDB tv 8991 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `digimon` | tv | 39980 | Digimon Data Squad | 2006 | univers Digimon | TMDB tv 39980 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `digimon` | tv | 37851 | Digimon Fusion | 2010 | univers Digimon | TMDB tv 37851 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `digimon` | tv | 68099 | Digimon Universe: App Monsters | 2016 | univers Digimon | TMDB tv 68099 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `digimon` | tv | 134843 | Digimon Ghost Game | 2021 | univers Digimon | TMDB tv 134843 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `digimon` | movie | 357400 | Digimon Adventure tri. Part 1: Reunion | 2015 | Digimon Adventure tri. | TMDB movie 357400 : animation japonaise vérifiée, collection 357402 | Ajouté |
+| `digimon` | movie | 372752 | Digimon Adventure tri. Part 2: Determination | 2016 | Digimon Adventure tri. | TMDB movie 372752 : animation japonaise vérifiée, collection 357402 | Ajouté |
+| `digimon` | movie | 378106 | Digimon Adventure tri. Part 3: Confession | 2016 | Digimon Adventure tri. | TMDB movie 378106 : animation japonaise vérifiée, collection 357402 | Ajouté |
+| `digimon` | movie | 422347 | Digimon Adventure tri. Part 4: Loss | 2017 | Digimon Adventure tri. | TMDB movie 422347 : animation japonaise vérifiée, collection 357402 | Ajouté |
+| `digimon` | movie | 461758 | Digimon Adventure tri. Part 5: Coexistence | 2017 | Digimon Adventure tri. | TMDB movie 461758 : animation japonaise vérifiée, collection 357402 | Ajouté |
+| `digimon` | movie | 481760 | Digimon Adventure tri. Part 6: Future | 2018 | Digimon Adventure tri. | TMDB movie 481760 : animation japonaise vérifiée, collection 357402 | Ajouté |
+| `digimon` | movie | 571265 | Digimon Adventure: Last Evolution Kizuna | 2020 | univers Digimon | TMDB movie 571265 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `digimon` | movie | 872976 | Digimon Adventure 02: The Beginning | 2023 | univers Digimon | TMDB movie 872976 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
 | `sword-art-online` | tv | 45782 | Sword Art Online | 2012 | univers Sword Art Online | TMDB série 45782 et films 413594, 761898, 893712 : animation japonaise | Conservé |
 | `sword-art-online` | movie | 413594 | Sword Art Online: Ordinal Scale | 2017 | univers Sword Art Online | TMDB série 45782 et films 413594, 761898, 893712 : animation japonaise | Conservé |
 | `sword-art-online` | movie | 761898 | Sword Art Online Progressive: Aria of a Starless Night | 2021 | univers Sword Art Online | TMDB série 45782 et films 413594, 761898, 893712 : animation japonaise | Conservé |
 | `sword-art-online` | movie | 893712 | Sword Art Online Progressive: Scherzo of Deep Night | 2022 | univers Sword Art Online | TMDB série 45782 et films 413594, 761898, 893712 : animation japonaise | Conservé |
+| `sword-art-online` | tv | 78204 | Sword Art Online Alternative: Gun Gale Online | 2018 | univers Sword Art Online (spin-off) | TMDB tv 78204 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
 | `evangelion` | tv | 890 | Neon Genesis Evangelion | 1995 | continuité série originale | TMDB série 890 et film 283566 : animation japonaise | Conservé |
 | `evangelion` | movie | 18491 | The End of Evangelion | 1997 | continuité série originale | TMDB film 18491 : conclusion de la série vérifiée | Ajouté |
 | `evangelion` | movie | 15137 | Evangelion: 1.0 You Are (Not) Alone | 2007 | Rebuild of Evangelion | TMDB film 15137 : premier Rebuild vérifié | Ajouté |
 | `evangelion` | movie | 22843 | Evangelion: 2.0 You Can (Not) Advance | 2009 | Rebuild of Evangelion | TMDB film 22843 : deuxième Rebuild vérifié | Ajouté |
 | `evangelion` | movie | 75629 | Evangelion: 3.0 You Can (Not) Redo | 2012 | Rebuild of Evangelion | TMDB film 75629 : troisième Rebuild vérifié | Ajouté |
 | `evangelion` | movie | 283566 | Evangelion: 3.0+1.0 Thrice Upon a Time | 2021 | Rebuild of Evangelion | TMDB série 890 et film 283566 : animation japonaise | Conservé |
+| `evangelion` | movie | 21832 | Neon Genesis Evangelion: Death and Rebirth | 1997 | continuité série originale | TMDB movie 21832 : animation japonaise vérifiée, collection 96850 | Ajouté |
+| `evangelion` | tv | 99639 | Petit Eva: Evangelion@School | 2007 | Evangelion (spin-off chibi) | TMDB tv 99639 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
 | `fate` | tv | 61415 | Fate/stay night [Unlimited Blade Works] | 2014 | univers Fate (séries vérifiées) | TMDB séries 61415, 45845 et 72304 : animation japonaise | Conservé |
 | `fate` | tv | 45845 | Fate/Zero | 2011 | univers Fate (séries vérifiées) | TMDB séries 61415, 45845 et 72304 : animation japonaise | Conservé |
 | `fate` | tv | 72304 | Fate/Apocrypha | 2017 | univers Fate (séries vérifiées) | TMDB séries 61415, 45845 et 72304 : animation japonaise | Conservé |
+| `fate` | tv | 37858 | Fate/stay night | 2006 | univers Fate (séries vérifiées) | TMDB tv 37858 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `fate` | movie | 46304 | Fate/stay night: Unlimited Blade Works | 2010 | univers Fate (séries vérifiées) | TMDB movie 46304 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `fate` | tv | 90677 | Fate/Grand Order Absolute Demonic Front: Babylonia | 2019 | univers Fate (Fate/Grand Order) | TMDB tv 90677 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `fate` | movie | 637202 | Fate/Grand Order the Movie: Divine Realm of the Round Table: Camelot 1 Wandering; Agateram | 2020 | univers Fate (Fate/Grand Order) | TMDB movie 637202 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `fate` | movie | 637462 | Fate/Grand Order the Movie: Divine Realm of the Round Table: Camelot 2 Paladin; Agateram | 2021 | univers Fate (Fate/Grand Order) | TMDB movie 637462 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `fate` | movie | 829920 | Fate/Grand Order Final Singularity – Grand Temple of Time: Solomon | 2021 | univers Fate (Fate/Grand Order) | TMDB movie 829920 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `fate` | tv | 76123 | Fate/Extra Last Encore | 2018 | univers Fate (spin-off) | TMDB tv 76123 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `fate` | tv | 63576 | Fate/kaleid liner Prisma Illya | 2013 | univers Fate (spin-off) | TMDB tv 63576 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
 | `sailor-moon` | tv | 3570 | Sailor Moon | 1992 | univers Sailor Moon | TMDB séries 3570 et 61339 : animation japonaise | Conservé |
 | `sailor-moon` | tv | 61339 | Sailor Moon Crystal | 2014 | univers Sailor Moon | TMDB séries 3570 et 61339 : animation japonaise | Conservé |
 | `sailor-moon` | movie | 618851 | Sailor Moon Eternal | 2021 | Sailor Moon Crystal (films) | TMDB film 618851 : anime vérifié | Ajouté |
 | `sailor-moon` | movie | 968868 | Sailor Moon Cosmos | 2023 | Sailor Moon Crystal (films) | TMDB film 968868 : anime vérifié | Ajouté |
+| `sailor-moon` | movie | 37100 | Sailor Moon R: The Movie - The Promise of the Rose | 1993 | univers Sailor Moon | TMDB movie 37100 : animation japonaise vérifiée, collection 263101 | Ajouté |
+| `sailor-moon` | movie | 30575 | Sailor Moon S the Movie: Hearts in Ice | 1994 | univers Sailor Moon | TMDB movie 30575 : animation japonaise vérifiée, collection 263101 | Ajouté |
+| `sailor-moon` | movie | 28460 | Sailor Moon SuperS: The Movie - Black Dream Hole | 1995 | univers Sailor Moon | TMDB movie 28460 : animation japonaise vérifiée, collection 263101 | Ajouté |
+| `sailor-moon` | movie | 784500 | Pretty Guardian Sailor Moon Eternal the Movie Part 2 | 2021 | univers Sailor Moon | TMDB movie 784500 : animation japonaise vérifiée, collection 824215 | Ajouté |
+| `sailor-moon` | movie | 968870 | Pretty Guardian Sailor Moon Cosmos the Movie Part 2 | 2023 | univers Sailor Moon | TMDB movie 968870 : animation japonaise vérifiée, collection 968880 | Ajouté |
 | `saint-seiya` | tv | 42444 | Saint Seiya | 1986 | univers Saint Seiya | TMDB séries 42444 et 67199 : animation japonaise | Conservé |
 | `saint-seiya` | tv | 67199 | Saint Seiya: The Hades Chapter | 2002 | univers Saint Seiya | TMDB séries 42444 et 67199 : animation japonaise | Conservé |
+| `saint-seiya` | movie | 83090 | Saint Seiya: Evil Goddess Eris | 1987 | univers Saint Seiya | TMDB movie 83090 : animation japonaise vérifiée, collection 109079 | Ajouté |
+| `saint-seiya` | movie | 83091 | Saint Seiya: The Heated Battle of the Gods | 1988 | univers Saint Seiya | TMDB movie 83091 : animation japonaise vérifiée, collection 109079 | Ajouté |
+| `saint-seiya` | movie | 66105 | Saint Seiya: Legend of Crimson Youth | 1988 | univers Saint Seiya | TMDB movie 66105 : animation japonaise vérifiée, collection 109079 | Ajouté |
+| `saint-seiya` | movie | 83088 | Saint Seiya: Warriors of the Final Holy Battle | 1989 | univers Saint Seiya | TMDB movie 83088 : animation japonaise vérifiée, collection 109079 | Ajouté |
+| `saint-seiya` | tv | 61389 | Saint Seiya: The Lost Canvas | 2009 | univers Saint Seiya (prequel) | TMDB tv 61389 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `saint-seiya` | tv | 44317 | Saint Seiya Omega | 2012 | univers Saint Seiya (suite) | TMDB tv 44317 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `saint-seiya` | movie | 287590 | Saint Seiya: Legend of Sanctuary | 2014 | univers Saint Seiya | TMDB movie 287590 : animation japonaise vérifiée, collection 109079 | Ajouté |
+| `saint-seiya` | tv | 62428 | Saint Seiya: Soul of Gold | 2015 | univers Saint Seiya (spin-off) | TMDB tv 62428 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `saint-seiya` | tv | 78122 | Saint Seiya: Saintia Sho | 2018 | univers Saint Seiya (spin-off) | TMDB tv 78122 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `saint-seiya` | movie | 50253 | Saint Seiya Heaven Chapter: Overture | 2004 | univers Saint Seiya | TMDB movie 50253 : animation japonaise vérifiée, collection 109079 | Ajouté |
 | `jojos-bizarre-adventure` | tv | 45790 | JoJo's Bizarre Adventure | 2012 | univers JoJo | TMDB série 45790 et film 387470 : animation japonaise | Conservé |
 | `jojos-bizarre-adventure` | movie | 387470 | JoJo’s Bizarre Adventure: Phantom Blood | 2007 | univers JoJo | TMDB série 45790 et film 387470 : animation japonaise | Conservé |
+| `jojos-bizarre-adventure` | tv | 118443 | Thus Spoke Kishibe Rohan | 2017 | univers JoJo (spin-off) | TMDB tv 118443 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
 | `fullmetal-alchemist` | tv | 31911 | Fullmetal Alchemist: Brotherhood | 2009 | univers Fullmetal Alchemist | TMDB séries 31911 et 37863 : animation japonaise | Conservé |
 | `fullmetal-alchemist` | tv | 37863 | Fullmetal Alchemist | 2003 | continuité série 2003 | TMDB séries 31911 et 37863 : animation japonaise | Conservé |
 | `fullmetal-alchemist` | movie | 14003 | Fullmetal Alchemist: Conqueror of Shamballa | 2005 | continuité série 2003 | TMDB film 14003 : anime vérifié | Ajouté |
+| `fullmetal-alchemist` | movie | 80518 | Fullmetal Alchemist: The Sacred Star of Milos | 2011 | Fullmetal Alchemist (Brotherhood) | TMDB movie 80518 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
 | `inuyasha` | movie | 42360 | Inuyasha the Movie: Affections Touching Across Time | 2001 | univers Inuyasha | TMDB films 42360 et 22537 : animation japonaise | Conservé |
 | `inuyasha` | movie | 22537 | Inuyasha the Movie 2: The Castle Beyond the Looking Glass | 2002 | univers Inuyasha | TMDB films 42360 et 22537 : animation japonaise | Conservé |
 | `inuyasha` | tv | 35610 | Inuyasha | 2000 | univers Inuyasha | TMDB série 35610 : anime vérifié | Ajouté |
 | `inuyasha` | tv | 103254 | Yashahime: Princess Half-Demon | 2020 | Inuyasha (suite) | TMDB série 103254 : anime vérifié | Ajouté |
+| `inuyasha` | movie | 34295 | Inuyasha the Movie 3: Swords of an Honorable Ruler | 2003 | univers Inuyasha | TMDB movie 34295 : animation japonaise vérifiée, collection 53154 | Ajouté |
+| `inuyasha` | movie | 34297 | Inuyasha the Movie 4: Fire on the Mystic Island | 2004 | univers Inuyasha | TMDB movie 34297 : animation japonaise vérifiée, collection 53154 | Ajouté |
 | `tokyo-ghoul` | tv | 61374 | Tokyo Ghoul | 2014 | univers Tokyo Ghoul | TMDB série 61374 et film 483685 : animation japonaise | Conservé |
 | `tokyo-ghoul` | movie | 483685 | Tokyo Ghoul: Jack | 2015 | univers Tokyo Ghoul | TMDB série 61374 et film 483685 : animation japonaise | Conservé |
 | `spy-x-family` | tv | 120089 | SPY x FAMILY | 2022 | univers Spy × Family | TMDB série 120089 et film 1062807 : animation japonaise | Conservé |
@@ -585,8 +714,13 @@ Les sagas sans œuvres explicites utilisent exclusivement des collections TMDB c
 | `blue-lock` | movie | 1104844 | BLUE LOCK THE MOVIE –EPISODE NAGI– | 2024 | univers Blue Lock | TMDB série 131041 et film 1104844 : animation japonaise | Conservé |
 | `black-clover` | tv | 73223 | Black Clover | 2017 | univers Black Clover | TMDB série 73223 et film 812225 : animation japonaise | Conservé |
 | `black-clover` | movie | 812225 | Black Clover: Sword of the Wizard King | 2023 | univers Black Clover | TMDB série 73223 et film 812225 : animation japonaise | Conservé |
+| `black-clover` | tv | 97067 | Squishy! Black Clover | 2019 | univers Black Clover (spin-off) | TMDB tv 97067 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `black-clover` | movie | 1828693 | Black Clover: Spade Kingdom Raid Arc | 2026 | univers Black Clover (film compilation) | TMDB movie 1828693 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
 | `the-seven-deadly-sins` | tv | 62104 | The Seven Deadly Sins | 2014 | univers Seven Deadly Sins | TMDB série 62104 et film 1064835 : animation japonaise | Conservé |
 | `the-seven-deadly-sins` | movie | 1064835 | The Seven Deadly Sins: Grudge of Edinburgh Part 2 | 2023 | univers Seven Deadly Sins | TMDB série 62104 et film 1064835 : animation japonaise | Conservé |
+| `the-seven-deadly-sins` | movie | 989937 | The Seven Deadly Sins: Grudge of Edinburgh Part 1 | 2022 | univers Seven Deadly Sins (film) | TMDB movie 989937 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `the-seven-deadly-sins` | tv | 218843 | The Seven Deadly Sins: Four Knights of the Apocalypse | 2023 | univers Seven Deadly Sins (suite) | TMDB tv 218843 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
+| `the-seven-deadly-sins` | movie | 843241 | The Seven Deadly Sins: Cursed by Light | 2021 | univers Seven Deadly Sins (film) | TMDB movie 843241 : animation japonaise vérifiée et titre officiel de la franchise | Ajouté |
 | `re-zero` | tv | 65942 | Re:ZERO -Starting Life in Another World- | 2016 | univers Re:Zero | TMDB série 65942 : anime vérifié | Ajouté |
 | `re-zero` | movie | 532321 | Re:ZERO -Memory Snow- | 2018 | univers Re:Zero | TMDB films 532321 et 566451 : animation japonaise | Conservé |
 | `re-zero` | movie | 566451 | Re:ZERO -The Frozen Bond- | 2019 | univers Re:Zero | TMDB films 532321 et 566451 : animation japonaise | Conservé |
@@ -599,7 +733,7 @@ Les sagas sans œuvres explicites utilisent exclusivement des collections TMDB c
 
 ## Ajouts vérifiés de la dernière passe
 
-289 œuvres réparties sur 41 sagas depuis `f8d8a4b0`. Le détail titre/année/preuve figure dans le tableau ci-dessus ; les identifiants sont rappelés ici par saga.
+420 œuvres réparties sur 52 sagas depuis `f8d8a4b0`. Le détail titre/année/preuve figure dans le tableau ci-dessus ; les identifiants sont rappelés ici par saga.
 
 | Saga | Nb | Identifiants |
 | --- | ---: | --- |
@@ -633,16 +767,27 @@ Les sagas sans œuvres explicites utilisent exclusivement des collections TMDB c
 | `how-to-train-your-dragon` | 6 | `movie:82702`, `movie:166428`, `tv:44305`, `tv:78173`, `tv:94045`, `tv:136322` |
 | `hotel-transylvania` | 5 | `movie:76492`, `movie:159824`, `movie:400155`, `movie:585083`, `tv:72442` |
 | `terminator` | 5 | `movie:218`, `movie:280`, `movie:296`, `movie:87101`, `tv:433` |
-| `naruto` | 5 | `movie:16910`, `movie:18861`, `movie:36728`, `movie:317442`, `movie:347201` |
-| `one-piece` | 4 | `tv:37854`, `movie:176983`, `movie:374205`, `movie:568012` |
-| `dragon-ball` | 5 | `tv:12697`, `tv:236994`, `movie:126963`, `movie:303857`, `movie:610150` |
+| `naruto` | 12 | `movie:16910`, `movie:18861`, `movie:36728`, `movie:317442`, `movie:347201`, `movie:16907`, `movie:20982`, `movie:17581`, `movie:50723`, `movie:75624`, `movie:118406`, `movie:699249` |
+| `one-piece` | 14 | `tv:37854`, `movie:176983`, `movie:374205`, `movie:568012`, `movie:19576`, `movie:23446`, `movie:44725`, `movie:44727`, `movie:44728`, `movie:44729`, `movie:44730`, `movie:25278`, `movie:44731`, `movie:41498` |
+| `dragon-ball` | 23 | `tv:12697`, `tv:236994`, `movie:126963`, `movie:303857`, `movie:610150`, `tv:61709`, `movie:39144`, `movie:39145`, `movie:116776`, `movie:39148`, `movie:28609`, `movie:39101`, `movie:39102`, `movie:24752`, `movie:39103`, `movie:39104`, `movie:34433`, `movie:39105`, `movie:39323`, `movie:39324`, `movie:44251`, `movie:39107`, `movie:39108` |
+| `demon-slayer` | 2 | `movie:1067282`, `movie:1216221` |
+| `attack-on-titan` | 4 | `tv:63510`, `tv:224499`, `movie:379088`, `movie:492999` |
+| `jujutsu-kaisen` | 1 | `movie:1539104` |
 | `my-hero-academia` | 3 | `movie:592350`, `movie:768744`, `movie:1159311` |
 | `bleach` | 2 | `movie:17101`, `movie:73245` |
-| `detective-conan` | 2 | `movie:374856`, `movie:566555` |
-| `evangelion` | 4 | `movie:18491`, `movie:15137`, `movie:22843`, `movie:75629` |
-| `sailor-moon` | 2 | `movie:618851`, `movie:968868` |
-| `fullmetal-alchemist` | 1 | `movie:14003` |
-| `inuyasha` | 2 | `tv:35610`, `tv:103254` |
+| `pokemon` | 13 | `movie:12599`, `movie:10991`, `movie:12600`, `movie:33875`, `movie:36218`, `movie:34065`, `movie:47292`, `movie:50087`, `tv:61295`, `movie:436931`, `movie:494407`, `movie:662708`, `tv:220150` |
+| `detective-conan` | 29 | `movie:374856`, `movie:566555`, `movie:21422`, `movie:21452`, `movie:28808`, `movie:20677`, `movie:32022`, `movie:26662`, `movie:39202`, `movie:39203`, `movie:39204`, `movie:39205`, `movie:39206`, `movie:39207`, `movie:97375`, `movie:77617`, `movie:122583`, `movie:228805`, `movie:257512`, `movie:316873`, `movie:438058`, `movie:493006`, `movie:903939`, `movie:1047041`, `movie:1209217`, `movie:1396965`, `movie:1545621`, `movie:573364`, `movie:769922` |
+| `digimon` | 14 | `tv:9302`, `tv:8991`, `tv:39980`, `tv:37851`, `tv:68099`, `tv:134843`, `movie:357400`, `movie:372752`, `movie:378106`, `movie:422347`, `movie:461758`, `movie:481760`, `movie:571265`, `movie:872976` |
+| `sword-art-online` | 1 | `tv:78204` |
+| `evangelion` | 6 | `movie:18491`, `movie:15137`, `movie:22843`, `movie:75629`, `movie:21832`, `tv:99639` |
+| `fate` | 8 | `tv:37858`, `movie:46304`, `tv:90677`, `movie:637202`, `movie:637462`, `movie:829920`, `tv:76123`, `tv:63576` |
+| `sailor-moon` | 7 | `movie:618851`, `movie:968868`, `movie:37100`, `movie:30575`, `movie:28460`, `movie:784500`, `movie:968870` |
+| `saint-seiya` | 10 | `movie:83090`, `movie:83091`, `movie:66105`, `movie:83088`, `tv:61389`, `tv:44317`, `movie:287590`, `tv:62428`, `tv:78122`, `movie:50253` |
+| `jojos-bizarre-adventure` | 1 | `tv:118443` |
+| `fullmetal-alchemist` | 2 | `movie:14003`, `movie:80518` |
+| `inuyasha` | 4 | `tv:35610`, `tv:103254`, `movie:34295`, `movie:34297` |
+| `black-clover` | 2 | `tv:97067`, `movie:1828693` |
+| `the-seven-deadly-sins` | 3 | `movie:989937`, `tv:218843`, `movie:843241` |
 | `re-zero` | 1 | `tv:65942` |
 
 ## Retraits, exclusions et corrections
@@ -672,6 +817,7 @@ Les sagas sans œuvres explicites utilisent exclusivement des collections TMDB c
 | `james-bond` | movie | 36670 | Never Say Never Again : film non EON, continuité distincte |
 | `attack-on-titan` | movie | 295830 | film live-action, pas un anime |
 | `bleach` | tv | 332002 | fiche TMDB 332002 introuvable (404) : aucun Groupe d’entraînement publié |
+| `pokemon` | movie | 137773 | origin_country US sur TMDB : animation japonaise non vérifiable |
 | `jojos-bizarre-adventure` | movie | 431572 | film live-action Takashi Miike, pas un anime |
 | `inuyasha` | movie | 1435500 | pièce de théâtre, pas un anime |
 | `tokyo-ghoul` | movie | 433945 | film live-action, pas un anime |
@@ -685,7 +831,7 @@ Les sagas sans œuvres explicites utilisent exclusivement des collections TMDB c
 - Rocky & Creed : huit titres signalés (*Manhunt in Space*, *Beyond the Moon*, *Silver Needle in the Sky*, *Crash of the Moons*, *The Gypsy Moon*, *Forbidden Moon*, *Menace from Outer Space*, *The Rocky Horror Picture Show*) sont exclus par titre en plus de l’exclusion par ID. Les neuf films publiés sont les seuls acceptés.
 - Narnia : les trois téléfilms BBC de 1988–1990 restent des `movie` TMDB ; aucune série ou épisode n’est mêlé aux six films curatés. Le nom français de la collection 420 (`Le Monde de Narnia - Saga`) est reconnu en plus du nom anglais.
 - `Alien` et `Predator` restent deux sagas distinctes ; un crossover n’est admis que par une entrée curatée, jamais par rapprochement de titres ou de studios. Le faux positif `Alien vs. Predator` dans le MCU est exclu.
-- Anime : `Attack on Titan` live-action (TMDB 295830), `Tokyo Ghoul` live-action (TMDB 433945), `BLUE LOCK – 3RD STAGE` (TMDB 1319456), `Inuyasha` pièce de théâtre (TMDB 1435500) et le film live-action JoJo (TMDB 431572) sont explicitement exclus. `Mob Psycho 100` (TMDB 1035108) reste en attente. Les dessins animés occidentaux ne sont pas classés anime.
+- Anime : `Attack on Titan` live-action (TMDB 295830), `Tokyo Ghoul` live-action (TMDB 433945), `BLUE LOCK – 3RD STAGE` (TMDB 1319456), `Inuyasha` pièce de théâtre (TMDB 1435500), le film live-action JoJo (TMDB 431572) et `movie/137773` (*Pokémon: The Mastermind of Mirage Pokémon*, `origin_country` US malgré la langue japonaise et le genre animation) sont explicitement exclus. `Mob Psycho 100` (TMDB 1035108) reste en attente. Les dessins animés occidentaux ne sont pas classés anime.
 - Justice League : la collection `468552` est retirée car elle porte le nom *Wonder Woman Collection*. Les six œuvres publiées sont curatées par ID, dont `movie:141052` utilisé comme source de la fiche.
 - Recherche et collections : aucun résultat `/search/multi` ou `/search/collection` n’est accepté comme preuve. Les noms de collections sont vérifiés en plus des IDs.
 - Collections localisées : les 62 collections curatées acceptent désormais leur nom officiel anglais **et** français observé via l’API réelle. Quatre sagas uniquement issues de collections (`saw`, `scream`, `halloween`, `the-incredibles`) n’étaient pas publiées en `fr-FR` et le sont à nouveau.
@@ -798,10 +944,10 @@ Les cas spéciaux demandés sont respectés : `20th Century Studios` et `20th Te
 
 - Commande de relance : `$env:VITE_SITE_URL='https://movix.example.test'; npm run dev -- --host 127.0.0.1 --port 5173`, puis ouvrir `http://127.0.0.1:5173/sagas`.
 - Prérequis : dépendances installées et clé TMDB locale dans `.env.local` pour la passe API réelle ; la passe « sans clé » précédente reste conservée comme contrôle de repli.
-- Données utilisées : 63 groupes et 453 œuvres affichées reconstruits depuis TMDB dans le cache `v5` ; une clé `v4` contaminée contenant *Manhunt in Space* a volontairement été ajoutée avant rechargement.
-- Résultat attendu : le filtre n’affiche aucun libellé `Anime` ; Rocky contient exactement 9 films ; Narnia contient 6 films et aucun épisode ; les téléfilms BBC restent marqués `FILM` ; les sagas cinéma, TV et anime ajoutées affichent leurs films et séries distincts ; la clé `v4` est supprimée.
-- Résultat observé : conforme. Le catalogue affiche « 44 univers » sans `Anime`, avec une bannière Star Wars « 31 films · 8 séries » après reconstruction réelle. Les fiches vérifient : Rocky & Creed « 9 films », Le Monde de Narnia « 6 films », Star Wars « 16 films · 7 séries » (passe sans clé), L’Âge de glace « 13 films · 1 série », Naruto « 5 films · 3 séries », One Piece « 4 films · 2 séries », Le Monde de Nemo « 2 films » et Saw « 10 films ». Aucun des huit titres interdits n’apparaît. Après rechargement, seules des clés `movix_saga_franchise_index_v5_*` sont présentes.
-- Captures (18 fichiers) : `tests/saga-visual/catalog-after.png`, `tests/saga-visual/catalog-full-after.png`, `tests/saga-visual/final-ice-age.png`, `tests/saga-visual/final-narnia.png`, `tests/saga-visual/final-naruto.png`, `tests/saga-visual/final-one-piece.png`, `tests/saga-visual/final-rocky.png`, `tests/saga-visual/final-star-wars.png`, `tests/saga-visual/ice-age-after.png`, `tests/saga-visual/narnia-after.png`, `tests/saga-visual/naruto-after.png`, `tests/saga-visual/rocky-after.png`, `tests/saga-visual/tmdb-finding-nemo.png`, `tests/saga-visual/tmdb-ice-age.png`, `tests/saga-visual/tmdb-movies.png`, `tests/saga-visual/tmdb-sagas-catalog.png`, `tests/saga-visual/tmdb-saw.png`, `tests/saga-visual/tmdb-tv-shows.png`.
+- Données utilisées : 63 groupes et 584 œuvres affichées reconstruits depuis TMDB dans le cache `v5` ; une clé `v4` contaminée contenant *Manhunt in Space* a volontairement été ajoutée avant la première passe de validation et supprimée ensuite.
+- Résultat attendu : le filtre n’affiche aucun libellé `Anime` ; Rocky contient exactement 9 films ; Narnia contient 6 films et aucun épisode ; les téléfilms BBC restent marqués `FILM` ; les sagas cinéma, TV et anime ajoutées affichent leurs films et séries distincts ; `movie/137773` n’apparaît pas dans Pokémon ; seules des clés `v5` restent en localStorage.
+- Résultat observé : conforme. Le catalogue affiche « 44 univers » sans `Anime`, avec une bannière Star Wars « 31 films · 8 séries » après reconstruction réelle. Les fiches vérifient : Rocky & Creed « 9 films », Le Monde de Narnia « 6 films », Star Wars « 16 films · 7 séries » (passe sans clé), L’Âge de glace « 13 films · 1 série », Le Monde de Nemo « 2 films » et Saw « 10 films ». Après la passe anime : Naruto « 12 films · 3 séries », One Piece « 14 films · 2 séries », Dragon Ball « 21 films · 6 séries », Détective Conan « 31 films · 2 séries », Digimon « 8 films · 9 séries », Fate « 4 films · 7 séries », Les Chevaliers du Zodiaque « 6 films · 6 séries » et Pokémon « 12 films · 4 séries ». Aucun des huit titres interdits n’apparaît, aucune image cassée et aucune erreur console sur ces huit fiches. Après rechargement, seules des clés `movix_saga_franchise_index_v5_*` sont présentes.
+- Captures (21 fichiers) : `tests/saga-visual/catalog-after.png`, `tests/saga-visual/catalog-full-after.png`, `tests/saga-visual/final-ice-age.png`, `tests/saga-visual/final-narnia.png`, `tests/saga-visual/final-naruto.png`, `tests/saga-visual/final-one-piece.png`, `tests/saga-visual/final-rocky.png`, `tests/saga-visual/final-star-wars.png`, `tests/saga-visual/ice-age-after.png`, `tests/saga-visual/narnia-after.png`, `tests/saga-visual/naruto-after.png`, `tests/saga-visual/rocky-after.png`, `tests/saga-visual/tmdb-detective-conan.png`, `tests/saga-visual/tmdb-dragon-ball.png`, `tests/saga-visual/tmdb-finding-nemo.png`, `tests/saga-visual/tmdb-ice-age.png`, `tests/saga-visual/tmdb-movies.png`, `tests/saga-visual/tmdb-pokemon.png`, `tests/saga-visual/tmdb-sagas-catalog.png`, `tests/saga-visual/tmdb-saw.png`, `tests/saga-visual/tmdb-tv-shows.png`.
 - Limite : aucune capture « avant » fiable n’est disponible dans ce checkout ; l’état contaminé initial dépendait d’un cache déployé distant. La clé `v4` contaminée recréée localement a servi à vérifier la purge et le rejet, pas à simuler une capture avant/après complète.
 
 ## Tests et résultats
@@ -809,12 +955,12 @@ Les cas spéciaux demandés sont respectés : `20th Century Studios` et `20th Te
 | Contrôle | Commande | Résultat |
 | --- | --- | --- |
 | Tests Sagas (première passe) | `node --test tests/sagaCatalogIntegrity.test.ts tests/sagaAssociationIntegrity.test.ts tests/sagaStudioLogoIntegrity.test.ts` | 38/38 réussis |
-| Tests Sagas (passe données affichées) | `node --test tests/studioCatalogAudit.test.ts tests/sagaStudioLogoIntegrity.test.ts tests/sagaDisplayedDataAudit.test.ts tests/sagaAssociationIntegrity.test.ts tests/sagaCatalogIntegrity.test.ts` | 57/57 réussis |
+| Tests Sagas (passe données affichées) | `node --test tests/studioCatalogAudit.test.ts tests/sagaStudioLogoIntegrity.test.ts tests/sagaDisplayedDataAudit.test.ts tests/sagaAssociationIntegrity.test.ts tests/sagaCatalogIntegrity.test.ts` | 58/58 réussis |
 | ESLint ciblé | `npx eslint src/services/studioIdentity.ts src/services/sagaStudioIdentity.ts src/services/sagaAssociation.ts src/services/sagaCatalogCore.ts src/services/sagaDiscoveryService.ts tests/studioCatalogAudit.test.ts tests/sagaDisplayedDataAudit.test.ts` | 0 erreur |
 | TypeScript | `npx tsc --noEmit -p tsconfig.app.json --pretty false` | 229 erreurs préexistantes hors périmètre ; 0 erreur dans les fichiers Sagas/Studios |
 | Build | `$env:VITE_SITE_URL='https://movix.example.test'; npm run build` | exit 0 (warnings de taille de chunk préexistants) |
 | Logos | `node tests/logo-review/generate.mjs` + captures navigateur | 3 planches, 46 logos chargés |
-| Application réelle | serveur Vite local + clé TMDB locale + cache `v5` contrôlé | catalogue, films, séries et 3 fiches saga vérifiés avec l’API réelle, cache `v4` purgé, captures archivées |
+| Application réelle | serveur Vite local + clé TMDB locale + cache `v5` contrôlé | catalogue, films, séries, 3 fiches saga initiales et 8 fiches anime vérifiés avec l’API réelle ; 584 œuvres affichées, 0 manquante, 0 image cassée, 0 erreur console ; cache `v4` purgé, captures archivées |
 
 Une clé `VITE_TMDB_API_KEY` est désormais présente uniquement dans `.env.local` (ignoré par Git). Les décomptes TMDB live, les affiches distantes et les pièces dynamiques de collections ont été validés lors de la passe réelle décrite plus haut ; aucune valeur de clé n’apparaît dans ce rapport.
 
@@ -831,7 +977,7 @@ Branche `fix/saga-displayed-data-audit` (depuis `405fd53c`) :
 - `tests/sagaCatalogIntegrity.test.ts`
 - `tests/sagaDisplayedDataAudit.test.ts`
 - `tests/studioCatalogAudit.test.ts`
-- `tests/saga-visual/*.png` (18 captures, dont le catalogue complet et les fiches finales Rocky, Narnia, Star Wars, L’Âge de glace, Naruto et One Piece)
+- `tests/saga-visual/*.png` (21 captures, dont le catalogue complet, les fiches finales Rocky, Narnia, Star Wars, L’Âge de glace, Le Monde de Nemo, Saw, Dragon Ball, Détective Conan et Pokémon, ainsi que les pages Films et Séries)
 
 Fichiers déjà portés par la PR #228 et conservés dans cette branche : `src/pages/Sagas.tsx`, `src/pages/SagaDetails.tsx`, `src/components/SagaFeaturedBanner.tsx`, `tests/sagaAssociationIntegrity.test.ts`, `tests/sagaStudioLogoIntegrity.test.ts`, `tests/logo-review/generate.mjs`, `tests/logo-review/.gitignore` et `public/logos/studios/*` (46 fichiers locaux).
 
@@ -856,6 +1002,8 @@ Fichiers déjà portés par la PR #228 et conservés dans cette branche : `src/p
 - `82e51757` — fix(saga): finaliser les œuvres vérifiées et le rapport d’audit.
 - `6f4f621d` — chore(saga): synchroniser la branche avec la base auditée.
 - `1421720c` — docs(saga): renseigner la PR finale dans le rapport.
-- `aeb32be2` — fix(saga): valider les collections TMDB en français et corriger les fiches observées (tests rouges TMDB, noms localisés des 62 collections, année du court métrage 17963, rapport et captures API réelle).
+- `aeb32be2` — fix(saga): valider les collections TMDB en français et corriger les fiches observées (tests rouges TMDB, noms localisés, année du court métrage 17963, captures API réelle).
+- `49d3c68a` — docs(saga): consigner le commit final de validation TMDB.
+- Commit de la passe anime (à venir) : tests rouges puis ajout des 131 œuvres vérifiées via l’API TMDB et exclusion explicite de `movie/137773`.
 - PR dédiée : [#229](https://github.com/yunoe7/Movix-Reborn/pull/229), base `audit/fix-saga-catalog`, en référence explicite aux PR [#228](https://github.com/yunoe7/Movix-Reborn/pull/228) et [#227](https://github.com/yunoe7/Movix-Reborn/pull/227).
 - Aucune fusion automatique ; PR #227 et PR #228 n’ont pas été modifiées ni écrasées.

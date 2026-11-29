@@ -391,3 +391,48 @@ test('TMDB réel : noms localisés des collections et années observées sont ac
   assert.ok(short, 'le court métrage TMDB 17963 doit rester publié');
   assert.equal(short!.year, 2004, 'l’année curatée doit correspondre à la fiche TMDB observée');
 });
+
+test('anime : toutes les œuvres vérifiées via l’API TMDB sont publiées', () => {
+  const expected: Record<string, Array<[number, 'movie' | 'tv']>> = {
+    'naruto': [[16907, 'movie'], [20982, 'movie'], [17581, 'movie'], [50723, 'movie'], [75624, 'movie'], [118406, 'movie'], [699249, 'movie']],
+    'one-piece': [[19576, 'movie'], [23446, 'movie'], [44725, 'movie'], [44727, 'movie'], [44728, 'movie'], [44729, 'movie'], [44730, 'movie'], [25278, 'movie'], [44731, 'movie'], [41498, 'movie']],
+    'dragon-ball': [[61709, 'tv'], [39144, 'movie'], [39145, 'movie'], [116776, 'movie'], [39148, 'movie'], [28609, 'movie'], [39101, 'movie'], [39102, 'movie'], [24752, 'movie'], [39103, 'movie'], [39104, 'movie'], [34433, 'movie'], [39105, 'movie'], [39323, 'movie'], [39324, 'movie'], [44251, 'movie'], [39107, 'movie'], [39108, 'movie']],
+    'demon-slayer': [[1067282, 'movie'], [1216221, 'movie']],
+    'attack-on-titan': [[63510, 'tv'], [224499, 'tv'], [379088, 'movie'], [492999, 'movie']],
+    'jujutsu-kaisen': [[1539104, 'movie']],
+    'pokemon': [[12599, 'movie'], [10991, 'movie'], [12600, 'movie'], [33875, 'movie'], [36218, 'movie'], [34065, 'movie'], [47292, 'movie'], [50087, 'movie'], [61295, 'tv'], [436931, 'movie'], [494407, 'movie'], [662708, 'movie'], [220150, 'tv']],
+    'detective-conan': [[21422, 'movie'], [21452, 'movie'], [28808, 'movie'], [20677, 'movie'], [32022, 'movie'], [26662, 'movie'], [39202, 'movie'], [39203, 'movie'], [39204, 'movie'], [39205, 'movie'], [39206, 'movie'], [39207, 'movie'], [97375, 'movie'], [77617, 'movie'], [122583, 'movie'], [228805, 'movie'], [257512, 'movie'], [316873, 'movie'], [438058, 'movie'], [493006, 'movie'], [903939, 'movie'], [1047041, 'movie'], [1209217, 'movie'], [1396965, 'movie'], [1545621, 'movie'], [573364, 'movie'], [769922, 'movie']],
+    'digimon': [[9302, 'tv'], [8991, 'tv'], [39980, 'tv'], [37851, 'tv'], [68099, 'tv'], [134843, 'tv'], [357400, 'movie'], [372752, 'movie'], [378106, 'movie'], [422347, 'movie'], [461758, 'movie'], [481760, 'movie'], [571265, 'movie'], [872976, 'movie']],
+    'sword-art-online': [[78204, 'tv']],
+    'evangelion': [[21832, 'movie'], [99639, 'tv']],
+    'fate': [[37858, 'tv'], [46304, 'movie'], [90677, 'tv'], [637202, 'movie'], [637462, 'movie'], [829920, 'movie'], [76123, 'tv'], [63576, 'tv']],
+    'sailor-moon': [[37100, 'movie'], [30575, 'movie'], [28460, 'movie'], [784500, 'movie'], [968870, 'movie']],
+    'saint-seiya': [[83090, 'movie'], [83091, 'movie'], [66105, 'movie'], [83088, 'movie'], [61389, 'tv'], [44317, 'tv'], [287590, 'movie'], [62428, 'tv'], [78122, 'tv'], [50253, 'movie']],
+    'jojos-bizarre-adventure': [[118443, 'tv']],
+    'fullmetal-alchemist': [[80518, 'movie']],
+    'inuyasha': [[34295, 'movie'], [34297, 'movie']],
+    'black-clover': [[97067, 'tv'], [1828693, 'movie']],
+    'the-seven-deadly-sins': [[989937, 'movie'], [218843, 'tv'], [843241, 'movie']],
+  };
+  for (const [slug, works] of Object.entries(expected)) {
+    const definition = VERIFIED_SAGA_DEFINITIONS.find((entry) => entry.slug === slug);
+    assert.ok(definition, `${slug}: saga absente`);
+    for (const [id, mediaType] of works) {
+      assert.ok(
+        definition!.members.some((member) => member.id === id && member.media_type === mediaType),
+        `${slug}: œuvre vérifiée via TMDB ${mediaType}:${id} manquante`,
+      );
+    }
+  }
+  for (const slug of ['digimon', 'fate', 'saint-seiya']) {
+    const definition = VERIFIED_SAGA_DEFINITIONS.find((entry) => entry.slug === slug);
+    assert.ok(definition, `${slug}: saga absente`);
+    assert.ok(definition!.allowedMediaTypes.includes('movie'), `${slug}: les films animés vérifiés doivent être autorisés`);
+  }
+  // TMDB 137773 a la langue japonaise et le genre animation, mais origin_country
+  // « US » : ce n’est pas une animation japonaise vérifiable comme anime.
+  const pokemon = VERIFIED_SAGA_DEFINITIONS.find((entry) => entry.slug === 'pokemon');
+  assert.ok(pokemon);
+  assert.equal(pokemon!.members.some((member) => member.id === 137773), false);
+  assert.ok(pokemon!.exclusions.some((entry) => entry.id === 137773 && entry.media_type === 'movie'));
+});
