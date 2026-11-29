@@ -2,6 +2,25 @@
    atmosphere and the published graphics engine. Decorative only: no hit
    testing, no DOM listeners, and no assets fetched at runtime. */
 
+/* Extra foreground accents: a restrained light garland at Christmas and
+   cold peripheral shadows at Halloween. Kept behind the dedicated layers. */
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) .sg-root {
+  background-image:
+    radial-gradient(circle, rgba(255, 220, 130, .95) 0 2px, rgba(255, 196, 96, .24) 3px, transparent 7px),
+    radial-gradient(circle, rgba(164, 222, 255, .9) 0 2px, rgba(164, 222, 255, .2) 3px, transparent 7px),
+    radial-gradient(circle, rgba(255, 132, 132, .9) 0 2px, rgba(255, 132, 132, .2) 3px, transparent 7px),
+    linear-gradient(180deg, rgba(24, 39, 43, .32), transparent 42px);
+  background-repeat: repeat-x, repeat-x, repeat-x, no-repeat;
+  background-size: 112px 42px, 112px 42px, 112px 42px, 100% 42px;
+  background-position: 0 13px, 37px 13px, 74px 13px, top;
+}
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) .sg-root {
+  background-image:
+    radial-gradient(ellipse at 0% 50%, rgba(80, 52, 112, .16), transparent 42%),
+    radial-gradient(ellipse at 100% 52%, rgba(139, 58, 34, .13), transparent 40%),
+    linear-gradient(180deg, rgba(10, 7, 17, .08), transparent 28%, transparent 70%, rgba(7, 5, 12, .12));
+}
+
 .sg-root::before,
 .sg-root::after {
   content: "";
