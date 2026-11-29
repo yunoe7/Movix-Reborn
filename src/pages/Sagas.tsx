@@ -7,6 +7,19 @@ import { fetchSagaCatalog, getSagaCounts, SAGA_CATEGORY_META, type SagaCategory,
 
 const TMDB_IMAGE = 'https://image.tmdb.org/t/p/';
 
+const STUDIO_LOGOS: Array<{ match: string[]; src: string }> = [
+  { match: ['marvel'], src: '/platforms/logos/marvel-studios.svg' },
+  { match: ['dc'], src: '/platforms/logos/dc-comics.svg' },
+  { match: ['warner'], src: '/platforms/logos/warner-bros.svg' },
+  { match: ['disney'], src: '/platforms/logos/disney-plus.svg' },
+  { match: ['paramount'], src: '/platforms/logos/paramount-plus.svg' },
+];
+
+const getStudioLogo = (studio: string): string | undefined => {
+  const name = studio.toLocaleLowerCase();
+  return STUDIO_LOGOS.find((entry) => entry.match.some((match) => name.includes(match)))?.src;
+};
+
 const imageUrl = (path: string | null | undefined, size = 'w500'): string | undefined =>
   path ? TMDB_IMAGE + size + path : undefined;
 
@@ -280,11 +293,17 @@ const Sagas: React.FC = () => {
                   <button type="button" onClick={() => setActiveStudio('all')} className={'flex min-h-[58px] items-center justify-center rounded-xl border px-3 text-center text-xs font-extrabold transition ' + (activeStudio === 'all' ? 'border-emerald-300/40 bg-emerald-400/10 text-emerald-100' : 'border-white/[0.08] bg-[#101b15] text-slate-300 hover:border-white/20 hover:text-white')}>
                     {t('sagas.allStudios', 'Tous les univers')}
                   </button>
-                  {studios.map((studio) => (
-                    <button key={studio} type="button" onClick={() => setActiveStudio(studio)} className={'flex min-h-[58px] items-center justify-center rounded-xl border px-3 text-center text-xs font-extrabold transition ' + (activeStudio === studio ? 'border-emerald-300/40 bg-emerald-400/10 text-emerald-100' : 'border-white/[0.08] bg-[#101b15] text-slate-300 hover:border-white/20 hover:text-white')}>
-                      {studio}
-                    </button>
-                  ))}
+                  {studios.map((studio) => {
+                    const logo = getStudioLogo(studio);
+                    return (
+                      <button key={studio} type="button" onClick={() => setActiveStudio(studio)} className={'flex min-h-[76px] flex-col items-center justify-center gap-2 rounded-xl border px-3 py-3 text-center transition ' + (activeStudio === studio ? 'border-emerald-300/40 bg-emerald-400/10 text-emerald-100 shadow-[0_0_24px_rgba(16,185,129,.08)]' : 'border-white/[0.08] bg-[linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.012))] text-slate-300 hover:border-white/20 hover:bg-white/[0.045] hover:text-white')}>
+                        <span className="flex h-8 w-full items-center justify-center">
+                          {logo ? <img src={logo} alt="" loading="lazy" className="max-h-8 max-w-[112px] object-contain opacity-90" /> : <span className="line-clamp-1 text-sm font-black tracking-wide">{studio}</span>}
+                        </span>
+                        <span className="text-[11px] font-semibold text-slate-400">{studio}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </section>
             )}
