@@ -1,8 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Clapperboard } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { getSagaCounts, type SagaGroup } from '../services/sagaDiscoveryService';
+import { getDailySagaRotation, getSagaCounts, type SagaGroup } from '../services/sagaDiscoveryService';
 
 const TMDB_IMAGE = 'https://image.tmdb.org/t/p/';
 
@@ -15,11 +15,33 @@ interface SagaFeaturedBannerProps {
 
 const SagaFeaturedBanner: React.FC<SagaFeaturedBannerProps> = ({ groups }) => {
   const { t } = useTranslation();
-  const featuredGroups = useMemo(
-    () => groups.filter((group) => group.featured).concat(groups.filter((group) => !group.featured)).slice(0, 20),
-    [groups],
-  );
+  // Une fenêtre de 24 h UTC donne la même saga du jour à tous les visiteurs.
+  const [rotationDay, setRotationDay] = useState(() => Math.floor(Date.now() / 86_400_000));
   const [activeIndex, setActiveIndex] = useState(0);
+  const featuredGroups = useMemo(
+    () => getDailySagaRotation(groups, rotationDay * 86_400_000),
+    [groups, rotationDay],
+  );
+
+  useEffect(() => {
+    const refreshDay = () => {
+      const currentDay = Math.floor(Date.now() / 86_400_000);
+      setRotationDay((previous) => previous === currentDay ? previous : currentDay);
+    };
+    const intervalId = window.setInterval(refreshDay, 60_000);
+    window.addEventListener('focus', refreshDay);
+    document.addEventListener('visibilitychange', refreshDay);
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener('focus', refreshDay);
+      document.removeEventListener('visibilitychange', refreshDay);
+    };
+  }, []);
+
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [rotationDay]);
+
   const featured = featuredGroups.length > 0 ? featuredGroups[activeIndex % featuredGroups.length] : null;
 
   if (!featured) return null;
