@@ -796,7 +796,7 @@ const EmblaCarousel: React.FC<EmblaCarouselProps> = ({
             >
               {limitedItems.map((item, index) => {
                 const itemId = `carousel-${item.id}-${item.media_type}`;
-                const detailPath = item.media_type === 'collection' ? `/collection/${item.id}` : `/${item.media_type}/${encodeId(item.id)}`;
+                const detailPath = item.media_type === 'collection' ? `/sagas/collection-${item.id}` : `/${item.media_type}/${encodeId(item.id)}`;
                 const initialStarred = starredItems.has(`${item.media_type}-${item.id}`);
 
                 // Lookup mémoïsé : progressMap pré-calculée 1× par changement
