@@ -65,19 +65,21 @@ test('Rocky & Creed : un cache contaminé est rejeté même s’il cite une coll
 });
 
 test('cache : la clé du catalogue est versionnée après correction des associations', () => {
-  const key = String((core as Record<string, unknown>).SAGA_CATALOG_CACHE_KEY || '');
+  const key = String((core as Record<string, unknown>).SAGA_CATALOG_CACHE_PREFIX || '');
   assert.match(key, /_v[5-9]_/, 'les anciens caches v4 doivent être abandonnés');
 });
 
-test('Narnia : aucune série ou épisode n’est publié comme film', () => {
+test('Narnia : les téléfilms BBC restent des films TMDB et non des épisodes', () => {
   const narnia = VERIFIED_SAGA_DEFINITIONS.find((definition) => definition.slug === 'narnia');
   assert.ok(narnia, 'Narnia doit être corrigé puis publié');
-  for (const member of narnia!.members) {
-    assert.equal(member.media_type === 'movie' && /episode|série|tv/i.test(member.title), false, `${member.title}: type incorrect`);
-    assert.ok(member.evidence.length > 0, `${member.title}: preuve d’appartenance manquante`);
-  }
   assert.equal(narnia!.allowedMediaTypes.includes('movie'), true);
-  assert.equal(narnia!.allowedMediaTypes.includes('tv'), true, 'les adaptations télévisées doivent pouvoir être classées série');
+  for (const member of narnia!.members) {
+    assert.equal(member.media_type, 'movie', `${member.title}: TMDB classe cette adaptation comme film/téléfilm`);
+    assert.ok(member.evidence.length > 0, `${member.title}: preuve d’appartenance manquante`);
+    if ([925380, 693737, 903676].includes(member.id)) {
+      assert.match(member.evidence, /téléfilm|TV Movie|BBC/i, `${member.title}: téléfilm BBC non identifié comme tel`);
+    }
+  }
 });
 
 test('affiches : une affiche manquante ne prend jamais celle d’une autre œuvre', () => {

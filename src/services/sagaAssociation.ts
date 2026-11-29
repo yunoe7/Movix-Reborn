@@ -120,11 +120,13 @@ export type SagaValidationResult = {
 export function validateSagaGroup(
   definition: SagaAssociationDefinition,
   group: SagaGroup,
+  options: { trustCollectionParts?: boolean } = {},
 ): SagaValidationResult {
   const accepted: SagaMediaItem[] = [];
   const rejected: SagaMediaItem[] = [];
   const seen = new Set<string>();
-  const fromTrustedCollection = definition.trustCollectionParts
+  const trustCollectionParts = options.trustCollectionParts ?? definition.trustCollectionParts;
+  const fromTrustedCollection = trustCollectionParts
     && group.collectionIds.some((id) => definition.collectionIds.includes(id));
   group.items.forEach((item) => {
     const member = resolveSagaWork(definition, item, item.media_type);
@@ -379,8 +381,18 @@ export const VERIFIED_SAGA_DEFINITIONS: SagaAssociationDefinition[] = [
     slug: 'rocky', name: 'Rocky & Creed',
     description: 'Les combats et les héritiers de la saga Rocky.',
     collectionIds: [1575, 553717], collectionNames: ['Rocky Collection', 'Creed Collection'],
-    works: [[1366, 'movie', 'Rocky', 1976], [1367, 'movie', 'Rocky II', 1979], [312221, 'movie', 'Creed', 2015]],
-    evidence: 'TMDB collections officielles 1575 et 553717', source: collectionUrl(1575, 'rocky-collection'),
+    excludedTitles: [
+      'Manhunt in Space', 'Beyond the Moon', 'Silver Needle in the Sky', 'Crash of the Moons',
+      'The Gypsy Moon', 'Forbidden Moon', 'Menace from Outer Space', 'The Rocky Horror Picture Show',
+    ],
+    works: [
+      [1366, 'movie', 'Rocky', 1976], [1367, 'movie', 'Rocky II', 1979],
+      [1371, 'movie', 'Rocky III', 1982], [1374, 'movie', 'Rocky IV', 1985],
+      [1375, 'movie', 'Rocky V', 1990], [1246, 'movie', 'Rocky Balboa', 2006],
+      [312221, 'movie', 'Creed', 2015], [480530, 'movie', 'Creed II', 2018],
+      [677179, 'movie', 'Creed III', 2023],
+    ],
+    evidence: 'TMDB collections officielles 1575 (6 films Rocky) et 553717 (3 films Creed)', source: collectionUrl(1575, 'rocky-collection'),
     continuity: 'continuité Rocky/Creed', category: 'action', studios: ['Metro-Goldwyn-Mayer'],
   }),
   define({
@@ -841,6 +853,24 @@ export const VERIFIED_SAGA_DEFINITIONS: SagaAssociationDefinition[] = [
     ],
     evidence: 'TMDB films 532321 et 566451 : animation japonaise', source: workUrl('movie', 532321),
     continuity: 'univers Re:Zero', category: 'anime', studios: ['Anime', 'White Fox'],
+  }),
+  define({
+    slug: 'narnia', name: 'Le Monde de Narnia', officialName: 'The Chronicles of Narnia',
+    description: 'Les adaptations cinématographiques et télévisées des Chroniques de Narnia.',
+    collectionIds: [420, 925022],
+    collectionNames: ['The Chronicles of Narnia Collection', 'The Chronicles of Narnia BBC Collection'],
+    excludedTitles: ['The Lion, the Witch and the Wardrobe (1979)'],
+    works: [
+      [411, 'movie', 'The Chronicles of Narnia: The Lion, the Witch and the Wardrobe', 2005, 'adaptations cinéma Walden Media', 'TMDB film 411, collection officielle 420'],
+      [2454, 'movie', 'The Chronicles of Narnia: Prince Caspian', 2008, 'adaptations cinéma Walden Media', 'TMDB film 2454, collection officielle 420'],
+      [10140, 'movie', 'The Chronicles of Narnia: The Voyage of the Dawn Treader', 2010, 'adaptations cinéma Walden Media', 'TMDB film 10140, collection officielle 420'],
+      [925380, 'movie', 'The Chronicles of Narnia: The Lion, the Witch & the Wardrobe', 1988, 'adaptations BBC en téléfilms', 'TMDB film 925380, collection BBC 925022 : téléfilm, pas un épisode'],
+      [693737, 'movie', 'Narnia: Prince Caspian & The Voyage of the Dawn Treader', 1989, 'adaptations BBC en téléfilms', 'TMDB film 693737, collection BBC 925022 : téléfilm, pas un épisode'],
+      [903676, 'movie', 'The Chronicles of Narnia: The Silver Chair', 1990, 'adaptations BBC en téléfilms', 'TMDB film 903676, collection BBC 925022 : téléfilm, pas un épisode'],
+    ],
+    evidence: 'TMDB collections officielles 420 et 925022', source: collectionUrl(420, 'the-chronicles-of-narnia-collection'),
+    continuity: 'adaptations des romans de C. S. Lewis', category: 'fantasy',
+    studios: ['Disney', 'Walden Media'],
   }),
 ];
 

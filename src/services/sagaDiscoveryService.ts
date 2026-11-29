@@ -2,7 +2,8 @@ import axios from 'axios';
 import { getTmdbLanguage } from '../i18n';
 import {
   ANIME_SEARCH_SEEDS, COLLECTION_SEEDS, FRANCHISE_SEARCH_SEEDS,
-  asNumber, isAnimeResult, isValidCachedCatalog, mergeMediaItems, normalizeMedia,
+  SAGA_CATALOG_CACHE_PREFIX, asNumber, isAnimeResult, isLegacySagaCacheKey,
+  isValidCachedCatalog, mergeMediaItems, normalizeMedia,
   mediaReleaseSort, updateGroupArtwork, type SagaGroup, type SagaMediaItem,
 } from './sagaCatalogCore.ts';
 import {
@@ -22,7 +23,7 @@ export type { SagaCategory, SagaGroup, SagaMediaItem, SagaOrder } from './sagaCa
 
 const TMDB_API = 'https://api.themoviedb.org/3';
 const TMDB_API_KEY = import.meta.env.VITE_TMDB_API_KEY || '';
-const CACHE_KEY = 'movix_saga_franchise_index_v4_' + getTmdbLanguage().toLowerCase();
+const CACHE_KEY = SAGA_CATALOG_CACHE_PREFIX + getTmdbLanguage().toLowerCase();
 const POSTER_CACHE_KEY = CACHE_KEY + '_poster_artwork';
 const CACHE_TTL_MS = 12 * 60 * 60 * 1000;
 const REQUEST_TIMEOUT_MS = 10000;
@@ -54,7 +55,19 @@ async function mapWithConcurrency<T, R>(
   return results;
 }
 
+function clearLegacySagaCaches(): void {
+  try {
+    for (let index = localStorage.length - 1; index >= 0; index--) {
+      const key = localStorage.key(index);
+      if (key && isLegacySagaCacheKey(key)) localStorage.removeItem(key);
+    }
+  } catch {
+    // Le nettoyage est facultatif : la clé versionnée suffit à ignorer l'ancien cache.
+  }
+}
+
 function safeReadCache(cacheKey: string): SagaGroup[] | null {
+  clearLegacySagaCaches();
   try {
     const raw = localStorage.getItem(cacheKey);
     if (!raw) return null;
@@ -66,7 +79,8 @@ function safeReadCache(cacheKey: string): SagaGroup[] | null {
     for (const candidate of parsed.groups) {
       const definition = DEFINITIONS_BY_SLUG.get((candidate as { slug?: string }).slug || '');
       if (!definition) return null;
-      const result = validateSagaGroup(definition, candidate as SagaGroup);
+      // Le cache ne peut jamais réintroduire une pièce de collection non curatée.
+      const result = validateSagaGroup(definition, candidate as SagaGroup, { trustCollectionParts: false });
       if (result.rejected.length > 0) return null;
       validated.push({ ...(candidate as SagaGroup), items: result.accepted });
     }
