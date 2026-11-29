@@ -402,12 +402,12 @@ const Header: React.FC = () => {
           ses icônes forment la première ligne du panneau, la croix comprise.
           La zone qui défile commence sous lui, il peut donc garder ses
           clics. */}
-      <header data-site-header className="!fixed inset-x-0 top-0 w-full z-[11000] transition-all duration-300">
+      <header data-site-header className={`!fixed inset-x-0 top-0 w-full z-[11000] border-b-0 shadow-none outline-none transition-all duration-300 ${isSagasPage ? "bg-[#07100c]" : ""}`}>
         {/* Panneau mobile ouvert : le dégradé s'efface, sinon il assombrit le
             haut du panneau. Il se retire de bas en haut : il remonte hors de
             l'écran en s'effaçant, sans être écrasé, et redescend par le même
             chemin à la fermeture (transform et opacity seulement : composité). */}
-        <div className={`absolute inset-0 pointer-events-none z-0 ${isSagasPage ? 'bg-gradient-to-b from-[#07100c]/95 via-[#07100c]/75 to-transparent' : 'bg-gradient-to-b from-black/90 via-black/70 to-transparent'} [will-change:opacity,transform] transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-opacity motion-reduce:!translate-y-0 ${pauseDecor ? 'max-lg:!opacity-0 max-lg:-translate-y-full' : ''}`} aria-hidden="true" />
+        <div className={`absolute inset-0 pointer-events-none z-0 ${isSagasPage ? 'bg-[#07100c]' : 'bg-gradient-to-b from-black/90 via-black/70 to-transparent'} [will-change:opacity,transform] transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-opacity motion-reduce:!translate-y-0 ${pauseDecor ? 'max-lg:!opacity-0 max-lg:-translate-y-full' : ''}`} aria-hidden="true" />
         {/* Même grille que le cadre du HeroSlider : 100vw comme `body`
             (index.css), 1920 px au plus, marges px-3 / sm:px-6 / md:px-12 /
             lg:px-20. Le logo et le profil tombent sur ses bords. 100vw et non
