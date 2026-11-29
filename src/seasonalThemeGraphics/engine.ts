@@ -160,7 +160,9 @@ export class SeasonalGraphicsEngine {
     this.clearVisuals();
     const root = document.documentElement;
     const active = snapshot.active;
-    const override = active || snapshot.reason === 'emergency';
+    // Une révision publiée fait autorité même lorsqu'aucune décoration n'est active :
+    // les préférences locales ne doivent pas rallumer un thème désactivé par l'admin.
+    const override = snapshot.revision !== null || snapshot.reason === 'emergency';
     root.dataset.seasonalGraphics = override ? (active ? 'active' : 'emergency') : 'inactive';
 
     if (!active) {
