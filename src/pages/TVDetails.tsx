@@ -1903,7 +1903,7 @@ const TVDetails: React.FC = () => {
             transition={{ duration: 0.15 }}
           >
             <div className={episodeView === 'grid'
-              ? "mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6"
+              ? "mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5"
               : "mb-6 flex flex-col gap-2"}>
               {visibleEpisodes.map((ep: any, index: number) => {
                   const episodeKey = `s${selectedSeason}e${ep.episode_number}`;
@@ -2228,7 +2228,7 @@ const TVDetails: React.FC = () => {
     : null;
   const measuredDetailsWidth = Math.max(1, detailsMediaSlot.width);
   const gridCardWidth = (columns: number) => Math.max(1, (measuredDetailsWidth - 12 * (columns - 1)) / columns);
-  const episodeGridColumns = viewportWidth < 640 ? 2 : viewportWidth < 768 ? 3 : viewportWidth < 1280 ? 4 : 6;
+  const episodeGridColumns = viewportWidth < 640 ? 2 : viewportWidth < 1024 ? 3 : viewportWidth < 1536 ? 4 : 5;
   const episodeCardCssWidth = gridCardWidth(episodeGridColumns);
 
   return (
