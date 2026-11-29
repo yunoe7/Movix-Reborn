@@ -117,6 +117,7 @@ const SagaFeaturedBanner: React.FC<SagaFeaturedBannerProps> = ({ groups }) => {
           <div className="pointer-events-none absolute inset-8 rounded-full bg-blue-500/15 blur-3xl" />
           {featured.items.slice(1, 7).map((item, index) => {
             const offset = index - 2.5;
+            const poster = pickSagaPoster(item, featured.poster_path);
             return (
               <div
                 key={item.media_type + '-' + item.id}
@@ -127,8 +128,8 @@ const SagaFeaturedBanner: React.FC<SagaFeaturedBannerProps> = ({ groups }) => {
                   zIndex: index + 1,
                 }}
               >
-                {(item.poster_path || featured.poster_path) && (
-                  <img src={imageUrl(item.poster_path || featured.poster_path, 'w342')} alt="" loading="lazy" className="h-full w-full object-cover" />
+                {poster && (
+                  <img src={imageUrl(poster, 'w342')} alt="" loading="lazy" className="h-full w-full object-cover" />
                 )}
                 <span className="absolute right-1.5 top-1.5 rounded-full bg-emerald-400 px-1.5 py-0.5 text-[9px] font-black text-[#06130d]">{index + 1}</span>
               </div>
