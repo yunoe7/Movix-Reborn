@@ -378,6 +378,7 @@ const Home: React.FC = () => {
   // allumé ou non.
   const showHalloweenRow = isHalloweenSeason();
   const [loading, setLoading] = useState(true);
+  const [homeLoadError, setHomeLoadError] = useState(false);
   const [heroItems, setHeroItems] = useState<Media[]>([]);
   const [trending, setTrending] = useState<Media[]>([]);
   const [popularMovies, setPopularMovies] = useState<Media[]>([]);
@@ -458,6 +459,7 @@ const Home: React.FC = () => {
 
     try {
       setLoading(true);
+      setHomeLoadError(false);
 
       // Check for cached data first — localStorage pour survivre aux F5/nouveaux onglets (perf)
       const homeCacheKeys = getHomeCacheKeys(tmdbLanguage);
@@ -615,6 +617,7 @@ const Home: React.FC = () => {
             console.warn('Unable to restore stale Movix home cache.', cacheError);
           }
         }
+        setHomeLoadError(true);
         setLoading(false);
         return;
       }
@@ -750,6 +753,7 @@ const Home: React.FC = () => {
         console.log('Data fetching canceled:', error.message);
       } else {
         console.error('Error fetching data:', error);
+        setHomeLoadError(true);
       }
     } finally {
       if (fetchControllerRef.current === controller) setLoading(false);
@@ -1285,6 +1289,24 @@ const Home: React.FC = () => {
         className="w-full overflow-hidden content-wrapper relative z-10"
       >
         <style dangerouslySetInnerHTML={{ __html: homeStyles }} />
+        {homeLoadError && heroItems.length === 0 && trending.length === 0 && categories.length === 0 && (
+          <div role="alert" className="mx-auto flex min-h-[38vh] w-full max-w-3xl flex-col items-center justify-center gap-4 px-6 text-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-white/65">
+              <Info className="h-6 w-6" aria-hidden="true" />
+            </div>
+            <div className="space-y-2">
+              <h1 className="text-xl font-semibold text-white">{t('home.loadErrorTitle', 'Impossible de charger Movix')}</h1>
+              <p className="max-w-md text-sm leading-6 text-white/60">{t('home.loadErrorDescription', 'Le catalogue est momentanément indisponible. Vérifie ta connexion puis réessaie.')}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => { void fetchData(); }}
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-red-400/40 bg-red-500/15 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:border-red-300/60 hover:bg-red-500/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+            >
+              {t('common.retry', 'Réessayer')}
+            </button>
+          </div>
+        )}
         {loading ? (
           <motion.div
             initial={{ opacity: 0 }}
