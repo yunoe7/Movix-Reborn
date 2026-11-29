@@ -185,3 +185,41 @@
 }
 
 
+
+
+/* Match Halloween's motion budget: the theme remains visible when background
+   animation is disabled, but expensive full-screen movement and the sleigh's
+   particle canvas are omitted by the component. */
+html[data-no-bg-anim] .mx-xmas-snow,
+html[data-no-bg-anim] .mx-xmas-light-string span,
+html[data-no-bg-anim] .mx-xmas-ornament,
+html[data-no-bg-anim] .mx-xmas-sparkle {
+  animation: none !important;
+  will-change: auto;
+}
+html[data-no-bg-anim] .mx-xmas-sleigh-flight { display: none !important; }
+
+/* TV and reduced-motion fallbacks are static, with no background RAF work. */
+html.tv-mode .mx-xmas-snow,
+html.tv-mode .mx-xmas-light-string span,
+html.tv-mode .mx-xmas-ornament,
+html.tv-mode .mx-xmas-sparkle {
+  animation: none !important;
+  will-change: auto;
+}
+html.tv-mode .mx-xmas-sleigh-flight { display: none !important; }
+
+@media (max-width: 1023px), (pointer: coarse) {
+  /* Keep a quiet two-depth snowfall; the front blur layer is costly on phones. */
+  .mx-xmas-snow-front { display: none; }
+  .mx-xmas-snow-back { animation-duration: 58s; }
+  .mx-xmas-snow-mid { animation-duration: 42s; }
+  .mx-xmas-sleigh-flight { display: none !important; }
+  .mx-xmas-light-string span,
+  .mx-xmas-ornament,
+  .mx-xmas-sparkle { animation-duration: 0s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mx-xmas-snow { animation: none !important; will-change: auto; }
+  .mx-xmas-sleigh-flight { display: none !important; }
+}
