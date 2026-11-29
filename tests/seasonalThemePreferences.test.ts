@@ -13,15 +13,12 @@ test('les préférences saisonnières sont exclusives et gardent un repli mémoi
   const windowTarget = new EventTarget();
   const events: string[] = [];
   const originalWindow = (globalThis as typeof globalThis & { window?: EventTarget }).window;
+  windowTarget.addEventListener('movix:halloween-theme-changed', () => events.push('movix:halloween-theme-changed'));
+  windowTarget.addEventListener('movix:christmas-theme-changed', () => events.push('movix:christmas-theme-changed'));
 
   Object.defineProperty(globalThis, 'window', {
     configurable: true,
-    value: Object.assign(windowTarget, {
-      dispatchEvent(event: Event) {
-        events.push(event.type);
-        return windowTarget.dispatchEvent(event);
-      },
-    }),
+    value: windowTarget,
   });
 
   const module: { exports: Record<string, unknown> } = { exports: {} };
