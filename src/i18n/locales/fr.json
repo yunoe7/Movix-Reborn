@@ -10154,6 +10154,10 @@
       "comedy": "Sagas comiques",
       "anime": "Anime & mangas"
     },
-    "viewCollection": "Voir la saga"
+    "viewCollection": "Voir la saga",
+    "inSaga": "dans la saga",
+    "exploreAll": "Explorer les sagas",
+    "marathonDescription": "À enchaîner dans l’ordre — tous les volets réunis pour un marathon sans se poser de questions.",
+    "openFeatured": "Ouvrir {{name}}"
   }
 }
