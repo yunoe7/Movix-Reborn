@@ -29,9 +29,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Test seasonal graphics and route integration
-        run: node --test tests/seasonalThemeGraphics.test.ts tests/seasonalThemeIntegration.test.ts tests/seasonalThemePreferences.test.ts
+        run: node --test tests/seasonalThemeGraphics.test.ts tests/seasonalThemeIntegration.test.ts tests/seasonalThemePreferences.test.ts tests/seasonalThemeAdmin.test.ts
       - name: Lint seasonal graphics engine
-        run: npx eslint src/seasonalThemeGraphics src/routing/seasonalScope.ts src/hooks/useHalloweenTheme.ts src/hooks/useChristmasTheme.ts src/hooks/seasonalThemePreference.ts tests/seasonalThemeGraphics.test.ts tests/seasonalThemeIntegration.test.ts tests/seasonalThemePreferences.test.ts
+        run: npx eslint src/seasonalThemeGraphics src/routing/seasonalScope.ts src/hooks/useHalloweenTheme.ts src/hooks/useChristmasTheme.ts src/hooks/seasonalThemePreference.ts src/components/SeasonalThemeAdminControls.tsx src/components/ProfileMenu.tsx src/components/adminDecor/seasonalThemeForm.ts tests/seasonalThemeGraphics.test.ts tests/seasonalThemeIntegration.test.ts tests/seasonalThemePreferences.test.ts tests/seasonalThemeAdmin.test.ts
       - name: Lint new VidRift integration components
         run: npx eslint src/components/VidRiftPlayer.tsx src/pages/AnimeRedirect.tsx
       - name: Lint Watch Party integration

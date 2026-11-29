@@ -83,11 +83,6 @@ export const SeasonalGraphicsProvider = ({ children, resolve = resolveSeasonalTh
   ))?.startsWith('christmas') ? 'christmas'
     : state.decorations.some((id) => id.startsWith('halloween.')) ? 'halloween' : null;
 
-  // Le moteur remplace l'atmosphère historique seulement lorsqu'il apporte
-  // une vraie décoration graphique. Une publication typographique seule ne
-  // doit pas couper les cadres, textures et ornements historiques.
-  const hasPublishedGraphics = state.decorations.some((id) => !id.endsWith('.typography'));
-
   useEffect(() => {
     // Le moteur prend la main sur le décor, mais les feuilles CSS détaillées
     // restent les mêmes que celles de l'atmosphère historique. Les charger
@@ -101,8 +96,11 @@ export const SeasonalGraphicsProvider = ({ children, resolve = resolveSeasonalTh
 
   const value = useMemo<SeasonalGraphicsContextValue>(() => ({
     state,
-    suppressLegacy: mode !== 'none' && (state.emergency || (state.active && hasPublishedGraphics)),
-  }), [state, mode, hasPublishedGraphics]);
+    // Une configuration publiée est l'autorité globale, même si elle ne publie
+    // que la typographie ou désactive toutes les ambiances : aucun choix local
+    // ne doit afficher une saison différente de celle décidée par l'administration.
+    suppressLegacy: mode !== 'none' && (state.override || state.emergency),
+  }), [state, mode]);
 
   return (
     <SeasonalGraphicsContext.Provider value={value}>

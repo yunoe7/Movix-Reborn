@@ -8,6 +8,7 @@ import {
   SEASONAL_THEME_TYPOGRAPHY_CATEGORIES,
   type SeasonalThemeConfig,
   type SeasonalThemeStatus,
+  type SeasonalThemeTheme,
   type SeasonalThemeTypographySetting,
 } from '../../services/seasonalThemeAdminService';
 
@@ -75,6 +76,24 @@ export function sameSeasonalThemeConfig(a: unknown, b: unknown): boolean {
 
 export function cloneSeasonalThemeConfig(config: SeasonalThemeConfig): SeasonalThemeConfig {
   return clone(config);
+}
+
+/**
+ * Activation immédiate du preset saisonnier complet depuis le menu profil.
+ * Les réglages de Décoratif (options, priorités, plateformes, capacités et typo)
+ * sont conservés ; seules les décorations sont activées et la programmation
+ * calendaire est contournée pour cette activation manuelle.
+ */
+export function activateSeasonalThemePreset(theme: SeasonalThemeTheme): SeasonalThemeTheme {
+  return {
+    ...clone(theme),
+    enabled: true,
+    windows: [],
+    decorations: theme.decorations.map((decoration) => ({
+      ...clone(decoration),
+      enabled: true,
+    })),
+  };
 }
 
 function changed(a: unknown, b: unknown): boolean {

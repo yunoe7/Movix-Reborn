@@ -10098,6 +10098,8 @@
     "halloween": "Mode Halloween",
     "halloweenDescription": "Brume, chauves-souris et citrouilles",
     "christmas": "Mode Noël",
-    "christmasDescription": "Neige, guirlandes et lumières chaudes"
+    "christmasDescription": "Neige, guirlandes et lumières chaudes",
+    "enabledGlobally": "{{theme}} activé sur le site",
+    "disabledGlobally": "{{theme}} désactivé sur le site"
   }
 }

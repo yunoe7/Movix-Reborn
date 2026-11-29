@@ -91,6 +91,8 @@ export class SeasonalGraphicsEngine {
   private destroyed = false;
   private started = false;
   private hidden = false;
+  private lastAppliedSignature: string | null = null;
+  private resizeFrame: number | null = null;
 
   constructor(options: SeasonalGraphicsEngineOptions) {
     this.root = options.root;
@@ -128,6 +130,7 @@ export class SeasonalGraphicsEngine {
     window.addEventListener('focus', this.onFocus);
     window.addEventListener('resize', this.onResize);
     window.addEventListener('online', this.onFocus);
+    window.addEventListener('movix:seasonal-theme-published', this.onFocus);
     this.refreshTimer = setInterval(() => {
       if (!this.hidden) void this.refresh();
     }, this.refreshMs);
@@ -157,15 +160,34 @@ export class SeasonalGraphicsEngine {
   }
 
   private apply(snapshot: SeasonalGraphicsSnapshot): void {
+    // Le resolver renvoie aussi resolvedAt à chaque lecture : on l'ignore.
+    // Une révision et un contenu identiques ne doivent pas reconstruire les
+    // couches DOM, réinitialiser le canvas ni relancer la typographie.
+    const signature = JSON.stringify([
+      snapshot.active,
+      snapshot.reason,
+      snapshot.revision,
+      snapshot.emergency,
+      snapshot.decorations,
+      snapshot.themes,
+      snapshot.families,
+      snapshot.typography,
+    ]);
+    if (signature === this.lastAppliedSignature) return;
+
     this.clearVisuals();
     const root = document.documentElement;
     const active = snapshot.active;
-    const override = active || snapshot.reason === 'emergency';
+    // Une révision publiée fait autorité même lorsqu'aucune décoration n'est active :
+    // les préférences locales ne doivent pas rallumer un thème désactivé par l'admin.
+    const override = snapshot.revision !== null || snapshot.reason === 'emergency';
     root.dataset.seasonalGraphics = override ? (active ? 'active' : 'emergency') : 'inactive';
 
     if (!active) {
       delete root.dataset.seasonalComponents;
+      delete root.dataset.seasonalComponentDecor;
       this.cancelTypography();
+      this.lastAppliedSignature = signature;
       this.setState({
         ...this.state,
         ready: true,
@@ -215,10 +237,20 @@ export class SeasonalGraphicsEngine {
       delete root.dataset.seasonalComponents;
     }
 
+    // Les accents des surfaces de composants ne suivent que la décoration
+    // « components » publiée dans Décoratif, jamais un simple fond/particle.
+    const componentDecoration = selected.find((entry) => entry.definition.family === 'components');
+    if (componentDecoration) {
+      root.dataset.seasonalComponentDecor = componentDecoration.id.startsWith('christmas') ? 'christmas' : 'halloween';
+    } else {
+      delete root.dataset.seasonalComponentDecor;
+    }
+
     if (particle && !this.hidden) this.scheduler.start();
 
     this.requestTypography(snapshot.revision, snapshot.typography);
 
+    this.lastAppliedSignature = signature;
     this.setState({
       ...this.state,
       ready: true,
@@ -287,9 +319,15 @@ export class SeasonalGraphicsEngine {
   };
 
   private readonly onResize = () => {
-    if (this.destroyed || this.hidden || !this.particles) return;
-    this.particles.resize();
-    this.scheduler.resume();
+    if (this.destroyed || this.hidden || !this.particles || this.resizeFrame !== null) return;
+    // Les événements resize arrivent souvent en rafale : un seul redimensionnement
+    // du backing store canvas par frame suffit et évite les réallocations répétées.
+    this.resizeFrame = window.requestAnimationFrame(() => {
+      this.resizeFrame = null;
+      if (this.destroyed || this.hidden || !this.particles) return;
+      this.particles.resize();
+      this.scheduler.resume();
+    });
   };
 
   destroy(): void {
@@ -297,17 +335,22 @@ export class SeasonalGraphicsEngine {
     this.destroyed = true;
     this.generation += 1;
     this.controller?.abort();
+    if (this.resizeFrame !== null) window.cancelAnimationFrame(this.resizeFrame);
+    this.resizeFrame = null;
+    this.lastAppliedSignature = null;
     if (this.refreshTimer !== null) clearInterval(this.refreshTimer);
     this.refreshTimer = null;
     document.removeEventListener('visibilitychange', this.onVisibility);
     window.removeEventListener('focus', this.onFocus);
     window.removeEventListener('resize', this.onResize);
     window.removeEventListener('online', this.onFocus);
+    window.removeEventListener('movix:seasonal-theme-published', this.onFocus);
     this.clearVisuals();
     this.cancelTypography();
     this.typography.destroy();
     delete document.documentElement.dataset.seasonalGraphics;
     delete document.documentElement.dataset.seasonalComponents;
+    delete document.documentElement.dataset.seasonalComponentDecor;
     this.setState({ ...EMPTY_STATE, platform: this.platform, reason: 'idle' });
   }
 }
