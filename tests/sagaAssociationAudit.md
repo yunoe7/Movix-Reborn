@@ -1004,6 +1004,6 @@ Fichiers déjà portés par la PR #228 et conservés dans cette branche : `src/p
 - `1421720c` — docs(saga): renseigner la PR finale dans le rapport.
 - `aeb32be2` — fix(saga): valider les collections TMDB en français et corriger les fiches observées (tests rouges TMDB, noms localisés, année du court métrage 17963, captures API réelle).
 - `49d3c68a` — docs(saga): consigner le commit final de validation TMDB.
-- Commit de la passe anime (à venir) : tests rouges puis ajout des 131 œuvres vérifiées via l’API TMDB et exclusion explicite de `movie/137773`.
+- `9bc355c4` — feat(saga): publier les œuvres anime vérifiées via l’API TMDB (tests rouges puis 131 œuvres vérifiées ajoutées dans 19 sagas, exclusion explicite de `movie/137773`, rapport et trois captures complémentaires).
 - PR dédiée : [#229](https://github.com/yunoe7/Movix-Reborn/pull/229), base `audit/fix-saga-catalog`, en référence explicite aux PR [#228](https://github.com/yunoe7/Movix-Reborn/pull/228) et [#227](https://github.com/yunoe7/Movix-Reborn/pull/227).
 - Aucune fusion automatique ; PR #227 et PR #228 n’ont pas été modifiées ni écrasées.
