@@ -401,18 +401,47 @@ const ProfileMenu: React.FC = () => {
           </MenuItem>
         ))}
         <MenuDivider />
+        <li data-sheet-item className="px-3 pb-1 pt-2">
+          <p className="text-[9px] font-extrabold uppercase tracking-[0.2em] text-white/35">
+            {t('seasonalThemes.section', 'Ambiances saisonnières')}
+          </p>
+        </li>
         <MenuItem variant={variant} value="seasonal-halloween">
           <button
             type="button"
             role="switch"
             aria-checked={halloweenEnabled}
+            aria-label={t('seasonalThemes.halloween', 'Mode Halloween')}
             onClick={() => setHalloweenTheme(!halloweenEnabled)}
-            className={cn(rowClass(variant), halloweenEnabled && 'bg-orange-500/10 text-orange-200 hover:bg-orange-500/15')}
+            className={cn(
+              rowClass(variant),
+              'min-h-[58px] gap-3 border border-transparent',
+              halloweenEnabled && 'border-orange-400/20 bg-gradient-to-r from-orange-500/[0.12] to-purple-500/[0.06] text-orange-100',
+            )}
           >
-            <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center text-[16px]" aria-hidden="true">🎃</span>
-            <span className="flex-1">Mode Halloween</span>
-            <span className={cn('relative h-5 w-9 shrink-0 rounded-full transition-colors', halloweenEnabled ? 'bg-orange-500' : 'bg-white/15')}>
-              <span className={cn('absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform', halloweenEnabled ? 'translate-x-[18px]' : 'translate-x-0.5')} />
+            <span className={cn(
+              'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border text-lg shadow-inner',
+              halloweenEnabled ? 'border-orange-300/25 bg-orange-500/15' : 'border-white/[0.07] bg-white/[0.035]',
+            )} aria-hidden="true">🎃</span>
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="text-[13px] font-semibold leading-4">
+                {t('seasonalThemes.halloween', 'Mode Halloween')}
+              </span>
+              <span className="text-[10px] font-normal leading-4 text-white/45">
+                {t('seasonalThemes.halloweenDescription', 'Brume, chauves-souris et citrouilles')}
+              </span>
+            </span>
+            <span
+              aria-hidden="true"
+              className={cn(
+                'relative h-[22px] w-10 shrink-0 rounded-full border transition-colors duration-200',
+                halloweenEnabled ? 'border-orange-300/50 bg-orange-500' : 'border-white/10 bg-white/10',
+              )}
+            >
+              <span className={cn(
+                'absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow-[0_1px_4px_rgba(0,0,0,.4)] transition-transform duration-200',
+                halloweenEnabled ? 'translate-x-[18px]' : 'translate-x-0',
+              )} />
             </span>
           </button>
         </MenuItem>
@@ -421,13 +450,37 @@ const ProfileMenu: React.FC = () => {
             type="button"
             role="switch"
             aria-checked={christmasEnabled}
+            aria-label={t('seasonalThemes.christmas', 'Mode Noël')}
             onClick={() => setChristmasTheme(!christmasEnabled)}
-            className={cn(rowClass(variant), christmasEnabled && 'bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/15')}
+            className={cn(
+              rowClass(variant),
+              'min-h-[58px] gap-3 border border-transparent',
+              christmasEnabled && 'border-emerald-300/20 bg-gradient-to-r from-emerald-500/[0.12] to-amber-500/[0.06] text-emerald-100',
+            )}
           >
-            <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center text-[16px]" aria-hidden="true">🎄</span>
-            <span className="flex-1">Mode Noël</span>
-            <span className={cn('relative h-5 w-9 shrink-0 rounded-full transition-colors', christmasEnabled ? 'bg-emerald-600' : 'bg-white/15')}>
-              <span className={cn('absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform', christmasEnabled ? 'translate-x-[18px]' : 'translate-x-0.5')} />
+            <span className={cn(
+              'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border text-lg shadow-inner',
+              christmasEnabled ? 'border-emerald-300/25 bg-emerald-500/15' : 'border-white/[0.07] bg-white/[0.035]',
+            )} aria-hidden="true">🎄</span>
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="text-[13px] font-semibold leading-4">
+                {t('seasonalThemes.christmas', 'Mode Noël')}
+              </span>
+              <span className="text-[10px] font-normal leading-4 text-white/45">
+                {t('seasonalThemes.christmasDescription', 'Neige, guirlandes et lumières chaudes')}
+              </span>
+            </span>
+            <span
+              aria-hidden="true"
+              className={cn(
+                'relative h-[22px] w-10 shrink-0 rounded-full border transition-colors duration-200',
+                christmasEnabled ? 'border-emerald-300/50 bg-emerald-600' : 'border-white/10 bg-white/10',
+              )}
+            >
+              <span className={cn(
+                'absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow-[0_1px_4px_rgba(0,0,0,.4)] transition-transform duration-200',
+                christmasEnabled ? 'translate-x-[18px]' : 'translate-x-0',
+              )} />
             </span>
           </button>
         </MenuItem>
