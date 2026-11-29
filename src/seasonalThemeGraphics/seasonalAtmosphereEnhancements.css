@@ -9,16 +9,20 @@ html:is(.christmas-theme, [data-seasonal-components="christmas"]) .sg-root {
     radial-gradient(circle, rgba(255, 220, 130, .95) 0 2px, rgba(255, 196, 96, .24) 3px, transparent 7px),
     radial-gradient(circle, rgba(164, 222, 255, .9) 0 2px, rgba(164, 222, 255, .2) 3px, transparent 7px),
     radial-gradient(circle, rgba(255, 132, 132, .9) 0 2px, rgba(255, 132, 132, .2) 3px, transparent 7px),
+    radial-gradient(ellipse 34% 10% at 8% 100%, rgba(239, 248, 255, .24), transparent 72%),
+    radial-gradient(ellipse 40% 12% at 92% 100%, rgba(239, 248, 255, .2), transparent 72%),
     linear-gradient(180deg, rgba(24, 39, 43, .32), transparent 42px);
-  background-repeat: repeat-x, repeat-x, repeat-x, no-repeat;
-  background-size: 112px 42px, 112px 42px, 112px 42px, 100% 42px;
-  background-position: 0 13px, 37px 13px, 74px 13px, top;
+  background-repeat: repeat-x, repeat-x, repeat-x, no-repeat, no-repeat, no-repeat;
+  background-size: 112px 42px, 112px 42px, 112px 42px, 42% 100%, 48% 100%, 100% 42px;
+  background-position: 0 13px, 37px 13px, 74px 13px, left bottom, right bottom, top;
 }
 html:is(.halloween-theme, [data-seasonal-components="halloween"]) .sg-root {
   background-image:
     radial-gradient(ellipse at 0% 50%, rgba(80, 52, 112, .16), transparent 42%),
     radial-gradient(ellipse at 100% 52%, rgba(139, 58, 34, .13), transparent 40%),
-    linear-gradient(180deg, rgba(10, 7, 17, .08), transparent 28%, transparent 70%, rgba(7, 5, 12, .12));
+    radial-gradient(ellipse 18% 9% at 18% 100%, rgba(4, 4, 8, .72), transparent 75%),
+    radial-gradient(ellipse 22% 11% at 82% 100%, rgba(4, 4, 8, .76), transparent 75%),
+    linear-gradient(180deg, rgba(10, 7, 17, .08), transparent 28%, transparent 70%, rgba(7, 5, 12, .2));
 }
 
 .sg-root::before,
