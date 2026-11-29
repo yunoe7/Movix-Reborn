@@ -224,7 +224,7 @@ test('les budgets sont mesurés : 42 desktop, réduction mobile, zéro TV/reduce
 test('une erreur de rendu ne désarme pas définitivement la boucle RAF', () => {
   let scheduled: ((time: number) => void) | null = null;
   let requests = 0;
-  let now = 0;
+  const now = 0;
   const scheduler = performance.createFrameScheduler({
     requestFrame: (callback) => { requests += 1; scheduled = callback; return requests; },
     cancelFrame: () => { scheduled = null; },

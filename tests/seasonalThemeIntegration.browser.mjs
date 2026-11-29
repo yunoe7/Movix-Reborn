@@ -102,6 +102,7 @@ async function createFixture(report, options = {}) {
     cssPath = await buildFixtureCss(workDir, {
       contentFiles: [
         'src/index.css',
+        'src/seasonalThemeGraphics/seasonalAtmosphereEnhancements.css',
         'src/styles/halloween-ui.css',
         'src/styles/halloween-decor.css',
         'src/components/christmas-atmosphere.css',
