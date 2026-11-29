@@ -1,51 +1,99 @@
 // Identité visuelle des studios/univers du filtre Sagas.
-// Les logos distants Brandfetch étaient attribués à plusieurs studios distincts
-// (et non vérifiables dans ce checkout) : chaque univers reçoit donc un logo SVG
-// local, déterministe et unique, généré à partir de son monogramme.
+// Chaque logo est un fichier local vérifié, associé explicitement à une seule
+// marque. Les marques sans logo officiel vérifié n'ont aucune image : l'interface
+// affiche un repère neutre, jamais un monogramme présenté comme un logo.
 import { ANIME_SEARCH_SEEDS, COLLECTION_SEEDS, FRANCHISE_SEARCH_SEEDS } from './sagaCatalogCore.ts';
 
 export type StudioIdentity = {
   name: string;
   match: string[];
   src: string;
-};
-
-export const getStudioMonogram = (studio: string): string => {
-  const cleaned = studio.replace(/[^a-zA-Z0-9 ]/g, ' ').trim();
-  const words = cleaned.split(/\s+/).filter(Boolean);
-  if (words.length > 1) return words.slice(0, 2).map((word) => word.slice(0, 1)).join('').toUpperCase();
-  return (words[0] || studio).slice(0, 3).toUpperCase();
-};
-
-const escapeXml = (value: string): string => value
-  .replace(/&/g, '&amp;')
-  .replace(/</g, '&lt;')
-  .replace(/>/g, '&gt;')
-  .replace(/"/g, '&quot;')
-  .replace(/'/g, '&apos;');
-
-const makeLocalLogo = (studio: string): string => {
-  const monogram = escapeXml(getStudioMonogram(studio));
-  const title = escapeXml(studio);
-  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 80" role="img">'
-    + '<title>' + title + '</title>'
-    + '<rect width="160" height="80" rx="14" fill="#f0f0f0"/>'
-    + '<text x="80" y="54" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="38" font-weight="700" fill="#252525">'
-    + monogram + '</text></svg>';
-  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  verified: boolean;
 };
 
 const ALL_STUDIOS = Array.from(new Set([
   ...COLLECTION_SEEDS,
   ...FRANCHISE_SEARCH_SEEDS,
   ...ANIME_SEARCH_SEEDS,
-].flatMap((seed) => seed.studios))).sort((a, b) => a.localeCompare(b));
+].flatMap((seed) => seed.studios)));
 
-export const STUDIO_LOGOS: StudioIdentity[] = ALL_STUDIOS.map((name) => ({
+const verifiedLogo = (name: string, file: string): StudioIdentity => ({
   name,
   match: [name.toLocaleLowerCase()],
-  src: makeLocalLogo(name),
-}));
+  src: `/logos/studios/${file}`,
+  verified: true,
+});
 
-export const getStudioLogo = (studio: string): string | undefined =>
-  STUDIO_LOGOS.find((entry) => entry.match.includes(studio.toLocaleLowerCase()))?.src;
+// Correspondances strictes : un fichier ne peut pas représenter deux marques,
+// et une société mère ne reçoit jamais le logo d'une filiale.
+const VERIFIED_LOGOS: Record<string, string> = {
+  '20th Century Studios': '20th-century-studios.png',
+  '20th Television': '20th-television.png',
+  '8bit': '8bit.png',
+  'A-1 Pictures': 'a-1-pictures.png',
+  'AMC': 'amc.png',
+  'Bones': 'bones.png',
+  'CloverWorks': 'cloverworks.png',
+  'Compass International': 'compass-international.png',
+  'Constantin Film': 'constantin-film.png',
+  'DC': 'dc.png',
+  'David Production': 'david-production.png',
+  'Disney': 'disney.png',
+  'DreamWorks Animation': 'dreamworks-animation.png',
+  'EON Productions': 'eon-productions.png',
+  'Gainax': 'gainax.png',
+  'Hasbro': 'hasbro.png',
+  'Illumination': 'illumination.png',
+  'J.C.Staff': 'j-c-staff.png',
+  'Khara': 'khara.png',
+  'Lionsgate': 'lionsgate.png',
+  'Lucasfilm': 'lucasfilm.png',
+  'MAPPA': 'mappa.png',
+  'Madhouse': 'madhouse.png',
+  'Marvel': 'marvel.png',
+  'Marvel Studios': 'marvel-studios.png',
+  'Metro-Goldwyn-Mayer': 'metro-goldwyn-mayer.png',
+  'New Line Cinema': 'new-line-cinema.png',
+  'Nickelodeon': 'nickelodeon.png',
+  'Paramount Pictures': 'paramount-pictures.png',
+  'Pierrot': 'pierrot.png',
+  'Pixar': 'pixar.png',
+  'Production I.G': 'production-i-g.png',
+  'Sony Pictures': 'sony-pictures.png',
+  'Sony Pictures Animation': 'sony-pictures-animation.png',
+  'Spin Master': 'spin-master.png',
+  'Star Wars': 'star-wars.png',
+  'Sunrise': 'sunrise.png',
+  'TMS Entertainment': 'tms-entertainment.png',
+  'The Pokémon Company': 'the-pokemon-company.jpg',
+  'Toei Animation': 'toei-animation.png',
+  'Universal Pictures': 'universal-pictures.png',
+  'Warner Bros.': 'warner-bros.png',
+  'White Fox': 'white-fox.png',
+  'Wit Studio': 'wit-studio.png',
+  'Wizarding World': 'wizarding-world.png',
+  'ufotable': 'ufotable.png',
+};
+
+// Catégorie générique ou marque dont l'officialité n'a pas été démontrée.
+const UNVERIFIED_BRANDS = new Set([
+  'Anime',
+  'Ghost House Pictures',
+  'Lightstorm Entertainment',
+  'OLM',
+  'Walden Media',
+]);
+
+export const STUDIO_LOGOS: StudioIdentity[] = ALL_STUDIOS.map((name) => {
+  const file = VERIFIED_LOGOS[name];
+  if (file) return verifiedLogo(name, file);
+  if (!UNVERIFIED_BRANDS.has(name) && !file) {
+    throw new Error(`Identité de studio non déclarée : ${name}`);
+  }
+  return { name, match: [name.toLocaleLowerCase()], src: '', verified: false };
+}).sort((left, right) => left.name.localeCompare(right.name));
+
+export const getStudioLogo = (studio: string): string | undefined => {
+  const entry = STUDIO_LOGOS.find((candidate) => candidate.match.includes(studio.toLocaleLowerCase()));
+  return entry?.verified ? entry.src : undefined;
+};
