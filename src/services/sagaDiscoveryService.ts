@@ -265,6 +265,11 @@ const FRANCHISE_SEARCH_SEEDS: SearchGroupSeed[] = [
     aliases: ['Power Rangers'],
     description: 'Les différentes équipes de Power Rangers.',
   },
+  { slug: 'the-thundermans', name: 'The Thundermans', category: 'comedy', studios: ['Nickelodeon'], queries: ['The Thundermans', 'The Thundermans Return'], aliases: ['The Thundermans'], description: 'La famille Thunderman, entre série et films.' },
+  { slug: 'paw-patrol', name: 'La Pat’ Patrouille', category: 'animation', studios: ['Spin Master', 'Nickelodeon'], queries: ['PAW Patrol', 'PAW Patrol: The Movie', 'PAW Patrol: The Mighty Movie'], aliases: ['PAW Patrol', 'Pat’ Patrouille'], description: 'Ryder et les chiots héroïques de la Grande Vallée.' },
+  { slug: 'the-simpsons', name: 'Les Simpson', category: 'animation', studios: ['20th Television', 'Disney'], queries: ['The Simpsons', 'The Simpsons Movie'], aliases: ['The Simpsons', 'Simpsons'], description: 'La famille Simpson et les histoires de Springfield.' },
+  { slug: 'scooby-doo', name: 'Scooby-Doo', category: 'animation', studios: ['Warner Bros.'], queries: ['Scooby-Doo', 'Scooby Doo'], aliases: ['Scooby-Doo', 'Scooby Doo'], description: 'Scooby-Doo et la bande de Mystères et Cie.' },
+  { slug: 'avatar', name: 'Avatar', category: 'science-fiction', studios: ['20th Century Studios', 'Lightstorm Entertainment'], queries: ['Avatar', 'Avatar: The Way of Water'], aliases: ['Avatar'], description: 'L’univers de Pandora et les aventures des Na’vi.' },
 ];
 
 const ANIME_SEARCH_SEEDS: SearchGroupSeed[] = [
@@ -296,6 +301,9 @@ const ANIME_SEARCH_SEEDS: SearchGroupSeed[] = [
   { slug: 'haikyu', name: 'Haikyu!!', category: 'anime', studios: ['Anime', 'Production I.G'], queries: ['Haikyu', 'Haikyuu'], aliases: ['Haikyu', 'Haikyuu'], animeOnly: true, description: 'Les matchs et la progression de Karasuno.' },
   { slug: 'vinland-saga', name: 'Vinland Saga', category: 'anime', studios: ['Anime', 'Wit Studio', 'MAPPA'], queries: ['Vinland Saga'], aliases: ['Vinland Saga'], animeOnly: true, description: 'Les voyages et les conflits de l’ère viking.' },
   { slug: 'blue-lock', name: 'Blue Lock', category: 'anime', studios: ['Anime', '8bit'], queries: ['Blue Lock'], aliases: ['Blue Lock'], animeOnly: true, description: 'Le projet Blue Lock et les jeunes attaquants.' },
+  { slug: 'black-clover', name: 'Black Clover', category: 'anime', studios: ['Anime', 'Pierrot'], queries: ['Black Clover'], aliases: ['Black Clover'], animeOnly: true, description: 'Asta et les chevaliers-mages du royaume de Clover.' },
+  { slug: 'the-seven-deadly-sins', name: 'Seven Deadly Sins', category: 'anime', studios: ['Anime', 'A-1 Pictures'], queries: ['The Seven Deadly Sins', 'Nanatsu no Taizai'], aliases: ['Seven Deadly Sins', 'Nanatsu no Taizai'], animeOnly: true, description: 'Les aventures des sept chevaliers légendaires.' },
+  { slug: 'dr-stone', name: 'Dr. Stone', category: 'anime', studios: ['Anime', 'TMS Entertainment'], queries: ['Dr. Stone'], aliases: ['Dr. Stone'], animeOnly: true, description: 'Senku et la reconstruction de la civilisation par la science.' },
 ];
 
 const normalizeText = (value: string): string => value
