@@ -26,7 +26,6 @@ import { useSheetScrollLock } from './header/useSheetScrollLock';
 import { HeaderPanelsContext } from './header/headerPanels';
 import ReferralCodeField from './referral/ReferralCodeField';
 import { SeasonalThemeAdminControls } from './SeasonalThemeAdminControls';
-import './profile-menu-seasonal.css';
 
 /* ─── Menu profil et menu de connexion ───────────────────────────────────────
    Même liquide que le menu Explorer : sur ordinateur, la pastille du profil
