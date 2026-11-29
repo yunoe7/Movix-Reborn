@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Clapperboard } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { AnimatePresence, motion } from 'framer-motion';
 import { getDailySagaRotation, getSagaCounts, type SagaGroup } from '../services/sagaDiscoveryService';
 
 const TMDB_IMAGE = 'https://image.tmdb.org/t/p/';
@@ -62,19 +63,33 @@ const SagaFeaturedBanner: React.FC<SagaFeaturedBannerProps> = ({ groups }) => {
       aria-label={t('sagas.featured', 'Sagas & franchises')}
       className="relative isolate min-h-[430px] overflow-hidden rounded-[26px] border border-white/[0.12] bg-[#080e12] shadow-[0_24px_70px_rgba(0,0,0,.32)] sm:min-h-[398px] lg:min-h-[400px]"
     >
-      {featured.backdrop_path && (
-        <img
-          key={featured.slug + '-backdrop'}
-          src={imageUrl(featured.backdrop_path, 'w1280')}
-          alt=""
-          aria-hidden="true"
-          loading="lazy"
-          className="absolute inset-0 h-full w-full object-cover object-center opacity-55 transition-opacity duration-500"
-        />
-      )}
+      <AnimatePresence initial={false}>
+        {featured.backdrop_path && (
+          <motion.img
+            key={featured.slug + '-backdrop'}
+            src={imageUrl(featured.backdrop_path, 'w1280')}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            initial={{ opacity: 0, scale: 1.035 }}
+            animate={{ opacity: 0.55, scale: 1 }}
+            exit={{ opacity: 0, scale: 1.015 }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute inset-0 h-full w-full object-cover object-center"
+          />
+        )}
+      </AnimatePresence>
       <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(5,11,13,.98)_0%,rgba(5,11,13,.88)_31%,rgba(5,11,13,.38)_61%,rgba(5,11,13,.50)_100%)]" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_78%_48%,rgba(22,101,255,.32),transparent_35%),radial-gradient(ellipse_at_30%_20%,rgba(225,35,78,.18),transparent_35%)]" />
-      <div className="relative grid min-h-[430px] items-center gap-2 px-5 py-8 sm:min-h-[398px] sm:px-8 lg:min-h-[400px] lg:grid-cols-[minmax(0,1.1fr)_minmax(360px,.9fr)] lg:px-12">
+      <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={featured.slug + '-content'}
+        initial={{ opacity: 0, y: 12, filter: 'blur(4px)' }}
+        animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+        exit={{ opacity: 0, y: -8, filter: 'blur(3px)' }}
+        transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+        className="relative grid min-h-[430px] items-center gap-2 px-5 py-8 sm:min-h-[398px] sm:px-8 lg:min-h-[400px] lg:grid-cols-[minmax(0,1.1fr)_minmax(360px,.9fr)] lg:px-12"
+      >
         <div className="relative z-20 max-w-[610px] self-center">
           <p className="mb-3 text-[10px] font-extrabold uppercase tracking-[0.2em] text-emerald-300 sm:text-[11px]">
             {t('sagas.eyebrow', 'SAGAS & FRANCHISES')}
@@ -111,8 +126,8 @@ const SagaFeaturedBanner: React.FC<SagaFeaturedBannerProps> = ({ groups }) => {
                   zIndex: index + 1,
                 }}
               >
-                {item.poster_path && (
-                  <img src={imageUrl(item.poster_path, 'w342')} alt="" loading="lazy" className="h-full w-full object-cover" />
+                {(item.poster_path || featured.poster_path) && (
+                  <img src={imageUrl(item.poster_path || featured.poster_path, 'w342')} alt="" loading="lazy" className="h-full w-full object-cover" />
                 )}
                 <span className="absolute right-1.5 top-1.5 rounded-full bg-emerald-400 px-1.5 py-0.5 text-[9px] font-black text-[#06130d]">{index + 1}</span>
               </div>
@@ -123,8 +138,8 @@ const SagaFeaturedBanner: React.FC<SagaFeaturedBannerProps> = ({ groups }) => {
             aria-label={t('sagas.openFeatured', { name: featured.name, defaultValue: 'Ouvrir ' + featured.name })}
             className="absolute left-1/2 top-1/2 z-10 h-[205px] w-[138px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl border border-emerald-300/55 bg-black shadow-[0_24px_60px_rgba(0,0,0,.7)] transition-transform duration-300 hover:scale-[1.025] sm:h-[250px] sm:w-[168px]"
           >
-            {featured.poster_path ? (
-              <img src={imageUrl(featured.poster_path, 'w500')} alt={featured.name} loading="lazy" className="h-full w-full object-cover" />
+            {(featured.poster_path || featured.items.find((item) => item.poster_path)?.poster_path || featured.items.find((item) => item.backdrop_path)?.backdrop_path) ? (
+              <img src={imageUrl(featured.poster_path || featured.items.find((item) => item.poster_path)?.poster_path || featured.items.find((item) => item.backdrop_path)?.backdrop_path, 'w500')} alt={featured.name} loading="lazy" className="h-full w-full object-cover" />
             ) : (
               <div className="flex h-full items-center justify-center bg-gradient-to-br from-emerald-950 to-slate-950 px-3 text-center text-sm font-black text-white">{featured.name}</div>
             )}
@@ -152,7 +167,8 @@ const SagaFeaturedBanner: React.FC<SagaFeaturedBannerProps> = ({ groups }) => {
             </>
           )}
         </div>
-      </div>
+      </motion.div>
+      </AnimatePresence>
     </section>
   );
 };
