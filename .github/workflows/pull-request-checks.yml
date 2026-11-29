@@ -34,6 +34,8 @@ jobs:
         run: npx eslint src/seasonalThemeGraphics src/routing/seasonalScope.ts src/hooks/useHalloweenTheme.ts src/hooks/useChristmasTheme.ts src/hooks/seasonalThemePreference.ts src/components/SeasonalThemeAdminControls.tsx src/components/ProfileMenu.tsx src/components/adminDecor/seasonalThemeForm.ts tests/seasonalThemeGraphics.test.ts tests/seasonalThemeIntegration.test.ts tests/seasonalThemePreferences.test.ts tests/seasonalThemeAdmin.test.ts
       - name: Lint new VidRift integration components
         run: npx eslint src/components/VidRiftPlayer.tsx src/pages/AnimeRedirect.tsx
+      - name: Lint unified media and episode cards
+        run: npx eslint src/pages/TVDetails.tsx src/components/SearchCard.tsx src/components/EmblaCarousel.tsx
       - name: Lint Watch Party integration
         run: npx eslint src/components/ProfileMenu.tsx src/components/VidRiftPlayer.tsx src/pages/WatchPartyPage.tsx
       - name: Check WatchParty API syntax
