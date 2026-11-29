@@ -837,6 +837,7 @@ Fichiers déjà portés par la PR #228 et conservés dans cette branche : `src/p
 - `b7795af9` — fix(saga): purger le cache et corriger Rocky et Narnia.
 - `d5a93cf9` — fix(saga): documenter les identites de studios et corriger les libelles.
 - `f8d8a4b0` — test(saga): figer les œuvres vérifiées manquantes avant correction (état rouge).
-- Commit final : rapport actualisé, œuvres vérifiées ajoutées, exclusions TMDB et captures finales.
-- PR dédiée : __PR_FINALE__
-- Aucune fusion automatique ; PR #227 et PR #228 restent inchangées.
+- `82e51757` — fix(saga): finaliser les œuvres vérifiées et le rapport d'audit.
+- `6f4f621d` — chore(saga): synchroniser la branche avec la base auditée (merge de `origin/audit/fix-saga-catalog`, sans fusion de PR).
+- PR dédiée : [#229](https://github.com/yunoe7/Movix-Reborn/pull/229), base `audit/fix-saga-catalog`, en référence explicite aux PR [#228](https://github.com/yunoe7/Movix-Reborn/pull/228) et [#227](https://github.com/yunoe7/Movix-Reborn/pull/227).
+- Aucune fusion automatique ; PR #227 et PR #228 n’ont pas été modifiées ni écrasées.
