@@ -1389,6 +1389,19 @@ const Home: React.FC = () => {
             >
               {!loading && (
                 <div>
+                  {/* Sagas & franchises : bandeau interactif à faire défiler depuis l'accueil. */}
+                  <div className="home-section px-4 md:px-8">
+                    <LazySection
+                      key={`sagas-${tmdbLanguage}`}
+                      index={4}
+                      immediateLoadCount={IMMEDIATE_LOAD_COUNT}
+                      onLoad={fetchSagaGroups}
+                      showLoadingDuringFetch={true}
+                    >
+                      {sagaGroups.length > 0 && <SagaFeaturedBanner groups={sagaGroups} />}
+                    </LazySection>
+                  </div>
+
                   <div className="home-section">
                     <TelegramPromotion />
                   </div>
@@ -1404,18 +1417,7 @@ const Home: React.FC = () => {
                     </LazySection>
                   </div>
 
-                  {/* Sagas & franchises : bandeau interactif à faire défiler depuis l'accueil. */}
-                  <div className="home-section px-4 md:px-8">
-                    <LazySection
-                      key={`sagas-${tmdbLanguage}`}
-                      index={4}
-                      immediateLoadCount={IMMEDIATE_LOAD_COUNT}
-                      onLoad={fetchSagaGroups}
-                      showLoadingDuringFetch={true}
-                    >
-                      {sagaGroups.length > 0 && <SagaFeaturedBanner groups={sagaGroups} />}
-                    </LazySection>
-                  </div>
+
 
                   {/* Sélection de l’équipe — réglée depuis l’administration. */}
                   <LazySection
