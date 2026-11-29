@@ -40,7 +40,7 @@ html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-lo
 html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-hero-cta] {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
+  overflow: visible;
   padding-right: 3rem;
   color: #ffe4c7 !important;
   border-color: rgba(235, 137, 77, .82) !important;
@@ -163,7 +163,7 @@ html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-movix-lo
 html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-hero-cta] {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
+  overflow: visible;
   padding-right: 3rem;
   color: #fff0d1 !important;
   border: 1px solid rgba(228, 201, 145, .82) !important;
