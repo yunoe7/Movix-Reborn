@@ -66,7 +66,7 @@ const SagaDetails: React.FC = () => {
     release_date: item.media_type === 'movie' ? item.release_date || undefined : undefined,
     first_air_date: item.media_type === 'tv' ? item.release_date || undefined : undefined,
     media_type: item.media_type,
-  })), [orderedItems]);
+  })), [orderedItems, group?.poster_path]);
 
   const category = group ? SAGA_CATEGORY_META.find((item) => item.id === group.category) : null;
   const counts = group ? getSagaCounts(group) : null;
