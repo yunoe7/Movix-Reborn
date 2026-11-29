@@ -364,20 +364,21 @@ export const CarouselCard = React.memo<{
             aria-label={preview ? undefined : starred ? t('profile.removeFromWatchlist') : t('profile.addToWatchlist')}
             aria-pressed={preview ? undefined : starred}
             aria-hidden={preview ? true : undefined}
-            className={`absolute top-2 right-2 z-20 p-2 rounded-full active:scale-[0.7] transition-[opacity,background-color,transform] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black ${hoverVisibility} ${starred ? 'bg-yellow-500/40 border border-yellow-400/50' : 'bg-black/65 hover:bg-black/80'}`}
+            className={`absolute top-2 right-2 z-20 inline-flex h-10 w-10 box-border items-center justify-center rounded-full p-0 leading-none align-middle active:scale-95 transition-[opacity,background-color,transform] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black ${hoverVisibility} ${starred ? 'border border-yellow-400/50 bg-yellow-500/40' : 'border border-white/10 bg-black/70 hover:bg-black/85'}`}
           >
-            {/* initial={false} : pas de spring au mount (jusqu'à 30 cards par row révélée
-                au scroll) ; le pop ne joue qu'au passage à starred via les keyframes */}
-            <motion.div
+            {/* Fixed square hit area and an explicit icon box prevent SVG baseline drift. */}
+            <motion.span
+              aria-hidden="true"
+              className="inline-flex h-5 w-5 shrink-0 items-center justify-center"
               initial={false}
               animate={starred ? { scale: [0.3, 1], rotate: [-45, 0] } : { scale: 1, rotate: 0 }}
               transition={{ type: 'spring', stiffness: 500, damping: 15 }}
             >
               <Star
-                className={`w-4 h-4 transition-colors duration-150 ${starred ? 'text-yellow-400' : 'text-white'}`}
+                className={`block h-5 w-5 shrink-0 transition-colors duration-150 ${starred ? 'text-yellow-400' : 'text-white'}`}
                 fill={starred ? 'currentColor' : 'none'}
               />
-            </motion.div>
+            </motion.span>
           </WatchlistAction>
 
         {/* Le navigateur adapte la définition à la largeur de la carte et au
@@ -831,18 +832,20 @@ const EmblaCarousel: React.FC<EmblaCarouselProps> = ({
             onClick={handlePrev}
             onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
             data-carousel-arrow="prev"
-            className={`group/icon hidden md:flex absolute left-6 md:left-8 top-1/2 z-[950]
-                     w-12 h-32 rounded-2xl items-center justify-center text-white/90 hover:text-white
-                     bg-gradient-to-b from-neutral-900/95 via-black/95 to-neutral-900/95
-                     ring-1 ring-white/10 hover:ring-red-500/40
-                     shadow-2xl shadow-black/70
-                     transition-all duration-300 ease-out
+            className={`group/icon hidden md:flex absolute left-4 md:left-6 top-1/2 z-[950]
+                     h-14 w-14 rounded-full items-center justify-center text-white/85
+                     border border-white/15 bg-black/55 backdrop-blur-xl
+                     shadow-[0_8px_28px_rgba(0,0,0,0.5)] ring-1 ring-black/20
+                     hover:text-white hover:border-red-400/55 hover:bg-black/75 hover:shadow-[0_0_24px_rgba(239,68,68,0.18)]
+                     active:scale-95 hover:scale-105
+                     transition-[opacity,transform,background-color,border-color,box-shadow] duration-250 ease-out
                      -translate-y-1/2
                      opacity-0 -translate-x-2
                      group-hover/carousel:opacity-100 group-hover/carousel:translate-x-0
+                     focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black
                      ${!canScrollPrev ? 'pointer-events-none !opacity-0' : 'pointer-events-auto'}`}
           >
-            <ChevronLeft className="w-7 h-7 text-white opacity-90 group-hover/icon:opacity-100 transition-opacity duration-300" strokeWidth={2.25} />
+            <ChevronLeft className="h-6 w-6 text-white/90 transition-transform duration-200 group-hover/icon:-translate-x-0.5 group-hover/icon:text-white" strokeWidth={2} />
           </button>
           <button
             type="button"
@@ -851,18 +854,20 @@ const EmblaCarousel: React.FC<EmblaCarouselProps> = ({
             onClick={handleNext}
             onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
             data-carousel-arrow="next"
-            className={`group/icon hidden md:flex absolute right-6 md:right-8 top-1/2 z-[950]
-                     w-12 h-32 rounded-2xl items-center justify-center text-white/90 hover:text-white
-                     bg-gradient-to-b from-neutral-900/95 via-black/95 to-neutral-900/95
-                     ring-1 ring-white/10 hover:ring-red-500/40
-                     shadow-2xl shadow-black/70
-                     transition-all duration-300 ease-out
+            className={`group/icon hidden md:flex absolute right-4 md:right-6 top-1/2 z-[950]
+                     h-14 w-14 rounded-full items-center justify-center text-white/85
+                     border border-white/15 bg-black/55 backdrop-blur-xl
+                     shadow-[0_8px_28px_rgba(0,0,0,0.5)] ring-1 ring-black/20
+                     hover:text-white hover:border-red-400/55 hover:bg-black/75 hover:shadow-[0_0_24px_rgba(239,68,68,0.18)]
+                     active:scale-95 hover:scale-105
+                     transition-[opacity,transform,background-color,border-color,box-shadow] duration-250 ease-out
                      -translate-y-1/2
                      opacity-0 translate-x-2
                      group-hover/carousel:opacity-100 group-hover/carousel:translate-x-0
+                     focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black
                      ${!canScrollNext ? 'pointer-events-none !opacity-0' : 'pointer-events-auto'}`}
           >
-            <ChevronRight className="w-7 h-7 text-white opacity-90 group-hover/icon:opacity-100 transition-opacity duration-300" strokeWidth={2.25} />
+            <ChevronRight className="h-6 w-6 text-white/90 transition-transform duration-200 group-hover/icon:translate-x-0.5 group-hover/icon:text-white" strokeWidth={2} />
           </button>
         </div>
       </div>
