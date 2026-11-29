@@ -7,7 +7,9 @@ import { SquareBackground } from '../components/ui/square-background';
 import {
   fetchSagaCatalog,
   fetchSagaCollection,
+  findGroupForCollection,
   getSagaCounts,
+  pickSagaPoster,
   SAGA_CATEGORY_META,
   sortSagaItems,
   type SagaGroup,
@@ -32,7 +34,10 @@ const SagaDetails: React.FC = () => {
     const load = async () => {
       const collectionMatch = slug.match(/^collection-(\d+)$/);
       if (collectionMatch) {
-        const directCollection = await fetchSagaCollection(Number(collectionMatch[1]));
+        const collectionId = Number(collectionMatch[1]);
+        const catalog = await fetchSagaCatalog();
+        const curated = findGroupForCollection(catalog, collectionId);
+        const directCollection = curated || await fetchSagaCollection(collectionId);
         if (active) {
           setGroup(directCollection);
           setOrder('release');
@@ -59,7 +64,7 @@ const SagaDetails: React.FC = () => {
     id: item.id,
     title: item.media_type === 'movie' ? item.title : undefined,
     name: item.media_type === 'tv' ? item.title : undefined,
-    poster_path: item.poster_path || item.backdrop_path || group?.poster_path || '',
+    poster_path: pickSagaPoster(item, group?.poster_path) || '',
     backdrop_path: item.backdrop_path || '',
     overview: item.overview || '',
     vote_average: item.vote_average,
@@ -146,7 +151,7 @@ const SagaDetails: React.FC = () => {
                     zIndex: index + 1,
                   }}
                 >
-                  {(item.poster_path || group.poster_path) && <img src={imageUrl(item.poster_path || group.poster_path, 'w342')} alt="" loading="lazy" className="h-full w-full object-cover" />}
+                  {pickSagaPoster(item, group.poster_path) && <img src={imageUrl(pickSagaPoster(item, group.poster_path), 'w342')} alt="" loading="lazy" className="h-full w-full object-cover" />}
                 </div>
               ))}
               <div className="absolute left-1/2 top-1/2 z-10 h-[218px] w-[146px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl border border-emerald-300/50 bg-black shadow-[0_22px_55px_rgba(0,0,0,.65)] sm:h-[250px] sm:w-[168px]">
