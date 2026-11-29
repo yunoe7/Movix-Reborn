@@ -580,3 +580,30 @@ export function getSagaCounts(group: SagaGroup): { movies: number; series: numbe
 export function getSagaSlugForTitle(title: string): string {
   return makeSlugFallback(title);
 }
+
+
+/** Fetch one exact TMDB collection even when its search term is not in the discovery seed list. */
+export async function fetchSagaCollection(collectionId: number): Promise<SagaGroup | null> {
+  if (!Number.isFinite(collectionId) || collectionId <= 0) return null;
+  const collection = await tmdbGet<any>('/collection/' + collectionId);
+  if (!collection || !Array.isArray(collection.parts)) return null;
+  const items = toCollectionMedia(collection.parts);
+  if (items.length < 2) return null;
+  const name = String(collection.name || 'Collection');
+  const group: SagaGroup = {
+    slug: 'collection-' + collectionId,
+    name,
+    description: String(collection.overview || 'Les films réunis dans cette collection.'),
+    category: 'adventure',
+    studios: [],
+    poster_path: collection.poster_path || items.find((item) => item.poster_path)?.poster_path || null,
+    backdrop_path: collection.backdrop_path || items.find((item) => item.backdrop_path)?.backdrop_path || null,
+    overview: String(collection.overview || ''),
+    items,
+    source: 'tmdb-collection',
+    collectionIds: [collectionId],
+    featured: false,
+    isAnime: false,
+  };
+  return group;
+}
