@@ -10098,6 +10098,8 @@
     "halloween": "Halloween mode",
     "halloweenDescription": "Fog, bats and glowing pumpkins",
     "christmas": "Christmas mode",
-    "christmasDescription": "Snowfall, garlands and warm lights"
+    "christmasDescription": "Snowfall, garlands and warm lights",
+    "enabledGlobally": "{{theme}} enabled site-wide",
+    "disabledGlobally": "{{theme}} disabled site-wide"
   }
 }
