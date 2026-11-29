@@ -48,7 +48,7 @@ html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-me
 }
 html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-media-card]:focus-within {
   outline: 2px solid rgba(242, 165, 104, .72);
-  outline-offset: 3px;
+  outline-offset: -3px;
 }
 @media (prefers-reduced-motion: reduce) {
   html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-media-card] {
@@ -233,5 +233,18 @@ html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-card-yea
 }
 html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-movix-media-card]:focus-within {
   outline: 2px solid rgba(247, 225, 174, .78);
-  outline-offset: 3px;
+  outline-offset: -3px;
+}
+
+
+/* Visible keyboard focus for icon-only and compact watchlist actions. */
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-card-watchlist]:focus-visible,
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-card-watchlist-inline]:focus-visible {
+  outline: 2px solid #ffc18a;
+  outline-offset: 2px;
+}
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-card-watchlist]:focus-visible,
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-card-watchlist-inline]:focus-visible {
+  outline: 2px solid #fff0c8;
+  outline-offset: 2px;
 }
