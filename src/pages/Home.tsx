@@ -476,21 +476,26 @@ const Home: React.FC = () => {
           try {
             const parsedData = JSON.parse(cachedData);
             if (parsedData && typeof parsedData === 'object' && !Array.isArray(parsedData)) {
+              const cachedHeroItems = Array.isArray(parsedData.heroItems) ? parsedData.heroItems : [];
+              const cachedTrending = Array.isArray(parsedData.trending) ? parsedData.trending : [];
+              const cachedPopularMovies = Array.isArray(parsedData.popularMovies) ? parsedData.popularMovies : [];
+              const cachedTopContent = Array.isArray(parsedData.topContent) ? parsedData.topContent : [];
+              const cachedAllItems = Array.isArray(parsedData.allItems) ? parsedData.allItems : [];
+
               setHeroItems(getHomeHeroItems(
-                parsedData.heroItems || [],
+                cachedHeroItems,
                 t('home.hero.specialEventAnnouncement'),
               ));
-              setTrending(parsedData.trending || []);
-              setPopularMovies(parsedData.popularMovies || []);
+              setTrending(cachedTrending);
+              setPopularMovies(cachedPopularMovies);
 
               // Set topContent from cache or use trending as fallback
-              const cachedTopContent = parsedData.topContent || [];
               const topContentFromCache = cachedTopContent.length > 0
                 ? cachedTopContent
-                : (parsedData.trending || []).filter((item: Media) => item.poster_path && item.overview).slice(0, 10);
-              setTopContent((topContentFromCache || []).map(normalizeHomeItem) as any);
+                : cachedTrending.filter((item: Media) => item.poster_path && item.overview).slice(0, 10);
+              setTopContent(topContentFromCache.map(normalizeHomeItem) as any);
 
-              organizeContentByCategories(parsedData.allItems || []);
+              organizeContentByCategories(cachedAllItems);
               setLoading(false);
 
               // Recommendations are fetched by loadContinueWatching
@@ -578,17 +583,23 @@ const Home: React.FC = () => {
           try {
             const staleData = JSON.parse(cachedData);
             if (staleData && typeof staleData === 'object' && !Array.isArray(staleData)) {
+              const staleHeroItems = Array.isArray(staleData.heroItems) ? staleData.heroItems : [];
+              const staleTrending = Array.isArray(staleData.trending) ? staleData.trending : [];
+              const stalePopularMovies = Array.isArray(staleData.popularMovies) ? staleData.popularMovies : [];
+              const staleTopItems = Array.isArray(staleData.topContent) ? staleData.topContent : [];
+              const staleAllItems = Array.isArray(staleData.allItems) ? staleData.allItems : [];
+
               setHeroItems(getHomeHeroItems(
-                staleData.heroItems || [],
+                staleHeroItems,
                 t('home.hero.specialEventAnnouncement'),
               ));
-              setTrending(staleData.trending || []);
-              setPopularMovies(staleData.popularMovies || []);
-              const staleTopContent = staleData.topContent?.length
-                ? staleData.topContent
-                : (staleData.trending || []).filter((item: Media) => item.poster_path && item.overview).slice(0, 10);
+              setTrending(staleTrending);
+              setPopularMovies(stalePopularMovies);
+              const staleTopContent = staleTopItems.length > 0
+                ? staleTopItems
+                : staleTrending.filter((item: Media) => item.poster_path && item.overview).slice(0, 10);
               setTopContent(staleTopContent.map(normalizeHomeItem) as any);
-              organizeContentByCategories(staleData.allItems || []);
+              organizeContentByCategories(staleAllItems);
               setLoading(false);
               return;
             }
