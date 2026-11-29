@@ -30,7 +30,7 @@ const SagaDetails: React.FC = () => {
     let active = true;
     setLoading(true);
     const load = async () => {
-      const collectionMatch = slug.match(/^collection-(\\d+)$/);
+      const collectionMatch = slug.match(/^collection-(\d+)$/);
       if (collectionMatch) {
         const directCollection = await fetchSagaCollection(Number(collectionMatch[1]));
         if (active) {
