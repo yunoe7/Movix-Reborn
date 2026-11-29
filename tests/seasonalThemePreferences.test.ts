@@ -56,6 +56,12 @@ test('les préférences saisonnières sont exclusives et gardent un repli mémoi
     assert.equal(preferences.readSeasonalThemePreference('christmas', false), true);
     assert.equal(preferences.readSeasonalThemePreference('halloween', true), false);
 
+    // Éteindre Noël ne doit pas rallumer Halloween via le calendrier (et inversement).
+    preferences.setSeasonalThemePreference('christmas', false);
+    assert.equal(values.get('settings_christmas_theme'), '0');
+    assert.equal(values.get('settings_halloween_theme'), '0');
+    assert.equal(preferences.readSeasonalThemePreference('halloween', true), false);
+
     // Les anciennes préférences contradictoires ont une résolution stable.
     values.set('settings_halloween_theme', '1');
     assert.equal(preferences.readSeasonalThemePreference('christmas', false), true);
@@ -71,6 +77,7 @@ test('les préférences saisonnières sont exclusives et gardent un repli mémoi
     assert.equal(preferences.readSeasonalThemePreference('christmas', true), false);
     preferences.setSeasonalThemePreference('halloween', false);
     assert.equal(preferences.readSeasonalThemePreference('halloween', true), false);
+    assert.equal(preferences.readSeasonalThemePreference('christmas', true), false);
   } finally {
     if (originalWindow) {
       Object.defineProperty(globalThis, 'window', { configurable: true, value: originalWindow });
