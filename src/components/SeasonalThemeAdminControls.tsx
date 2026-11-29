@@ -107,7 +107,6 @@ export function SeasonalThemeAdminControls({ variant }: { variant: MenuVariant }
 
   return (
     <>
-      <li aria-hidden="true" data-sheet-item className="mx-3 my-3 h-px bg-gradient-to-r from-transparent via-white/[0.11] to-transparent" />
       <li data-sheet-item className="px-3 pb-1 pt-2">
         <p className="text-[9px] font-extrabold uppercase tracking-[0.2em] text-white/35">
           {t('seasonalThemes.section', 'Ambiances saisonnières · Administration')}
@@ -162,7 +161,6 @@ export function SeasonalThemeAdminControls({ variant }: { variant: MenuVariant }
           </li>
         );
       })}
-      <li aria-hidden="true" data-sheet-item className="mx-3 my-3 h-px bg-gradient-to-r from-transparent via-white/[0.11] to-transparent" />
     </>
   );
 }
