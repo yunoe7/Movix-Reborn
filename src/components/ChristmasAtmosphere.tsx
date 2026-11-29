@@ -11,12 +11,16 @@ const LIGHTS = Array.from({ length: 17 }, (_, index) => index);
 
 export const ChristmasAtmosphere = ({ suspended }: { suspended: boolean }) => {
   const enabled = useChristmasTheme();
-  const { isLightMode } = useLightMode();
+  const { isLightMode, effectivePrefs } = useLightMode();
   const { pathname } = useLocation();
   // Même politique que le moteur LOT 4A/4B : aucune palette ni particule sur
   // une route exclue, même si le réglage local est activé.
   const routeAllowed = resolveSeasonalDecorMode(pathname) !== 'none';
   const active = enabled && !suspended && routeAllowed;
+  const constrainedPointer = typeof window !== 'undefined'
+    && window.matchMedia?.('(max-width: 1023px), (pointer: coarse)').matches === true;
+  // Le canvas de particules du traîneau est réservé aux écrans desktop animés.
+  const canShowSleigh = effectivePrefs.bgAnimations && !constrainedPointer;
 
   useLayoutEffect(() => {
     const root = document.documentElement;
@@ -58,6 +62,7 @@ export const ChristmasAtmosphere = ({ suspended }: { suspended: boolean }) => {
       <div className="mx-xmas-ornament mx-xmas-ornament-two"><i /></div>
       <div className="mx-xmas-ornament mx-xmas-ornament-three"><i /></div>
       {/* Le traîneau traverse le ciel comme la sorcière à Halloween, sans intercepter les clics. */}
+      {canShowSleigh && (
       <div className="mx-xmas-sleigh-flight">
         <MagicParticles className="mx-xmas-sleigh-particles" quantity={42} color="#f5d995" />
         <div className="mx-xmas-sleigh-bob">
@@ -169,6 +174,7 @@ export const ChristmasAtmosphere = ({ suspended }: { suspended: boolean }) => {
           </svg>
         </div>
       </div>
+      )}
       <div className="mx-xmas-ground mx-xmas-ground-left" />
       <div className="mx-xmas-ground mx-xmas-ground-right" />
       <div className="mx-xmas-gift mx-xmas-gift-left"><i /><b /><span /></div>
