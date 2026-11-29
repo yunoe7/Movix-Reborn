@@ -8,7 +8,7 @@ import {
   fetchSagaCatalog, filterSagaGroups, getSagaCounts, pickSagaPoster, SAGA_CATEGORY_META,
   type SagaCategory, type SagaGroup,
 } from '../services/sagaDiscoveryService';
-import { getStudioLogo, getStudioMonogram } from '../services/sagaStudioIdentity';
+import { getStudioLogo } from '../services/sagaStudioIdentity';
 
 const TMDB_IMAGE = 'https://image.tmdb.org/t/p/';
 
@@ -359,7 +359,7 @@ const Sagas: React.FC = () => {
                               className="max-h-[76px] max-w-full object-contain"
                             />
                           ) : (
-                            <span className="text-center text-xl font-black tracking-tight text-[#252525]">{getStudioMonogram(studio)}</span>
+                            <Layers3 className="h-12 w-12 text-[#9aa5b1]" aria-hidden="true" />
                           )}
                         </span>
                         <span className="mt-2 block truncate text-sm font-semibold text-white">{studio}</span>

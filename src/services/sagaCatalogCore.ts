@@ -282,13 +282,13 @@ export const ANIME_SEARCH_SEEDS: SearchGroupSeed[] = [
   { slug: 'jujutsu-kaisen', name: 'Jujutsu Kaisen', category: 'anime', studios: ['Anime', 'MAPPA'], queries: ['Jujutsu Kaisen', 'Jujutsu Kaisen 0'], aliases: ['Jujutsu Kaisen'], animeOnly: true, description: 'Yuji Itadori et le monde de l’exorcisme.' },
   { slug: 'my-hero-academia', name: 'My Hero Academia', category: 'anime', studios: ['Anime', 'Bones'], queries: ['My Hero Academia', 'My Hero Academia: Two Heroes', 'My Hero Academia: Heroes Rising'], aliases: ['My Hero Academia'], animeOnly: true, description: 'Les élèves de Yuei et les héros de demain.' },
   { slug: 'bleach', name: 'Bleach', category: 'anime', studios: ['Anime', 'Pierrot'], queries: ['Bleach', 'Bleach: Thousand-Year Blood War'], aliases: ['Bleach'], animeOnly: true, description: 'Ichigo et les aventures des Shinigami.' },
-  { slug: 'pokemon', name: 'Pokémon', category: 'anime', studios: ['Anime', 'The Pokémon Company'], queries: ['Pokémon', 'Pokemon'], aliases: ['Pokémon', 'Pokemon'], animeOnly: true, description: 'Les aventures des dresseurs et de leurs Pokémon.' },
+  { slug: 'pokemon', name: 'Pokémon', category: 'anime', studios: ['Anime', 'OLM', 'The Pokémon Company'], queries: ['Pokémon', 'Pokemon'], aliases: ['Pokémon', 'Pokemon'], animeOnly: true, description: 'Les aventures des dresseurs et de leurs Pokémon.' },
   { slug: 'detective-conan', name: 'Détective Conan', category: 'anime', studios: ['Anime', 'TMS Entertainment'], queries: ['Detective Conan', 'Case Closed'], aliases: ['Detective Conan', 'Case Closed'], animeOnly: true, description: 'Les enquêtes de Conan Edogawa.' },
   { slug: 'digimon', name: 'Digimon', category: 'anime', studios: ['Anime', 'Toei Animation'], queries: ['Digimon Adventure', 'Digimon'], aliases: ['Digimon'], animeOnly: true, description: 'Les enfants élus et leurs partenaires numériques.' },
   { slug: 'sword-art-online', name: 'Sword Art Online', category: 'anime', studios: ['Anime', 'A-1 Pictures'], queries: ['Sword Art Online'], aliases: ['Sword Art Online'], animeOnly: true, description: 'Les mondes virtuels de Kirito et Asuna.' },
   { slug: 'gundam', name: 'Gundam', category: 'anime', studios: ['Anime', 'Sunrise'], queries: ['Mobile Suit Gundam', 'Gundam'], aliases: ['Gundam'], animeOnly: true, description: 'Les grandes chroniques de l’univers Gundam.' },
   { slug: 'evangelion', name: 'Neon Genesis Evangelion', category: 'anime', studios: ['Anime', 'Gainax', 'Khara'], queries: ['Neon Genesis Evangelion', 'Evangelion'], aliases: ['Evangelion'], animeOnly: true, description: 'L’univers Evangelion et ses différentes versions.' },
-  { slug: 'fate', name: 'Fate', category: 'anime', studios: ['Anime', 'ufotable'], queries: ['Fate/stay night', 'Fate/Zero', 'Fate/Grand Order'], aliases: ['Fate'], animeOnly: true, description: 'Les guerres du Graal et les différentes histoires Fate.' },
+  { slug: 'fate', name: 'Fate', category: 'anime', studios: ['Anime', 'A-1 Pictures', 'ufotable'], queries: ['Fate/stay night', 'Fate/Zero', 'Fate/Grand Order'], aliases: ['Fate'], animeOnly: true, description: 'Les guerres du Graal et les différentes histoires Fate.' },
   { slug: 'sailor-moon', name: 'Sailor Moon', category: 'anime', studios: ['Anime', 'Toei Animation'], queries: ['Sailor Moon'], aliases: ['Sailor Moon'], animeOnly: true, description: 'Usagi et les guerrières Sailor.' },
   { slug: 'saint-seiya', name: 'Les Chevaliers du Zodiaque', category: 'anime', studios: ['Anime', 'Toei Animation'], queries: ['Saint Seiya', 'Knights of the Zodiac'], aliases: ['Saint Seiya', 'Knights of the Zodiac'], animeOnly: true, description: 'Les chevaliers et les combats mythologiques.' },
   { slug: 'jojos-bizarre-adventure', name: 'JoJo’s Bizarre Adventure', category: 'anime', studios: ['Anime', 'David Production'], queries: ['JoJo’s Bizarre Adventure', 'JoJo Bizarre Adventure'], aliases: ['JoJo'], animeOnly: true, description: 'Les différentes générations de la famille Joestar.' },
@@ -378,12 +378,11 @@ export function isAnimeResult(raw: TmdbRaw | null | undefined): boolean {
       ? raw.genres.map((genre: TmdbRaw) => asNumber(genre?.id))
       : [];
 
-  // Le pays/la langue seuls ne suffisent pas : on exclut les films live-action
-  // chinois, japonais et les dramas qui étaient auparavant mélangés aux animés.
-  if (!genreIds.includes(16)) return false;
-  return language === 'ja'
-    || (language === 'zh' && (countries.includes('CN') || countries.includes('TW')))
-    || (language === 'ko' && countries.includes('KR'));
+  // Un anime est une animation japonaise : ni la langue seule, ni le genre seul,
+  // ni un pays asiatique ne suffisent. Les dramas et les animations coréennes
+  // ou chinoises restent hors de cette catégorie.
+  if (!genreIds.includes(16) || language !== 'ja') return false;
+  return countries.length === 0 || countries.includes('JP');
 }
 
 export function matchesAliases(raw: TmdbRaw | null | undefined, aliases: string[]): boolean {
@@ -458,6 +457,20 @@ export function filterSagaGroups(
   });
 }
 
+const isValidCachedMedia = (value: unknown): value is SagaMediaItem => {
+  if (!value || typeof value !== 'object') return false;
+  const item = value as Partial<SagaMediaItem>;
+  return Number.isInteger(item.id) && Number(item.id) > 0
+    && (item.media_type === 'movie' || item.media_type === 'tv')
+    && typeof item.title === 'string' && item.title.trim().length > 0
+    && typeof item.overview === 'string'
+    && (item.poster_path === null || typeof item.poster_path === 'string')
+    && (item.backdrop_path === null || typeof item.backdrop_path === 'string')
+    && (item.release_date === null || typeof item.release_date === 'string')
+    && typeof item.vote_average === 'number'
+    && typeof item.popularity === 'number';
+};
+
 export function isValidCachedCatalog(value: unknown, now = Date.now(), ttlMs = 12 * 60 * 60 * 1000): boolean {
   if (!value || typeof value !== 'object') return false;
   const cached = value as { timestamp?: unknown; groups?: unknown };
@@ -469,9 +482,11 @@ export function isValidCachedCatalog(value: unknown, now = Date.now(), ttlMs = 1
     const entry = value as Partial<SagaGroup>;
     return typeof entry.slug === 'string'
       && typeof entry.name === 'string'
+      && typeof entry.description === 'string'
       && categories.has(entry.category as SagaCategory)
-      && Array.isArray(entry.items)
-      && Array.isArray(entry.studios)
+      && Array.isArray(entry.items) && entry.items.every(isValidCachedMedia)
+      && Array.isArray(entry.studios) && entry.studios.every((studio: unknown) => typeof studio === 'string')
+      && Array.isArray(entry.collectionIds) && entry.collectionIds.every((id: unknown) => Number.isInteger(id))
       && typeof entry.featured === 'boolean'
       && typeof entry.isAnime === 'boolean';
   });
