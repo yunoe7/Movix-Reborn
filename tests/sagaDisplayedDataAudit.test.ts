@@ -69,6 +69,25 @@ test('cache : la clé du catalogue est versionnée après correction des associa
   assert.match(key, /_v[5-9]_/, 'les anciens caches v4 doivent être abandonnés');
 });
 
+test('Rocky & Creed : les neuf films vérifiés sont les seuls membres', () => {
+  const rocky = VERIFIED_SAGA_DEFINITIONS.find((definition) => definition.slug === 'rocky');
+  assert.ok(rocky);
+  assert.deepEqual(
+    rocky!.members.map((member) => [member.id, member.media_type, member.title, member.year]),
+    [
+      [1366, 'movie', 'Rocky', 1976],
+      [1367, 'movie', 'Rocky II', 1979],
+      [1371, 'movie', 'Rocky III', 1982],
+      [1374, 'movie', 'Rocky IV', 1985],
+      [1375, 'movie', 'Rocky V', 1990],
+      [1246, 'movie', 'Rocky Balboa', 2006],
+      [312221, 'movie', 'Creed', 2015],
+      [480530, 'movie', 'Creed II', 2018],
+      [677179, 'movie', 'Creed III', 2023],
+    ],
+  );
+});
+
 test('Narnia : les téléfilms BBC restent des films TMDB et non des épisodes', () => {
   const narnia = VERIFIED_SAGA_DEFINITIONS.find((definition) => definition.slug === 'narnia');
   assert.ok(narnia, 'Narnia doit être corrigé puis publié');
@@ -80,6 +99,17 @@ test('Narnia : les téléfilms BBC restent des films TMDB et non des épisodes',
       assert.match(member.evidence, /téléfilm|TV Movie|BBC/i, `${member.title}: téléfilm BBC non identifié comme tel`);
     }
   }
+  assert.deepEqual(
+    narnia!.members.map((member) => [member.id, member.media_type, member.title, member.year]),
+    [
+      [411, 'movie', 'The Chronicles of Narnia: The Lion, the Witch and the Wardrobe', 2005],
+      [2454, 'movie', 'The Chronicles of Narnia: Prince Caspian', 2008],
+      [10140, 'movie', 'The Chronicles of Narnia: The Voyage of the Dawn Treader', 2010],
+      [925380, 'movie', 'The Chronicles of Narnia: The Lion, the Witch & the Wardrobe', 1988],
+      [693737, 'movie', 'The Chronicles of Narnia: Prince Caspian & The Voyage of the Dawn Treader', 1989],
+      [903676, 'movie', 'The Chronicles of Narnia: The Silver Chair', 1990],
+    ],
+  );
 });
 
 test('affiches : une affiche manquante ne prend jamais celle d’une autre œuvre', () => {
@@ -106,4 +136,184 @@ test('données publiées : chaque œuvre possède une source TMDB vérifiable', 
       assert.ok(member.year === undefined || (member.year >= 1900 && member.year <= 2030), `${definition.slug}: année incohérente ${member.year}`);
     }
   }
+});
+
+test('œuvres manquantes vérifiées : films et séries officiellement rattachés aux sagas publiées', () => {
+  const expected: Record<string, Array<[number, 'movie' | 'tv']>> = {
+    'star-wars': [
+      [1894, 'movie'], [1895, 'movie'], [181808, 'movie'], [181812, 'movie'],
+      [330459, 'movie'], [348350, 'movie'], [12180, 'movie'], [74849, 'movie'],
+      [1884, 'movie'], [10372, 'movie'], [1228710, 'movie'],
+      [82856, 'tv'], [115036, 'tv'], [92830, 'tv'], [83867, 'tv'],
+      [114461, 'tv'], [114479, 'tv'], [202879, 'tv'],
+    ],
+    'wizarding-world': [[338952, 'movie'], [338953, 'movie']],
+    alien: [[70981, 'movie'], [126889, 'movie'], [157239, 'tv']],
+    predator: [[169, 'movie'], [346910, 'movie'], [1376434, 'movie'], [1242898, 'movie']],
+    terminator: [
+      [218, 'movie'], [280, 'movie'], [296, 'movie'], [87101, 'movie'], [433, 'tv'],
+    ],
+    'resident-evil': [[35791, 'movie'], [71679, 'movie'], [173897, 'movie']],
+    'james-bond': [
+      [660, 'movie'], [667, 'movie'], [668, 'movie'], [681, 'movie'], [253, 'movie'],
+      [682, 'movie'], [691, 'movie'], [698, 'movie'], [699, 'movie'], [700, 'movie'],
+      [707, 'movie'], [708, 'movie'], [709, 'movie'], [710, 'movie'], [714, 'movie'],
+      [36643, 'movie'], [36669, 'movie'], [36557, 'movie'], [10764, 'movie'],
+      [37724, 'movie'], [206647, 'movie'], [370172, 'movie'],
+    ],
+  };
+  for (const [slug, works] of Object.entries(expected)) {
+    const definition = VERIFIED_SAGA_DEFINITIONS.find((entry) => entry.slug === slug);
+    assert.ok(definition, `${slug}: saga absente`);
+    for (const [id, mediaType] of works) {
+      assert.ok(
+        definition!.members.some((member) => member.id === id && member.media_type === mediaType),
+        `${slug}: œuvre vérifiée ${mediaType}:${id} manquante`,
+      );
+    }
+  }
+});
+
+test('catalogue complet : œuvres vérifiées des sagas films, séries et animation occidentale', () => {
+  const expected: Record<string, Array<[number, 'movie' | 'tv']>> = {
+    'marvel-cinematic-universe': [
+      [24428, 'movie'], [99861, 'movie'], [299536, 'movie'], [299534, 'movie'],
+      [1726, 'movie'], [10138, 'movie'], [68721, 'movie'],
+      [10195, 'movie'], [76338, 'movie'], [284053, 'movie'], [616037, 'movie'],
+      [1771, 'movie'], [100402, 'movie'], [271110, 'movie'], [822119, 'movie'],
+      [1724, 'movie'], [497698, 'movie'], [284054, 'movie'], [505642, 'movie'],
+      [284052, 'movie'], [453395, 'movie'], [102899, 'movie'], [363088, 'movie'],
+      [640146, 'movie'], [299537, 'movie'], [609681, 'movie'], [118340, 'movie'],
+      [283995, 'movie'], [447365, 'movie'], [566525, 'movie'], [524434, 'movie'],
+      [85271, 'tv'], [88396, 'tv'], [84958, 'tv'], [88329, 'tv'], [92749, 'tv'],
+      [92782, 'tv'], [92783, 'tv'], [91363, 'tv'],
+    ],
+    'spider-man': [
+      [557, 'movie'], [558, 'movie'], [559, 'movie'], [1930, 'movie'], [102382, 'movie'],
+      [315635, 'movie'], [429617, 'movie'], [634649, 'movie'], [969681, 'movie'],
+      [324857, 'movie'], [569094, 'movie'], [888, 'tv'], [1664, 'tv'],
+    ],
+    'x-men': [
+      [36657, 'movie'], [36658, 'movie'], [36668, 'movie'], [49538, 'movie'],
+      [127585, 'movie'], [246655, 'movie'], [320288, 'movie'], [2080, 'movie'],
+      [76170, 'movie'], [263115, 'movie'], [293660, 'movie'], [383498, 'movie'],
+      [533535, 'movie'], [340102, 'movie'], [4574, 'tv'], [668, 'tv'], [69629, 'tv'],
+    ],
+    batman: [
+      [268, 'movie'], [364, 'movie'], [414, 'movie'], [415, 'movie'], [272, 'movie'],
+      [155, 'movie'], [49026, 'movie'], [414906, 'movie'], [209112, 'movie'],
+      [475557, 'movie'], [889737, 'movie'], [2098, 'tv'], [2022, 'tv'],
+      [60708, 'tv'], [194764, 'tv'],
+    ],
+    superman: [
+      [1924, 'movie'], [8536, 'movie'], [9531, 'movie'], [11411, 'movie'],
+      [1452, 'movie'], [49521, 'movie'], [1061474, 'movie'], [209112, 'movie'],
+      [4604, 'tv'], [4303, 'tv'],
+    ],
+    'justice-league': [
+      [141052, 'movie'], [791373, 'movie'], [408220, 'movie'], [618344, 'movie'],
+      [1618, 'tv'], [84200, 'tv'],
+    ],
+    'middle-earth': [
+      [120, 'movie'], [121, 'movie'], [122, 'movie'], [49051, 'movie'],
+      [57158, 'movie'], [122917, 'movie'], [84773, 'tv'],
+    ],
+    'mission-impossible': [
+      [954, 'movie'], [955, 'movie'], [956, 'movie'], [56292, 'movie'],
+      [177677, 'movie'], [353081, 'movie'], [575264, 'movie'], [575265, 'movie'],
+      [4357, 'tv'],
+    ],
+    'jurassic-world': [
+      [329, 'movie'], [330, 'movie'], [331, 'movie'], [135397, 'movie'],
+      [351286, 'movie'], [507086, 'movie'], [1234821, 'movie'],
+      [93741, 'tv'], [237512, 'tv'],
+    ],
+    transformers: [
+      [1858, 'movie'], [8373, 'movie'], [38356, 'movie'], [91314, 'movie'],
+      [335988, 'movie'], [424783, 'movie'], [667538, 'movie'], [698687, 'movie'],
+      [32910, 'tv'],
+    ],
+    'the-conjuring': [
+      [259693, 'movie'], [423108, 'movie'], [1038392, 'movie'], [250546, 'movie'],
+      [396422, 'movie'], [521029, 'movie'], [439079, 'movie'], [968051, 'movie'],
+      [480414, 'movie'],
+    ],
+    shrek: [[810, 'movie'], [10192, 'movie'], [13394, 'movie'], [48466, 'movie'], [82530, 'movie']],
+    'ice-age': [
+      [950, 'movie'], [57800, 'movie'], [278154, 'movie'], [774825, 'movie'],
+      [79218, 'movie'], [387893, 'movie'], [17963, 'movie'], [46247, 'movie'],
+      [55692, 'movie'], [98857, 'movie'], [367326, 'movie'], [158307, 'tv'],
+    ],
+    cars: [
+      [260514, 'movie'], [151960, 'movie'], [218836, 'movie'], [13934, 'movie'],
+      [114502, 'tv'],
+    ],
+    'toy-story': [
+      [863, 'movie'], [10193, 'movie'], [301528, 'movie'], [1084244, 'movie'],
+      [3744, 'tv'], [323849, 'tv'],
+    ],
+    'puss-in-boots': [[315162, 'movie'], [61886, 'tv']],
+    'monsters-inc': [[62211, 'movie'], [90461, 'tv']],
+    'despicable-me': [
+      [93456, 'movie'], [324852, 'movie'], [519182, 'movie'], [211672, 'movie'],
+      [438148, 'movie'], [1315772, 'movie'],
+    ],
+    frozen: [[330457, 'movie'], [134297, 'tv']],
+    'kung-fu-panda': [
+      [49444, 'movie'], [140300, 'movie'], [1011985, 'movie'],
+      [39898, 'tv'], [82747, 'tv'], [129959, 'tv'],
+    ],
+    'how-to-train-your-dragon': [
+      [82702, 'movie'], [166428, 'movie'],
+      [44305, 'tv'], [78173, 'tv'], [94045, 'tv'], [136322, 'tv'],
+    ],
+    'hotel-transylvania': [
+      [76492, 'movie'], [159824, 'movie'], [400155, 'movie'], [585083, 'movie'],
+      [72442, 'tv'],
+    ],
+  };
+  for (const [slug, works] of Object.entries(expected)) {
+    const definition = VERIFIED_SAGA_DEFINITIONS.find((entry) => entry.slug === slug);
+    assert.ok(definition, `${slug}: saga absente`);
+    for (const [id, mediaType] of works) {
+      assert.ok(
+        definition!.members.some((member) => member.id === id && member.media_type === mediaType),
+        `${slug}: œuvre vérifiée ${mediaType}:${id} manquante`,
+      );
+    }
+  }
+});
+
+test('anime : films et suites vérifiés ajoutés sans mélanger les continuités', () => {
+  const expected: Record<string, Array<[number, 'movie' | 'tv']>> = {
+    'one-piece': [[37854, 'tv'], [176983, 'movie'], [374205, 'movie'], [568012, 'movie']],
+    'dragon-ball': [
+      [12697, 'tv'], [236994, 'tv'], [126963, 'movie'], [303857, 'movie'], [610150, 'movie'],
+    ],
+    'my-hero-academia': [[592350, 'movie'], [768744, 'movie'], [1159311, 'movie']],
+    bleach: [[17101, 'movie'], [73245, 'movie']],
+    'detective-conan': [[374856, 'movie'], [566555, 'movie']],
+    evangelion: [[18491, 'movie'], [15137, 'movie'], [22843, 'movie'], [75629, 'movie']],
+    naruto: [
+      [16910, 'movie'], [18861, 'movie'], [36728, 'movie'], [317442, 'movie'], [347201, 'movie'],
+    ],
+    'sailor-moon': [[618851, 'movie'], [968868, 'movie']],
+    'fullmetal-alchemist': [[14003, 'movie']],
+    inuyasha: [[35610, 'tv'], [103254, 'tv']],
+    're-zero': [[65942, 'tv']],
+  };
+  for (const [slug, works] of Object.entries(expected)) {
+    const definition = VERIFIED_SAGA_DEFINITIONS.find((entry) => entry.slug === slug);
+    assert.ok(definition, `${slug}: saga absente`);
+    for (const [id, mediaType] of works) {
+      assert.ok(
+        definition!.members.some((member) => member.id === id && member.media_type === mediaType),
+        `${slug}: œuvre animée vérifiée ${mediaType}:${id} manquante`,
+      );
+    }
+  }
+  const jojo = VERIFIED_SAGA_DEFINITIONS.find((entry) => entry.slug === 'jojos-bizarre-adventure');
+  assert.ok(jojo);
+  assert.equal(jojo!.members.some((member) => member.id === 431572), false, 'film live-action exclu de la saga anime');
+  assert.ok(jojo!.exclusions.some((entry) => entry.id === 431572 && entry.media_type === 'movie'));
 });
