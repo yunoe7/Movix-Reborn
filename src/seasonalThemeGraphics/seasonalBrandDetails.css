@@ -1,0 +1,303 @@
+/* Seasonal brand details shared by the legacy atmosphere and graphics engine.
+   Decorations are confined to pseudo-elements and never intercept input. */
+
+/* ── Halloween: ember glow, cobweb filigree and tiny bat details ─────────── */
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-logo] {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+  filter: drop-shadow(0 0 8px rgba(249, 115, 22, .18));
+}
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-logo] > img,
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-logo] > svg {
+  filter:
+    drop-shadow(0 0 2px rgba(255, 91, 56, .88))
+    drop-shadow(0 0 9px rgba(234, 88, 12, .48));
+}
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-logo]::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  bottom: -5px;
+  width: 23px;
+  height: 23px;
+  opacity: .7;
+  pointer-events: none;
+  background:
+    repeating-conic-gradient(from 0deg at 0% 0%, transparent 0deg 21deg, rgba(255, 176, 112, .72) 21.5deg 23deg, transparent 23.5deg 45deg),
+    repeating-radial-gradient(circle at 0% 0%, transparent 0 5px, rgba(255, 176, 112, .58) 5.5px 6px, transparent 6.5px 10px);
+}
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-logo]::after {
+  filter: drop-shadow(0 0 5px rgba(255, 133, 71, .72));
+  transition: transform .25s ease, filter .25s ease;
+}
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-logo]:hover::after {
+  transform: translate3d(2px, -3px, 0) rotate(-8deg);
+  filter: drop-shadow(0 0 8px rgba(255, 133, 71, .95));
+}
+
+/* Hero CTA: a fine web in one corner and a warm, ember-like action surface. */
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-hero-cta] {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-right: 3rem;
+  color: #ffe4c7 !important;
+  border-color: rgba(235, 137, 77, .82) !important;
+  box-shadow:
+    0 7px 22px rgba(0, 0, 0, .34),
+    0 0 18px rgba(234, 88, 12, .2),
+    inset 0 0 16px rgba(234, 88, 12, .1) !important;
+  transition: color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-hero-cta]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 38px;
+  height: 38px;
+  pointer-events: none;
+  opacity: .72;
+  background:
+    repeating-conic-gradient(from 0deg at 100% 0%, transparent 0deg 14deg, rgba(255, 190, 132, .62) 14.5deg 15deg, transparent 15.5deg 30deg),
+    repeating-radial-gradient(circle at 100% 0%, transparent 0 7px, rgba(255, 190, 132, .58) 7.5px 8px, transparent 8.5px 14px);
+}
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-hero-cta]::after {
+  content: "✦";
+  position: absolute;
+  top: 5px;
+  right: 9px;
+  z-index: 1;
+  color: #ffb56f;
+  font-size: 15px;
+  line-height: 1;
+  text-shadow: 0 0 7px rgba(255, 118, 45, .9);
+  pointer-events: none;
+  transition: transform .25s ease;
+}
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-hero-cta] > svg {
+  color: #ffb56f;
+  filter: drop-shadow(0 0 4px rgba(249, 115, 22, .62));
+}
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-hero-cta]:hover {
+  color: #fff1df !important;
+  box-shadow:
+    0 9px 26px rgba(0, 0, 0, .42),
+    0 0 24px rgba(234, 88, 12, .38),
+    inset 0 0 18px rgba(234, 88, 12, .18) !important;
+}
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-hero-cta]:hover::after {
+  transform: rotate(35deg) scale(1.18);
+}
+
+/* Header, search and page headings receive the same copper/plum identity. */
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-main-nav] {
+  border-color: rgba(190, 112, 83, .34);
+  box-shadow: 0 10px 35px rgba(0,0,0,.36), 0 0 16px rgba(234,88,12,.09), inset 0 1px 0 rgba(255,190,132,.08);
+}
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-main-nav] a[aria-current="page"] {
+  background: linear-gradient(135deg, rgba(110, 48, 37, .5), rgba(54, 25, 39, .65));
+  box-shadow: inset 0 0 0 1px rgba(247, 164, 104, .28), 0 0 12px rgba(234,88,12,.12);
+}
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-header-search] {
+  border-color: rgba(205, 119, 72, .35);
+}
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) h1,
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) .section-title {
+  text-shadow: 0 0 14px rgba(234, 88, 12, .22);
+}
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-hero-content] > div:first-child > span {
+  border-color: rgba(239, 157, 101, .42);
+  background: rgba(31, 19, 22, .76);
+  color: #ffd9b5;
+}
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-profile-avatar] {
+  filter: drop-shadow(0 0 6px rgba(234, 88, 12, .18));
+}
+
+/* ── Christmas: holly, frost, warm gold and evergreen glass ──────────────── */
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-movix-logo] {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+  filter: drop-shadow(0 0 9px rgba(231, 199, 133, .2));
+}
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-movix-logo] > img,
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-movix-logo] > svg {
+  filter:
+    drop-shadow(0 0 2px rgba(255, 226, 164, .82))
+    drop-shadow(0 0 9px rgba(204, 160, 83, .42));
+}
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-movix-logo]::before {
+  content: "";
+  position: absolute;
+  left: -8px;
+  bottom: -4px;
+  width: 25px;
+  height: 19px;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 25% 35%, #397d50 0 34%, transparent 37%),
+    radial-gradient(ellipse at 75% 35%, #4b9860 0 34%, transparent 37%),
+    radial-gradient(circle at 51% 76%, #c94750 0 18%, transparent 22%);
+  filter: drop-shadow(0 1px 3px rgba(0,0,0,.6));
+}
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-movix-logo]::after {
+  content: "❄";
+  position: absolute;
+  top: -9px;
+  right: -14px;
+  color: #f5e4bd;
+  font-size: 17px;
+  line-height: 1;
+  text-shadow: 0 0 7px rgba(205, 231, 245, .9), 0 0 15px rgba(222, 194, 139, .6);
+  pointer-events: none;
+  transition: transform .25s ease;
+}
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-movix-logo]:hover::after {
+  transform: rotate(35deg) scale(1.14);
+}
+
+/* CTA as a small illuminated evergreen plaque, with a snow crystal corner. */
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-hero-cta] {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-right: 3rem;
+  color: #fff0d1 !important;
+  border: 1px solid rgba(228, 201, 145, .82) !important;
+  background:
+    radial-gradient(circle at 100% 0, rgba(246, 221, 165, .16), transparent 38%),
+    linear-gradient(135deg, rgba(18, 75, 53, .98), rgba(11, 40, 36, .98)) !important;
+  box-shadow:
+    0 7px 22px rgba(0,0,0,.38),
+    0 0 17px rgba(218, 190, 127, .19),
+    inset 0 0 0 2px rgba(255,255,255,.035) !important;
+  transition: color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-hero-cta]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 40px;
+  height: 40px;
+  pointer-events: none;
+  opacity: .85;
+  background:
+    radial-gradient(circle at 82% 18%, rgba(255,255,255,.95) 0 1px, transparent 2px),
+    radial-gradient(circle at 62% 38%, rgba(255,255,255,.8) 0 1px, transparent 2px),
+    radial-gradient(circle at 92% 52%, rgba(244,211,139,.95) 0 1.5px, transparent 2.5px),
+    linear-gradient(45deg, transparent 47%, rgba(245,231,201,.45) 49%, transparent 51%),
+    linear-gradient(135deg, transparent 47%, rgba(245,231,201,.4) 49%, transparent 51%);
+}
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-hero-cta]::after {
+  content: "✧";
+  position: absolute;
+  top: 4px;
+  right: 9px;
+  z-index: 1;
+  color: #ffe5a7;
+  font-size: 18px;
+  line-height: 1;
+  text-shadow: 0 0 7px rgba(255, 226, 164, .95);
+  pointer-events: none;
+  transition: transform .25s ease;
+}
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-hero-cta] > svg {
+  color: #f3d996;
+  filter: drop-shadow(0 0 5px rgba(255, 224, 159, .46));
+}
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-hero-cta]:hover {
+  color: #fff9e9 !important;
+  box-shadow:
+    0 9px 26px rgba(0,0,0,.44),
+    0 0 25px rgba(225, 199, 140, .3),
+    inset 0 0 0 2px rgba(255,255,255,.065) !important;
+}
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-hero-cta]:hover::after {
+  transform: rotate(35deg) scale(1.18);
+}
+
+/* Refined header controls and navigation. */
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-main-nav] {
+  position: relative;
+  isolation: isolate;
+  border-color: rgba(223, 199, 145, .38);
+  background: linear-gradient(135deg, rgba(12, 46, 37, .94), rgba(13, 25, 30, .94));
+  box-shadow: 0 10px 35px rgba(0,0,0,.35), 0 0 17px rgba(222, 192, 130, .1), inset 0 1px 0 rgba(255,255,255,.06);
+}
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-main-nav]::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 18px;
+  right: 18px;
+  height: 5px;
+  opacity: .78;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 8% 50%, #f3d58c 0 2px, transparent 2.7px),
+    radial-gradient(circle at 28% 50%, #d75c62 0 2px, transparent 2.7px),
+    radial-gradient(circle at 50% 50%, #e8eee8 0 2px, transparent 2.7px),
+    radial-gradient(circle at 72% 50%, #76bd8e 0 2px, transparent 2.7px),
+    radial-gradient(circle at 92% 50%, #f3d58c 0 2px, transparent 2.7px);
+}
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-main-nav] > * {
+  position: relative;
+  z-index: 1;
+}
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-main-nav] a[aria-current="page"] {
+  color: #fff3d4;
+  background: linear-gradient(135deg, rgba(36, 105, 72, .48), rgba(89, 49, 39, .28));
+  box-shadow: inset 0 0 0 1px rgba(235, 213, 165, .3), 0 0 13px rgba(220, 196, 140, .1);
+}
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-main-nav] svg {
+  color: #e7c77f;
+  filter: drop-shadow(0 0 4px rgba(226, 196, 132, .34));
+}
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-header-search] input {
+  border-color: rgba(221, 198, 145, .55);
+  box-shadow: 0 0 12px rgba(221, 198, 145, .14), inset 0 0 8px rgba(54, 123, 86, .12);
+}
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-profile-avatar] {
+  filter: drop-shadow(0 0 7px rgba(221, 198, 145, .26));
+}
+
+/* Small recurring details make the theme readable outside the hero as well. */
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) h1,
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) .section-title {
+  color: #f7e6be;
+  text-shadow: 0 0 14px rgba(225, 199, 140, .18);
+}
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) h2.text-xl {
+  color: #e8c77f;
+}
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-hero-content] > div:first-child > span {
+  border-color: rgba(223, 199, 145, .54);
+  background: rgba(13, 51, 41, .82);
+  color: #fff0ce;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.035);
+}
+
+@media (max-width: 700px) {
+  html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-hero-cta],
+  html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-hero-cta] {
+    min-height: 44px;
+    padding-right: 2.65rem;
+  }
+  html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-logo]::before,
+  html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-movix-logo]::before {
+    opacity: .55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-logo]::after,
+  html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-hero-cta]::after,
+  html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-movix-logo]::after,
+  html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-hero-cta]::after {
+    transition: none !important;
+  }
+}
