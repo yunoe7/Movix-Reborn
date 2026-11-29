@@ -340,9 +340,9 @@ async function mapWithConcurrency<T, R>(
   return results;
 }
 
-function safeReadCache(): SagaGroup[] | null {
+function safeReadCache(cacheKey = CACHE_KEY): SagaGroup[] | null {
   try {
-    const raw = localStorage.getItem(CACHE_KEY);
+    const raw = localStorage.getItem(cacheKey);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as { timestamp?: number; groups?: SagaGroup[] };
     if (!parsed || Date.now() - asNumber(parsed.timestamp) > CACHE_TTL_MS || !Array.isArray(parsed.groups)) return null;
@@ -352,9 +352,9 @@ function safeReadCache(): SagaGroup[] | null {
   }
 }
 
-function safeWriteCache(groups: SagaGroup[]): void {
+function safeWriteCache(groups: SagaGroup[], cacheKey = CACHE_KEY): void {
   try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify({ timestamp: Date.now(), groups }));
+    localStorage.setItem(cacheKey, JSON.stringify({ timestamp: Date.now(), groups }));
   } catch {
     // Le cache est facultatif : le catalogue reste fonctionnel si le stockage est plein.
   }
@@ -459,7 +459,8 @@ async function tmdbGet<T>(path: string, params: Record<string, unknown> = {}): P
 
 async function discoverCollectionSeed(seed: CollectionSeed): Promise<{ collections: any[]; seed: CollectionSeed }> {
   const ids = new Set<number>(seed.ids || []);
-  const searches = await mapWithConcurrency(seed.queries.slice(0, 3), 2, async (query) => {
+  const searchQueries = seed.ids?.length ? [] : seed.queries.slice(0, 1);
+  const searches = await mapWithConcurrency(searchQueries, 2, async (query) => {
     const response = await tmdbGet<{ results?: any[] }>('/search/collection', { query, include_adult: false, page: 1 });
     return Array.isArray(response?.results) ? response.results.slice(0, 3) : [];
   });
@@ -476,7 +477,7 @@ async function discoverCollectionSeed(seed: CollectionSeed): Promise<{ collectio
 }
 
 async function discoverSearchGroup(seed: SearchGroupSeed): Promise<{ seed: SearchGroupSeed; items: SagaMediaItem[] }> {
-  const searchQueries = seed.queries.slice(0, seed.animeOnly ? 4 : 3);
+  const searchQueries = seed.queries.slice(0, seed.animeOnly ? 3 : 2);
   const responses = await mapWithConcurrency(searchQueries, 3, async (query) => {
     const response = await tmdbGet<{ results?: any[] }>('/search/multi', {
       query,
@@ -508,15 +509,20 @@ function makeSlugFallback(name: string): string {
   return normalizeText(name).replace(/\s+/g, '-').replace(/^-|-$/g, '') || 'saga';
 }
 
-export async function fetchSagaCatalog(forceRefresh = false): Promise<SagaGroup[]> {
+async function buildSagaCatalog(
+  collectionSeeds: CollectionSeed[],
+  searchSeeds: SearchGroupSeed[],
+  cacheKey: string,
+  forceRefresh: boolean,
+): Promise<SagaGroup[]> {
   if (!forceRefresh) {
-    const cached = safeReadCache();
+    const cached = safeReadCache(cacheKey);
     if (cached) return cached;
   }
   if (!TMDB_API_KEY) return [];
 
   const groups = new Map<string, SagaGroup>();
-  const collectionResults = await mapWithConcurrency(COLLECTION_SEEDS, 4, discoverCollectionSeed);
+  const collectionResults = await mapWithConcurrency(collectionSeeds, 4, discoverCollectionSeed);
 
   collectionResults.forEach(({ collections, seed }) => {
     const group = groups.get(seed.slug) || createGroup(seed);
@@ -532,7 +538,6 @@ export async function fetchSagaCatalog(forceRefresh = false): Promise<SagaGroup[
     if (group.items.length >= 2) groups.set(seed.slug, group);
   });
 
-  const searchSeeds = [...FRANCHISE_SEARCH_SEEDS, ...ANIME_SEARCH_SEEDS];
   const searchResults = await mapWithConcurrency(searchSeeds, 4, discoverSearchGroup);
   searchResults.forEach(({ seed, items }) => {
     if (items.length < 2) return;
@@ -550,20 +555,41 @@ export async function fetchSagaCatalog(forceRefresh = false): Promise<SagaGroup[
 
   const result = Array.from(groups.values())
     .filter((group) => group.items.length >= 2)
-    .map((group) => {
-      updateGroupArtwork(group);
-      return {
-        ...group,
-        items: [...group.items].sort(mediaReleaseSort),
-        collectionIds: [...new Set(group.collectionIds)],
-      };
-    })
+    .map((group) => ({
+      ...group,
+      items: [...group.items].sort(mediaReleaseSort),
+      collectionIds: [...new Set(group.collectionIds)],
+    }))
     .sort((a, b) => Number(b.featured) - Number(a.featured)
       || b.items.length - a.items.length
       || a.name.localeCompare(b.name));
 
-  safeWriteCache(result);
+  safeWriteCache(result, cacheKey);
   return result;
+}
+
+export async function fetchSagaCatalog(forceRefresh = false): Promise<SagaGroup[]> {
+  return buildSagaCatalog(
+    COLLECTION_SEEDS,
+    [...FRANCHISE_SEARCH_SEEDS, ...ANIME_SEARCH_SEEDS],
+    CACHE_KEY,
+    forceRefresh,
+  );
+}
+
+/** Lightweight set used by the home hero: only featured franchises are resolved. */
+export async function fetchFeaturedSagaCatalog(forceRefresh = false): Promise<SagaGroup[]> {
+  const featuredCollectionSeeds = COLLECTION_SEEDS.filter((seed) => seed.featured);
+  const featuredSlugs = new Set(featuredCollectionSeeds.map((seed) => seed.slug));
+  const featuredSearchSeeds = [...FRANCHISE_SEARCH_SEEDS, ...ANIME_SEARCH_SEEDS].filter(
+    (seed) => seed.featured || featuredSlugs.has(seed.slug),
+  );
+  return buildSagaCatalog(
+    featuredCollectionSeeds,
+    featuredSearchSeeds,
+    CACHE_KEY + '_featured',
+    forceRefresh,
+  );
 }
 
 export function sortSagaItems(group: SagaGroup, order: SagaOrder): SagaMediaItem[] {
