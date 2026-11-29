@@ -21,7 +21,7 @@
 | 7 | Cache validé seulement au niveau du groupe | `isValidCachedCatalog()` ne contrôlait pas les œuvres | Validation cache par œuvre, avec appartenance, type, titre et date |
 | 8 | Logos générés présentés comme officiels | `sagaStudioIdentity.ts` produisait des monogrammes `data:` | 46 logos locaux vérifiés ; 9 identités publiées sans logo vérifié restent sans image ; repère neutre dans l’UI |
 | 9 | Filiale/société mère confondues | Risque Warner Bros./New Line, Disney/Marvel, Sony/Sony Animation | Table stricte nom → fichier et unicité testée |
-| 10 | Trop peu de preuves | Aucune clé TMDB dans ce checkout | Les cas non vérifiés restent en attente, jamais inventés |
+| 10 | Trop peu de preuves | Aucune clé TMDB dans le checkout initial | Les cas non vérifiés restent en attente, jamais inventés ; la clé locale ajoutée ensuite a permis de vérifier les 62 collections |
 | 11 | Œuvres explicitement vérifiées ignorées | La collection primait sur les entrées curatées | Les œuvres curatées priment ; la collection n’est qu’un repli quand aucune œuvre n’est explicitement vérifiée |
 | 12 | Cache persistant contaminé | Les anciennes clés `v1`–`v4` restaient lisibles et pouvaient réintroduire des œuds non curatés | Clé `v5`, suppression des clés historiques, rejet de tout groupe contenant une œuvre non validée |
 | 13 | Rocky pollué par des homonymes | Un cache ou une recherche pouvait afficher *Manhunt in Space*, *The Rocky Horror Picture Show*, etc. | Neuf films curatés par ID, exclusions textuelles explicites, validation stricte du cache |
@@ -45,6 +45,17 @@
 9. Validation visuelle dans l’application réelle : catalogue complet et fiches Rocky, Narnia, Star Wars, L’Âge de glace, Naruto et One Piece avec un cache `v5` contrôlé, plus vérification de la suppression d’un cache `v4` contaminé.
 10. Vérification directe des fiches TMDB dans le navigateur pour les IDs ajoutés ; les pages 404 et les simples résultats de recherche restent en attente.
 
+## Validation API TMDB réelle (clé locale)
+
+- Configuration : `VITE_TMDB_API_KEY` renseigné dans `.env.local` à la racine, fichier ignoré par Git (`git check-ignore` confirme la règle `*.local`). Aucune valeur de clé n’est consignée dans ce rapport, les captures, les commits ou les logs.
+- Serveur : Vite relancé après création du fichier, sur `http://127.0.0.1:5173` ; la variable est bien visible dans l’application (présence confirmée, longueur attendue, jamais affichée).
+- Appels directs depuis la page, avec la clé lue par l’application : `/movie/1366` → 200 (*Rocky*, 1976, collection 1575), `/tv/82856` → 200 (*The Mandalorian*, 2019), `/collection/1575` → 200 (*Rocky - Saga*, 6 pièces).
+- `/collection/137697?language=fr-FR` → 200 (*Le Monde de Nemo - Saga*, 2 pièces) et `/movie/127380` → 200 (*Le Monde de Dory*, 2016) : ces deux fiches manquantes dans le catalogue ont été ajoutées.
+- `/movie/17963` → 200 (*L’Aventure inédite de Scrat*, sortie 2004, fiche TMDB ouverte dans le navigateur) : l’année curatée erronée (2002) a été corrigée.
+- Les 62 collections curatées ont été interrogées en `fr-FR` et `en-US` : toutes répondent 200. Leurs noms officiels des deux langues sont désormais reconnus par `isVerifiedCollection()` ; auparavant les noms français (« Saw - Saga », « Les Indestructibles - Saga », etc.) étaient rejetés et quatre sagas uniquement issues de collections n’étaient pas publiées.
+- Après purge du cache `v5` et reconstruction depuis TMDB : 63 groupes, 453 œuvres affichées (422 œuvres curatées + 31 pièces de collections), 0 œuvre curatée manquante, 0 groupe absent, 0 erreur console, 0 image TMDB cassée sur les pages contrôlées.
+- Échantillons Films (8 IDs) et Séries (8 IDs) : toutes les fiches TMDB répondent 200 avec un ID cohérent et une affiche présente.
+
 ## Comptes finaux
 
 | Mesure | Valeur |
@@ -56,10 +67,10 @@
 | Sagas utilisant des pièces de collections vérifiées | 23 |
 | Sagas avec au moins une collection curatée | 47 |
 | Sagas avec œuvres explicitement vérifiées | 59 |
-| Œuvres explicitement vérifiées | 421 |
-| Films explicitement vérifiés | 328 |
+| Œuvres explicitement vérifiées | 422 |
+| Films explicitement vérifiés | 329 |
 | Séries/animes explicitement vérifiés | 93 |
-| Ajouts de la dernière passe (depuis `f8d8a4b0`) | 288 œuvres dans 40 sagas |
+| Ajouts de la dernière passe (depuis `f8d8a4b0`) | 289 œuvres dans 41 sagas |
 | Retraits de la dernière passe | 1 œuvre, 1 collection |
 | Sagas autorisant `tv` | 48 |
 | Exclusions par ID encodées | 9 |
@@ -84,7 +95,7 @@ Par catégorie (œuvres explicitement vérifiées) :
 | action | 4 | 47 | 1 |
 | adventure | 1 | 7 | 2 |
 | horror | 5 | 16 | 0 |
-| animation | 12 | 56 | 15 |
+| animation | 12 | 57 | 15 |
 | anime | 26 | 56 | 43 |
 
 Les sagas sans œuvres explicites utilisent exclusivement des collections TMDB curatées (ID + nom officiel) ; leurs pièces sont filtrées à l’exécution et ne sont pas comptées ici faute de clé TMDB locale.
@@ -120,7 +131,7 @@ Les sagas sans œuvres explicites utilisent exclusivement des collections TMDB c
 | `toy-story` | Toy Story | animation | movie+tv | 7 | 10194 | <https://www.themoviedb.org/collection/10194-toy-story-collection> |
 | `ice-age` | L’Âge de glace | animation | movie+tv | 14 | 8354 | <https://www.themoviedb.org/collection/8354-ice-age-collection> |
 | `cars` | Cars | animation | movie+tv | 7 | 87118 | <https://www.themoviedb.org/collection/87118-cars-collection> |
-| `finding-nemo` | Le Monde de Nemo | animation | movie | 1 | 137697 | <https://www.themoviedb.org/collection/137697-finding-nemo-collection> |
+| `finding-nemo` | Le Monde de Nemo | animation | movie | 2 | 137697 | <https://www.themoviedb.org/collection/137697-finding-nemo-collection> |
 | `monsters-inc` | Monstres & Cie | animation | movie+tv | 3 | 137696 | <https://www.themoviedb.org/collection/137696-monsters-inc-collection> |
 | `despicable-me` | Moi, moche et méchant | animation | movie | 7 | 86066 | <https://www.themoviedb.org/collection/86066-despicable-me-collection> |
 | `frozen` | La Reine des neiges | animation | movie+tv | 3 | 386382 | <https://www.themoviedb.org/collection/386382-frozen-collection> |
@@ -159,7 +170,7 @@ Les sagas sans œuvres explicites utilisent exclusivement des collections TMDB c
 
 ## Œuvres explicitement vérifiées
 
-421 entrées curatées. Chaque ligne porte l’identifiant TMDB, le type de média, le titre, l’année, la continuité et la preuve enregistrée. « Ajouté » signifie une entrée absente du commit `f8d8a4b0` ; « Conservé » désigne une entrée déjà présente à ce commit.
+422 entrées curatées. Chaque ligne porte l’identifiant TMDB, le type de média, le titre, l’année, la continuité et la preuve enregistrée. « Ajouté » signifie une entrée absente du commit `f8d8a4b0` ; « Conservé » désigne une entrée déjà présente à ce commit.
 
 | Saga | Type | ID | Titre | Année | Continuité | Preuve | Statut |
 | --- | --- | ---: | --- | ---: | --- | --- | --- |
@@ -426,7 +437,7 @@ Les sagas sans œuvres explicites utilisent exclusivement des collections TMDB c
 | `ice-age` | movie | 774825 | The Ice Age Adventures of Buck Wild | 2022 | Ice Age (spin-off) | TMDB film 774825 : spin-off vérifié | Ajouté |
 | `ice-age` | movie | 79218 | Ice Age: A Mammoth Christmas | 2011 | Ice Age (special télévisé) | TMDB film 79218 : special vérifié | Ajouté |
 | `ice-age` | movie | 387893 | Ice Age: The Great Egg-Scapade | 2016 | Ice Age (special télévisé) | TMDB film 387893 : special vérifié | Ajouté |
-| `ice-age` | movie | 17963 | Gone Nutty | 2002 | Ice Age (court métrage) | TMDB film 17963 : court métrage vérifié | Ajouté |
+| `ice-age` | movie | 17963 | L’Aventure inédite de Scrat | 2004 | Ice Age (court métrage) | TMDB film 17963 : court métrage vérifié (sortie 2004 observée) | Ajouté |
 | `ice-age` | movie | 46247 | No Time for Nuts | 2006 | Ice Age (court métrage) | TMDB film 46247 : court métrage vérifié | Ajouté |
 | `ice-age` | movie | 55692 | Scrat's Continental Crack-Up | 2010 | Ice Age (court métrage) | TMDB film 55692 : court métrage vérifié | Ajouté |
 | `ice-age` | movie | 98857 | Scrat's Continental Crack-Up: Part 2 | 2011 | Ice Age (court métrage) | TMDB film 98857 : court métrage vérifié | Ajouté |
@@ -439,7 +450,8 @@ Les sagas sans œuvres explicites utilisent exclusivement des collections TMDB c
 | `cars` | movie | 218836 | Planes: Fire & Rescue | 2014 | Cars (spin-off Planes) | TMDB film 218836 : suite vérifiée | Ajouté |
 | `cars` | movie | 13934 | Mater and the Ghostlight | 2006 | Cars (court métrage) | TMDB film 13934 : court métrage vérifié | Ajouté |
 | `cars` | tv | 114502 | Cars on the Road | 2022 | Cars (série animée) | TMDB série 114502 : série animée vérifiée | Ajouté |
-| `finding-nemo` | movie | 12 | Finding Nemo | 2003 | univers Finding Nemo | TMDB collection officielle 137697 | Conservé |
+| `finding-nemo` | movie | 12 | Finding Nemo | 2003 | univers Finding Nemo | TMDB collection officielle 137697 (nom anglais et français) et fiches vérifiées | Conservé |
+| `finding-nemo` | movie | 127380 | Le Monde de Dory | 2016 | univers Finding Nemo | TMDB film 127380 et collection 137697 vérifiés | Ajouté |
 | `monsters-inc` | movie | 585 | Monsters, Inc. | 2001 | univers Monstres & Cie | TMDB collection officielle 137696 | Conservé |
 | `monsters-inc` | movie | 62211 | Monsters University | 2013 | univers Monstres & Cie | TMDB collection officielle 137696 | Ajouté |
 | `monsters-inc` | tv | 90461 | Monsters at Work | 2021 | Monstres & Cie (série animée) | TMDB série 90461 : série animée vérifiée | Ajouté |
@@ -587,7 +599,7 @@ Les sagas sans œuvres explicites utilisent exclusivement des collections TMDB c
 
 ## Ajouts vérifiés de la dernière passe
 
-288 œuvres réparties sur 40 sagas depuis `f8d8a4b0`. Le détail titre/année/preuve figure dans le tableau ci-dessus ; les identifiants sont rappelés ici par saga.
+289 œuvres réparties sur 41 sagas depuis `f8d8a4b0`. Le détail titre/année/preuve figure dans le tableau ci-dessus ; les identifiants sont rappelés ici par saga.
 
 | Saga | Nb | Identifiants |
 | --- | ---: | --- |
@@ -613,6 +625,7 @@ Les sagas sans œuvres explicites utilisent exclusivement des collections TMDB c
 | `toy-story` | 6 | `movie:863`, `movie:10193`, `movie:301528`, `movie:1084244`, `tv:3744`, `tv:323849` |
 | `ice-age` | 12 | `movie:950`, `movie:57800`, `movie:278154`, `movie:774825`, `movie:79218`, `movie:387893`, `movie:17963`, `movie:46247`, `movie:55692`, `movie:98857`, `movie:367326`, `tv:158307` |
 | `cars` | 5 | `movie:260514`, `movie:151960`, `movie:218836`, `movie:13934`, `tv:114502` |
+| `finding-nemo` | 1 | `movie:127380` |
 | `monsters-inc` | 2 | `movie:62211`, `tv:90461` |
 | `despicable-me` | 6 | `movie:93456`, `movie:324852`, `movie:519182`, `movie:211672`, `movie:438148`, `movie:1315772` |
 | `frozen` | 2 | `movie:330457`, `tv:134297` |
@@ -675,6 +688,9 @@ Les sagas sans œuvres explicites utilisent exclusivement des collections TMDB c
 - Anime : `Attack on Titan` live-action (TMDB 295830), `Tokyo Ghoul` live-action (TMDB 433945), `BLUE LOCK – 3RD STAGE` (TMDB 1319456), `Inuyasha` pièce de théâtre (TMDB 1435500) et le film live-action JoJo (TMDB 431572) sont explicitement exclus. `Mob Psycho 100` (TMDB 1035108) reste en attente. Les dessins animés occidentaux ne sont pas classés anime.
 - Justice League : la collection `468552` est retirée car elle porte le nom *Wonder Woman Collection*. Les six œuvres publiées sont curatées par ID, dont `movie:141052` utilisé comme source de la fiche.
 - Recherche et collections : aucun résultat `/search/multi` ou `/search/collection` n’est accepté comme preuve. Les noms de collections sont vérifiés en plus des IDs.
+- Collections localisées : les 62 collections curatées acceptent désormais leur nom officiel anglais **et** français observé via l’API réelle. Quatre sagas uniquement issues de collections (`saw`, `scream`, `halloween`, `the-incredibles`) n’étaient pas publiées en `fr-FR` et le sont à nouveau.
+- Le Monde de Nemo : la collection `137697` porte le nom officiel français *Le Monde de Nemo - Saga* ; le film `127380` (*Le Monde de Dory*, 2016) a été ajouté après vérification directe de sa fiche et de sa collection.
+- L’Âge de glace : le court métrage `17963` est daté de 2004 sur TMDB et non de 2002 ; l’année curatée a été corrigée pour qu’il ne soit plus rejeté par la validation stricte.
 - Doublons : déduplication par `(media_type, id)` lors des fusions, du rendu et de la lecture du cache ; le seul cross-listage conservé (`movie:209112`) est explicitement étiqueté.
 - Titres/dates : normalisation du titre localisé et du titre original, tri chronological par repères curatés puis date ; une incohérence d’année rejette l’œuvre.
 
@@ -781,11 +797,11 @@ Les cas spéciaux demandés sont respectés : `20th Century Studios` et `20th Te
 ## Validation visuelle dans l’application réelle
 
 - Commande de relance : `$env:VITE_SITE_URL='https://movix.example.test'; npm run dev -- --host 127.0.0.1 --port 5173`, puis ouvrir `http://127.0.0.1:5173/sagas`.
-- Prérequis : dépendances installées ; aucune clé TMDB locale n’est nécessaire pour cette passe car le cache `v5` est alimenté depuis les définitions curatées via l’API du module dans le navigateur.
-- Données utilisées : 58 groupes et 420 œuvres curatées injectés dans le cache `v5` ; une clé `v4` contaminée contenant *Manhunt in Space* a volontairement été ajoutée avant rechargement.
+- Prérequis : dépendances installées et clé TMDB locale dans `.env.local` pour la passe API réelle ; la passe « sans clé » précédente reste conservée comme contrôle de repli.
+- Données utilisées : 63 groupes et 453 œuvres affichées reconstruits depuis TMDB dans le cache `v5` ; une clé `v4` contaminée contenant *Manhunt in Space* a volontairement été ajoutée avant rechargement.
 - Résultat attendu : le filtre n’affiche aucun libellé `Anime` ; Rocky contient exactement 9 films ; Narnia contient 6 films et aucun épisode ; les téléfilms BBC restent marqués `FILM` ; les sagas cinéma, TV et anime ajoutées affichent leurs films et séries distincts ; la clé `v4` est supprimée.
-- Résultat observé : conforme. Le catalogue affiche « 42 univers » sans `Anime`, avec une bannière Star Wars « 16 films · 7 séries ». Les fiches vérifient : Rocky & Creed « 9 films », Le Monde de Narnia « 6 films », Star Wars « 16 films · 7 séries », L’Âge de glace « 13 films · 1 série », Naruto « 5 films · 3 séries » et One Piece « 4 films · 2 séries ». Aucun des huit titres interdits n’apparaît. Après rechargement, seules des clés `movix_saga_franchise_index_v5_*` sont présentes.
-- Captures (12 fichiers) : `tests/saga-visual/catalog-after.png`, `tests/saga-visual/catalog-full-after.png`, `tests/saga-visual/final-ice-age.png`, `tests/saga-visual/final-narnia.png`, `tests/saga-visual/final-naruto.png`, `tests/saga-visual/final-one-piece.png`, `tests/saga-visual/final-rocky.png`, `tests/saga-visual/final-star-wars.png`, `tests/saga-visual/ice-age-after.png`, `tests/saga-visual/narnia-after.png`, `tests/saga-visual/naruto-after.png`, `tests/saga-visual/rocky-after.png`.
+- Résultat observé : conforme. Le catalogue affiche « 44 univers » sans `Anime`, avec une bannière Star Wars « 31 films · 8 séries » après reconstruction réelle. Les fiches vérifient : Rocky & Creed « 9 films », Le Monde de Narnia « 6 films », Star Wars « 16 films · 7 séries » (passe sans clé), L’Âge de glace « 13 films · 1 série », Naruto « 5 films · 3 séries », One Piece « 4 films · 2 séries », Le Monde de Nemo « 2 films » et Saw « 10 films ». Aucun des huit titres interdits n’apparaît. Après rechargement, seules des clés `movix_saga_franchise_index_v5_*` sont présentes.
+- Captures (18 fichiers) : `tests/saga-visual/catalog-after.png`, `tests/saga-visual/catalog-full-after.png`, `tests/saga-visual/final-ice-age.png`, `tests/saga-visual/final-narnia.png`, `tests/saga-visual/final-naruto.png`, `tests/saga-visual/final-one-piece.png`, `tests/saga-visual/final-rocky.png`, `tests/saga-visual/final-star-wars.png`, `tests/saga-visual/ice-age-after.png`, `tests/saga-visual/narnia-after.png`, `tests/saga-visual/naruto-after.png`, `tests/saga-visual/rocky-after.png`, `tests/saga-visual/tmdb-finding-nemo.png`, `tests/saga-visual/tmdb-ice-age.png`, `tests/saga-visual/tmdb-movies.png`, `tests/saga-visual/tmdb-sagas-catalog.png`, `tests/saga-visual/tmdb-saw.png`, `tests/saga-visual/tmdb-tv-shows.png`.
 - Limite : aucune capture « avant » fiable n’est disponible dans ce checkout ; l’état contaminé initial dépendait d’un cache déployé distant. La clé `v4` contaminée recréée localement a servi à vérifier la purge et le rejet, pas à simuler une capture avant/après complète.
 
 ## Tests et résultats
@@ -793,14 +809,14 @@ Les cas spéciaux demandés sont respectés : `20th Century Studios` et `20th Te
 | Contrôle | Commande | Résultat |
 | --- | --- | --- |
 | Tests Sagas (première passe) | `node --test tests/sagaCatalogIntegrity.test.ts tests/sagaAssociationIntegrity.test.ts tests/sagaStudioLogoIntegrity.test.ts` | 38/38 réussis |
-| Tests Sagas (passe données affichées) | `node --test tests/studioCatalogAudit.test.ts tests/sagaStudioLogoIntegrity.test.ts tests/sagaDisplayedDataAudit.test.ts tests/sagaAssociationIntegrity.test.ts tests/sagaCatalogIntegrity.test.ts` | 55/55 réussis |
+| Tests Sagas (passe données affichées) | `node --test tests/studioCatalogAudit.test.ts tests/sagaStudioLogoIntegrity.test.ts tests/sagaDisplayedDataAudit.test.ts tests/sagaAssociationIntegrity.test.ts tests/sagaCatalogIntegrity.test.ts` | 57/57 réussis |
 | ESLint ciblé | `npx eslint src/services/studioIdentity.ts src/services/sagaStudioIdentity.ts src/services/sagaAssociation.ts src/services/sagaCatalogCore.ts src/services/sagaDiscoveryService.ts tests/studioCatalogAudit.test.ts tests/sagaDisplayedDataAudit.test.ts` | 0 erreur |
 | TypeScript | `npx tsc --noEmit -p tsconfig.app.json --pretty false` | 229 erreurs préexistantes hors périmètre ; 0 erreur dans les fichiers Sagas/Studios |
 | Build | `$env:VITE_SITE_URL='https://movix.example.test'; npm run build` | exit 0 (warnings de taille de chunk préexistants) |
 | Logos | `node tests/logo-review/generate.mjs` + captures navigateur | 3 planches, 46 logos chargés |
-| Application réelle | serveur Vite local + cache `v5` contrôlé | catalogue et 6 fiches saga vérifiés, cache `v4` purgé, captures archivées |
+| Application réelle | serveur Vite local + clé TMDB locale + cache `v5` contrôlé | catalogue, films, séries et 3 fiches saga vérifiés avec l’API réelle, cache `v4` purgé, captures archivées |
 
-Aucune clé `VITE_TMDB_API_KEY` n’est présente dans ce checkout : les décomptes TMDB live, les affiches distantes et les pièces dynamiques de collections n’ont pas pu être validés ici. Aucun ID ni logo n’a été inventé pour compenser.
+Une clé `VITE_TMDB_API_KEY` est désormais présente uniquement dans `.env.local` (ignoré par Git). Les décomptes TMDB live, les affiches distantes et les pièces dynamiques de collections ont été validés lors de la passe réelle décrite plus haut ; aucune valeur de clé n’apparaît dans ce rapport.
 
 ## Fichiers modifiés
 
@@ -815,7 +831,7 @@ Branche `fix/saga-displayed-data-audit` (depuis `405fd53c`) :
 - `tests/sagaCatalogIntegrity.test.ts`
 - `tests/sagaDisplayedDataAudit.test.ts`
 - `tests/studioCatalogAudit.test.ts`
-- `tests/saga-visual/*.png` (12 captures, dont le catalogue complet et les fiches finales Rocky, Narnia, Star Wars, L’Âge de glace, Naruto et One Piece)
+- `tests/saga-visual/*.png` (18 captures, dont le catalogue complet et les fiches finales Rocky, Narnia, Star Wars, L’Âge de glace, Naruto et One Piece)
 
 Fichiers déjà portés par la PR #228 et conservés dans cette branche : `src/pages/Sagas.tsx`, `src/pages/SagaDetails.tsx`, `src/components/SagaFeaturedBanner.tsx`, `tests/sagaAssociationIntegrity.test.ts`, `tests/sagaStudioLogoIntegrity.test.ts`, `tests/logo-review/generate.mjs`, `tests/logo-review/.gitignore` et `public/logos/studios/*` (46 fichiers locaux).
 
@@ -837,7 +853,9 @@ Fichiers déjà portés par la PR #228 et conservés dans cette branche : `src/p
 - `b7795af9` — fix(saga): purger le cache et corriger Rocky et Narnia.
 - `d5a93cf9` — fix(saga): documenter les identites de studios et corriger les libelles.
 - `f8d8a4b0` — test(saga): figer les œuvres vérifiées manquantes avant correction (état rouge).
-- `82e51757` — fix(saga): finaliser les œuvres vérifiées et le rapport d'audit.
-- `6f4f621d` — chore(saga): synchroniser la branche avec la base auditée (merge de `origin/audit/fix-saga-catalog`, sans fusion de PR).
+- `82e51757` — fix(saga): finaliser les œuvres vérifiées et le rapport d’audit.
+- `6f4f621d` — chore(saga): synchroniser la branche avec la base auditée.
+- `1421720c` — docs(saga): renseigner la PR finale dans le rapport.
+- Commit final (à venir) : tests rouges TMDB, noms de collections localisés, année du court métrage 17963, rapport et captures API réelle.
 - PR dédiée : [#229](https://github.com/yunoe7/Movix-Reborn/pull/229), base `audit/fix-saga-catalog`, en référence explicite aux PR [#228](https://github.com/yunoe7/Movix-Reborn/pull/228) et [#227](https://github.com/yunoe7/Movix-Reborn/pull/227).
 - Aucune fusion automatique ; PR #227 et PR #228 n’ont pas été modifiées ni écrasées.

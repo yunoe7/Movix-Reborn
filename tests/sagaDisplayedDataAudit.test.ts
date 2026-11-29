@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { VERIFIED_SAGA_DEFINITIONS, PENDING_SAGA_SLUGS, resolveSagaWork, validateSagaGroup } from '../src/services/sagaAssociation.ts';
+import { VERIFIED_SAGA_DEFINITIONS, PENDING_SAGA_SLUGS, isVerifiedCollection, resolveSagaWork, validateSagaGroup } from '../src/services/sagaAssociation.ts';
 import * as core from '../src/services/sagaCatalogCore.ts';
 import { normalizeMedia, normalizeText, pickSagaPoster, type SagaGroup, type SagaMediaItem } from '../src/services/sagaCatalogCore.ts';
 
@@ -330,4 +330,64 @@ test('candidats 404 ou seulement observés en recherche ne sont jamais publiés'
   const bleach = VERIFIED_SAGA_DEFINITIONS.find((entry) => entry.slug === 'bleach');
   assert.ok(bleach);
   assert.ok(bleach!.exclusions.some((entry) => entry.id === 332002 && entry.media_type === 'tv'));
+});
+
+test('TMDB réel : chaque collection curatée est reconnue avec son nom officiel français', () => {
+  // Noms lus directement sur /collection/<id>?language=fr-FR avec la clé locale.
+  const frenchNames: Record<number, string> = {
+    10: 'Star Wars - Saga', 1241: 'Harry Potter - Saga', 435259: 'Les Animaux fantastiques - Saga',
+    556: 'Spider-Man - Saga', 125574: 'The Amazing Spider-Man - Saga', 531241: 'Spider-Man (MCU) - Saga',
+    86311: 'Avengers - Saga', 131292: 'Iron Man - Saga', 131296: 'Thor - Saga', 131295: 'Captain America - Saga',
+    748: 'X-Men - Saga', 120794: 'Batman - Saga', 263: 'The Dark Knight - Saga', 948485: 'The Batman - Saga',
+    8537: 'Superman - Saga', 119: 'Le Seigneur des anneaux - Saga', 121938: 'Le Hobbit - Saga',
+    87359: 'Mission : Impossible - Saga', 328: 'Jurassic Park - Saga', 8091: 'Alien - Saga', 399: 'Predator - Saga',
+    1570: 'Die Hard - Saga', 8650: 'Transformers - Saga', 1575: 'Rocky - Saga', 553717: 'Creed - Saga',
+    645: 'James Bond 007 - Saga', 17255: 'Resident Evil - Saga', 313086: 'Conjuring - Saga', 656: 'Saw - Saga',
+    2602: 'Scream - Saga', 91361: 'Halloween - Saga', 2150: 'Shrek - Saga', 94602: 'Le Chat Potté - Saga',
+    10194: 'Toy Story - Saga', 8354: "L'Âge de glace - Saga", 87118: 'Cars - Saga', 137697: 'Le Monde de Nemo - Saga',
+    137696: 'Monstres & Cie - Saga', 86066: 'Moi, moche et méchant - Saga', 386382: 'La Reine des neiges - Saga',
+    77816: 'Kung Fu Panda - Saga', 89137: 'Dragons - Saga', 185103: 'Hôtel Transylvanie - Saga',
+    468222: 'Les Indestructibles - Saga', 528: 'Terminator - Saga', 23616: 'Naruto - Saga', 23456: 'One Piece - Saga',
+    386410: 'Dragon Ball - Saga', 383987: "L'Attaque des Titans - Saga", 23497: 'Bleach - Saga',
+    661025: 'Pokémon: Génération Avancée - Saga', 39199: 'Détective Conan - Saga', 96850: 'Evangelion - Saga',
+    210303: 'Evangelion X.XX - Saga', 263101: 'Sailor Moon - Saga', 1096766: 'Sailor Moon Memorial Collection',
+    824215: 'Bishoujo Senshi Sailor Moon Eternal Eternal : le film',
+    968880: '劇場版 美少女戦士セーラームーンCosmos コレクション', 109079: 'Les Chevaliers du Zodiaque - Saga',
+    53154: 'Inuyasha - Saga', 420: 'Le Monde de Narnia - Saga', 925022: 'The Chronicles of Narnia BBC Collection',
+  };
+  const curated = VERIFIED_SAGA_DEFINITIONS.flatMap((definition) =>
+    definition.collectionIds.map((id) => ({ definition, id, name: frenchNames[id] })),
+  );
+  assert.equal(curated.length, Object.keys(frenchNames).length, 'toutes les collections observées doivent être curatées');
+  for (const { definition, id, name } of curated) {
+    assert.ok(name, `collection ${id} absente du relevé TMDB`);
+    assert.equal(
+      isVerifiedCollection(definition, { id, name, parts: [] }),
+      true,
+      `${definition.slug} : nom français officiel "${name}" de la collection ${id} rejeté`,
+    );
+  }
+});
+
+test('TMDB réel : noms localisés des collections et années observées sont acceptés', () => {
+  // Contrôlé directement sur /collection/137697?language=fr-FR et /movie/127380.
+  const findingNemo = VERIFIED_SAGA_DEFINITIONS.find((definition) => definition.slug === 'finding-nemo');
+  assert.ok(findingNemo, 'la saga Le Monde de Nemo doit être publiée');
+  assert.equal(
+    isVerifiedCollection(findingNemo!, { id: 137697, name: 'Le Monde de Nemo - Saga', parts: [] }),
+    true,
+    'le nom français officiel de la collection 137697 doit être reconnu',
+  );
+  for (const [id, year] of [[12, 2003], [127380, 2016]]) {
+    const member = findingNemo!.members.find((entry) => entry.id === id && entry.media_type === 'movie');
+    assert.ok(member, `le film TMDB ${id} doit être curaté dans Le Monde de Nemo`);
+    assert.equal(member!.year, year, `année TMDB observée incorrecte pour le film ${id}`);
+  }
+
+  // Contrôlé sur /movie/17963 et la fiche TMDB : le court métrage est sorti en 2004.
+  const iceAge = VERIFIED_SAGA_DEFINITIONS.find((definition) => definition.slug === 'ice-age');
+  assert.ok(iceAge, 'la saga L’Âge de glace doit être publiée');
+  const short = iceAge!.members.find((member) => member.id === 17963 && member.media_type === 'movie');
+  assert.ok(short, 'le court métrage TMDB 17963 doit rester publié');
+  assert.equal(short!.year, 2004, 'l’année curatée doit correspondre à la fiche TMDB observée');
 });
