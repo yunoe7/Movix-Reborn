@@ -188,7 +188,7 @@
 /* ── MOVIX seasonal media cards: carousel, search grid and compact list ──
    Frosted edges, evergreen depth and warm metallic controls; poster art and
    normal card geometry remain unchanged. */
-html.christmas-theme [data-movix-media-card] {
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-movix-media-card] {
   border-color: rgba(220, 198, 151, .58) !important;
   background-color: rgba(10, 25, 25, .95);
   box-shadow:
@@ -196,18 +196,18 @@ html.christmas-theme [data-movix-media-card] {
     0 10px 28px rgba(0, 0, 0, .34),
     inset 0 0 20px rgba(91, 151, 129, .12);
 }
-html.christmas-theme [data-movix-media-card="grid"],
-html.christmas-theme [data-movix-media-card="list"] {
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-movix-media-card="grid"],
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-movix-media-card="list"] {
   outline: 1px solid rgba(238, 224, 193, .25);
   outline-offset: -4px;
   background-image:
     radial-gradient(circle at 100% 0, rgba(244, 211, 139, .14), transparent 35%),
     linear-gradient(145deg, rgba(22, 75, 54, .24), transparent 56%);
 }
-html.christmas-theme [data-movix-media-card="list"] {
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-movix-media-card="list"] {
   border-left: 2px solid rgba(190, 53, 69, .72) !important;
 }
-html.christmas-theme [data-movix-media-card] [data-card-type-badge] {
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-movix-media-card] [data-card-type-badge] {
   border: 1px solid rgba(228, 201, 145, .72);
   border-radius: 5px;
   background: linear-gradient(145deg, rgba(16, 54, 42, .98), rgba(13, 29, 31, .98));
@@ -215,31 +215,31 @@ html.christmas-theme [data-movix-media-card] [data-card-type-badge] {
   box-shadow: 0 2px 9px rgba(0, 0, 0, .4), 0 0 10px rgba(244, 211, 139, .13);
   letter-spacing: .08em;
 }
-html.christmas-theme [data-movix-media-card] [data-card-watchlist] {
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-movix-media-card] [data-card-watchlist] {
   border: 1px solid rgba(226, 198, 139, .78);
   background: rgba(15, 42, 36, .96);
   color: #f4d38b;
   box-shadow: 0 0 12px rgba(226, 198, 139, .2);
 }
-html.christmas-theme [data-movix-media-card] [data-card-watchlist] svg {
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-movix-media-card] [data-card-watchlist] svg {
   color: #f4d38b;
 }
-html.christmas-theme [data-movix-media-card="list"] h3 {
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-movix-media-card="list"] h3 {
   color: #fff0d1;
   text-shadow: 0 1px 9px rgba(244, 211, 139, .12);
 }
-html.christmas-theme [data-movix-media-card="list"] p,
-html.christmas-theme [data-movix-media-card="list"] .media-card-muted {
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-movix-media-card="list"] p,
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-movix-media-card="list"] .media-card-muted {
   color: rgba(235, 242, 231, .7);
 }
-html.christmas-theme .carousel-card {
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) .carousel-card {
   border-radius: 13px;
   box-shadow:
     0 0 0 1px rgba(8, 42, 34, .9),
     0 9px 26px rgba(0, 0, 0, .4),
     0 0 16px rgba(220, 198, 151, .16);
 }
-html.christmas-theme .carousel-card::before {
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) .carousel-card::before {
   content: '';
   position: absolute;
   z-index: 11;
@@ -253,7 +253,7 @@ html.christmas-theme .carousel-card::before {
   opacity: .56;
   pointer-events: none;
 }
-html.christmas-theme .carousel-card::after {
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) .carousel-card::after {
   content: '';
   position: absolute;
   z-index: 12;
@@ -262,15 +262,15 @@ html.christmas-theme .carousel-card::after {
   box-shadow: inset 0 0 0 3px rgba(16, 69, 49, .6), inset 0 0 0 4px rgba(231, 207, 159, .22);
   pointer-events: none;
 }
-html.christmas-theme .carousel-card:hover {
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) .carousel-card:hover {
   box-shadow:
     0 0 0 1px rgba(247, 225, 174, .74),
     0 12px 30px rgba(0, 0, 0, .46),
     0 0 23px rgba(220, 198, 151, .28);
 }
 @media (prefers-reduced-motion: reduce) {
-  html.christmas-theme [data-movix-media-card],
-  html.christmas-theme .carousel-card {
+  html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-movix-media-card],
+  html:is(.christmas-theme, [data-seasonal-components="christmas"]) .carousel-card {
     transition: none !important;
   }
 }
