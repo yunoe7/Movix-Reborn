@@ -145,3 +145,16 @@ html:is(.halloween-theme, [data-seasonal-components="halloween"]) .sg-root {
 @media print {
   .sg-root { display: none !important; }
 }
+
+/* Keep every cinematic layer static on constrained displays. These rules are
+   deliberately last so they win over theme-specific animation declarations. */
+@media (max-width: 767px) {
+  html:is(.christmas-theme, [data-seasonal-components="christmas"]) .sg-root::after,
+  html:is(.halloween-theme, [data-seasonal-components="halloween"]) .sg-root::after {
+    animation: none !important;
+  }
+}
+html.tv-mode:is(.christmas-theme, [data-seasonal-components="christmas"]) .sg-root::after,
+html.tv-mode:is(.halloween-theme, [data-seasonal-components="halloween"]) .sg-root::after {
+  animation: none !important;
+}
