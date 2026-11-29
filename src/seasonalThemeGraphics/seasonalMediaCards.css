@@ -43,7 +43,7 @@ html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-card-wat
 html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-card-watchlist-inline] svg {
   color: #f39243;
 }
-html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-media-card] [data-card-details] {
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-media-card="grid"] [data-card-details] {
   z-index: 6;
 }
 html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-media-card]:focus-within {
