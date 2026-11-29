@@ -832,18 +832,20 @@ const EmblaCarousel: React.FC<EmblaCarouselProps> = ({
             onClick={handlePrev}
             onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
             data-carousel-arrow="prev"
-            className={`group/icon hidden md:flex absolute left-6 md:left-8 top-1/2 z-[950]
-                     w-12 h-32 rounded-2xl items-center justify-center text-white/90 hover:text-white
-                     bg-gradient-to-b from-neutral-900/95 via-black/95 to-neutral-900/95
-                     ring-1 ring-white/10 hover:ring-red-500/40
-                     shadow-2xl shadow-black/70
-                     transition-all duration-300 ease-out
+            className={`group/icon hidden md:flex absolute left-4 md:left-6 top-1/2 z-[950]
+                     h-14 w-14 rounded-full items-center justify-center text-white/85
+                     border border-white/15 bg-black/55 backdrop-blur-xl
+                     shadow-[0_8px_28px_rgba(0,0,0,0.5)] ring-1 ring-black/20
+                     hover:text-white hover:border-red-400/55 hover:bg-black/75 hover:shadow-[0_0_24px_rgba(239,68,68,0.18)]
+                     active:scale-95 hover:scale-105
+                     transition-[opacity,transform,background-color,border-color,box-shadow] duration-250 ease-out
                      -translate-y-1/2
                      opacity-0 -translate-x-2
                      group-hover/carousel:opacity-100 group-hover/carousel:translate-x-0
+                     focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black
                      ${!canScrollPrev ? 'pointer-events-none !opacity-0' : 'pointer-events-auto'}`}
           >
-            <ChevronLeft className="w-7 h-7 text-white opacity-90 group-hover/icon:opacity-100 transition-opacity duration-300" strokeWidth={2.25} />
+            <ChevronLeft className="h-6 w-6 text-white/90 transition-transform duration-200 group-hover/icon:-translate-x-0.5 group-hover/icon:text-white" strokeWidth={2} />
           </button>
           <button
             type="button"
@@ -852,18 +854,20 @@ const EmblaCarousel: React.FC<EmblaCarouselProps> = ({
             onClick={handleNext}
             onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
             data-carousel-arrow="next"
-            className={`group/icon hidden md:flex absolute right-6 md:right-8 top-1/2 z-[950]
-                     w-12 h-32 rounded-2xl items-center justify-center text-white/90 hover:text-white
-                     bg-gradient-to-b from-neutral-900/95 via-black/95 to-neutral-900/95
-                     ring-1 ring-white/10 hover:ring-red-500/40
-                     shadow-2xl shadow-black/70
-                     transition-all duration-300 ease-out
+            className={`group/icon hidden md:flex absolute right-4 md:right-6 top-1/2 z-[950]
+                     h-14 w-14 rounded-full items-center justify-center text-white/85
+                     border border-white/15 bg-black/55 backdrop-blur-xl
+                     shadow-[0_8px_28px_rgba(0,0,0,0.5)] ring-1 ring-black/20
+                     hover:text-white hover:border-red-400/55 hover:bg-black/75 hover:shadow-[0_0_24px_rgba(239,68,68,0.18)]
+                     active:scale-95 hover:scale-105
+                     transition-[opacity,transform,background-color,border-color,box-shadow] duration-250 ease-out
                      -translate-y-1/2
                      opacity-0 translate-x-2
                      group-hover/carousel:opacity-100 group-hover/carousel:translate-x-0
+                     focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black
                      ${!canScrollNext ? 'pointer-events-none !opacity-0' : 'pointer-events-auto'}`}
           >
-            <ChevronRight className="w-7 h-7 text-white opacity-90 group-hover/icon:opacity-100 transition-opacity duration-300" strokeWidth={2.25} />
+            <ChevronRight className="h-6 w-6 text-white/90 transition-transform duration-200 group-hover/icon:translate-x-0.5 group-hover/icon:text-white" strokeWidth={2} />
           </button>
         </div>
       </div>
