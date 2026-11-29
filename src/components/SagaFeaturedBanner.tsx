@@ -138,8 +138,8 @@ const SagaFeaturedBanner: React.FC<SagaFeaturedBannerProps> = ({ groups }) => {
             aria-label={t('sagas.openFeatured', { name: featured.name, defaultValue: 'Ouvrir ' + featured.name })}
             className="absolute left-1/2 top-1/2 z-10 h-[205px] w-[138px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl border border-emerald-300/55 bg-black shadow-[0_24px_60px_rgba(0,0,0,.7)] transition-transform duration-300 hover:scale-[1.025] sm:h-[250px] sm:w-[168px]"
           >
-            {featured.poster_path ? (
-              <img src={imageUrl(featured.poster_path, 'w500')} alt={featured.name} loading="lazy" className="h-full w-full object-cover" />
+            {(featured.poster_path || featured.items.find((item) => item.poster_path)?.poster_path || featured.items.find((item) => item.backdrop_path)?.backdrop_path) ? (
+              <img src={imageUrl(featured.poster_path || featured.items.find((item) => item.poster_path)?.poster_path || featured.items.find((item) => item.backdrop_path)?.backdrop_path, 'w500')} alt={featured.name} loading="lazy" className="h-full w-full object-cover" />
             ) : (
               <div className="flex h-full items-center justify-center bg-gradient-to-br from-emerald-950 to-slate-950 px-3 text-center text-sm font-black text-white">{featured.name}</div>
             )}
