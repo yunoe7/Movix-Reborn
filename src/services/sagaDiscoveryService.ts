@@ -599,12 +599,15 @@ export async function fetchSagaCollection(collectionId: number): Promise<SagaGro
   const items = toCollectionMedia(collection.parts);
   if (items.length < 2) return null;
   const name = String(collection.name || 'Collection');
+  const animeItems = items.filter((item) => item.original_language === 'ja' || item.original_language === 'zh'
+    || item.origin_country?.includes('JP') || item.origin_country?.includes('CN') || item.origin_country?.includes('TW'));
+  const isAnime = animeItems.length >= Math.ceil(items.length / 2);
   const group: SagaGroup = {
     slug: 'collection-' + collectionId,
     name,
     description: String(collection.overview || 'Les films réunis dans cette collection.'),
-    category: 'adventure',
-    studios: [],
+    category: isAnime ? 'anime' : 'adventure',
+    studios: isAnime ? ['Anime'] : [],
     poster_path: collection.poster_path || items.find((item) => item.poster_path)?.poster_path || null,
     backdrop_path: collection.backdrop_path || items.find((item) => item.backdrop_path)?.backdrop_path || null,
     overview: String(collection.overview || ''),
@@ -612,7 +615,7 @@ export async function fetchSagaCollection(collectionId: number): Promise<SagaGro
     source: 'tmdb-collection',
     collectionIds: [collectionId],
     featured: false,
-    isAnime: false,
+    isAnime,
   };
   return group;
 }
