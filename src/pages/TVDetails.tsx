@@ -2181,7 +2181,7 @@ const TVDetails: React.FC = () => {
                           navigate(`/watch/tv/${encodeId(Number(tvShow?.id ?? id))}/s/${selectedSeason}/e/${ep.episode_number}`);
                         }}
                         className={episodeView === 'grid'
-                          ? "absolute right-2 top-2 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-black/65 text-white/80 opacity-100 transition-colors hover:bg-black/85 hover:text-white sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
+                          ? "absolute bottom-3 right-3 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.08] text-white/75 transition-colors hover:bg-white/[0.16] hover:text-white sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
                           : "absolute right-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/[0.08] text-white/75 transition-colors hover:bg-white/[0.16] hover:text-white"}
                       >
                         <Download className="h-4 w-4" aria-hidden="true" />
