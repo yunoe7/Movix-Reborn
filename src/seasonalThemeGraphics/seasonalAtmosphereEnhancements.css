@@ -213,3 +213,68 @@ html:is(.halloween-theme, [data-seasonal-components="halloween"]) .sg-root::befo
     opacity: .48;
   }
 }
+
+
+/* Christmas art-direction correction: replace the pointed skyline-like
+   silhouette with unmistakable winter nature and cozy festive details.
+   No towers, steeples, crosses, or architectural silhouettes. */
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) .sg-root {
+  background-image:
+    radial-gradient(circle, rgba(255, 224, 153, .92) 0 2px, rgba(255, 196, 96, .18) 3px, transparent 8px),
+    radial-gradient(circle, rgba(255, 246, 222, .82) 0 1px, transparent 2px),
+    radial-gradient(ellipse at 12% 14%, rgba(35, 91, 72, .24), transparent 34%),
+    radial-gradient(ellipse at 88% 18%, rgba(35, 91, 72, .22), transparent 34%),
+    linear-gradient(180deg, rgba(8, 24, 27, .16), transparent 44%);
+  background-repeat: repeat-x, repeat, no-repeat, no-repeat, no-repeat;
+  background-size: 126px 48px, 97px 83px, 44% 72%, 44% 72%, 100% 100%;
+  background-position: 0 12px, 21px 8px, left top, right top, center;
+}
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) .sg-root::before {
+  z-index: 1;
+  opacity: .8;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 250' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='pine' x2='0' y2='1'%3E%3Cstop stop-color='%232d7453'/%3E%3Cstop offset='1' stop-color='%230b2923'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='url(%23pine)'%3E%3Cpath d='M0 250V190l32-42 32 42v-19l25-36 25 36v-21l34-47 34 47v-22l27-37 27 37v122z'/%3E%3Cpath d='M920 250V190l32-42 32 42v-19l25-36 25 36v-21l34-47 34 47v-22l27-37 27 37v122z'/%3E%3Cpath d='M80 250v-42l26-35 26 35v-19l24-32 24 32v61zM1020 250v-42l26-35 26 35v-19l24-32 24 32v61z' opacity='.8'/%3E%3C/g%3E%3Cg fill='%23e9f4f4' opacity='.92'%3E%3Cpath d='M0 190l32-42 32 42-32-12zM64 171l25-36 25 36-25-10zM123 149l34-47 34 47-34-11zM184 151l27-37 27 37-27-9zM920 190l32-42 32 42-32-12zM984 171l25-36 25 36-25-10zM1043 149l34-47 34 47-34-11zM1104 151l27-37 27 37-27-9z'/%3E%3C/g%3E%3Cpath d='M0 226Q130 204 250 226T500 224T750 226T1000 223T1200 226V250H0z' fill='%23dce9ec' opacity='.18'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0Q280 92 600 42T1200 0' fill='none' stroke='%231d4b37' stroke-width='5'/%3E%3Cg stroke='%23e8d4a6' stroke-width='2'%3E%3Cpath d='M90 28v13M210 46v13M330 58v13M450 60v13M570 49v13M690 36v13M810 23v13M930 15v13M1050 10v13M1150 5v13'/%3E%3C/g%3E%3Cg stroke='%23fff2d3' stroke-width='1.5'%3E%3Ccircle cx='90' cy='48' r='7' fill='%23e7b85d'/%3E%3Ccircle cx='210' cy='66' r='7' fill='%23c95d61'/%3E%3Ccircle cx='330' cy='78' r='7' fill='%237ebd91'/%3E%3Ccircle cx='450' cy='80' r='7' fill='%23e7b85d'/%3E%3Ccircle cx='570' cy='69' r='7' fill='%23c95d61'/%3E%3Ccircle cx='690' cy='56' r='7' fill='%237ebd91'/%3E%3Ccircle cx='810' cy='43' r='7' fill='%23e7b85d'/%3E%3Ccircle cx='930' cy='35' r='7' fill='%23c95d61'/%3E%3Ccircle cx='1050' cy='30' r='7' fill='%237ebd91'/%3E%3Ccircle cx='1150' cy='25' r='7' fill='%23e7b85d'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% 100%, rgba(235, 246, 250, .2), transparent 62%);
+  background-repeat: no-repeat, no-repeat, no-repeat;
+  background-position: center bottom, center top, center bottom;
+  background-size: min(100vw, 1200px) clamp(120px, 25vh, 250px), 100% 82px, 100% 28%;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 13%, transparent 34%, transparent 58%, #000 82%);
+  mask-image: linear-gradient(to bottom, #000 0, #000 13%, transparent 34%, transparent 58%, #000 82%);
+  filter: drop-shadow(0 2px 9px rgba(2, 13, 14, .28));
+}
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) .sg-root::after {
+  z-index: 2;
+  opacity: .62;
+  background:
+    radial-gradient(ellipse 32% 15% at 0% 100%, rgba(233, 245, 249, .18), transparent 72%),
+    radial-gradient(ellipse 32% 15% at 100% 100%, rgba(233, 245, 249, .18), transparent 72%),
+    radial-gradient(circle at 16% 12%, rgba(255, 222, 154, .16), transparent 20%),
+    radial-gradient(circle at 84% 12%, rgba(255, 222, 154, .16), transparent 20%),
+    linear-gradient(180deg, rgba(8, 20, 20, .04), transparent 30%, transparent 76%, rgba(220, 237, 244, .06));
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent 32%, transparent 74%, #000);
+  mask-image: linear-gradient(to bottom, #000, transparent 32%, transparent 74%, #000);
+}
+@media (max-width: 767px) {
+  html:is(.christmas-theme, [data-seasonal-components="christmas"]) .sg-root::before {
+    background-size: 150vw 110px, 100% 58px, 100% 24%;
+    opacity: .48;
+  }
+}
+
+
+/* HALLOWEEN art-direction correction: replace the church-like pointed skyline
+   with low crooked haunted houses, bare trees and bats. No steeples or crosses. */
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) .sg-root::before {
+  z-index: 1;
+  opacity: .78;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 250' preserveAspectRatio='none'%3E%3Cg fill='%23080610'%3E%3Cpath d='M0 250v-54l38-24 34 8 26-28 33 8 34-32 34 25 31-10 34 17 30-28 36 10 35-20 35 23 38-9 29 18 42-16 33 16 31-12 37 17 34-26 35 13 34-17 32 19 34-9 37 17 35-22 35 11 34-17 38 22 34-13 38 18 36-25 34 16 38-10 34 19 37-17 36 14 38-21 34 13 39-12 34 20v58z'/%3E%3Cpath d='M105 196v-58l42-37 45 37v58zM95 142l52-58 55 58-54-22zM240 196v-43l35-27 37 27v43zM228 155l47-49 48 49-48-18zM870 196v-65l46-39 49 39v65zM858 136l58-62 61 62-60-23zM1010 196v-48l34-29 36 29v48zM1000 151l44-48 47 48-47-17z'/%3E%3C/g%3E%3Cg stroke='%23080610' stroke-width='8' fill='none' stroke-linecap='round'%3E%3Cpath d='M18 204q18-42 5-80m7 38-22-20m22 9 23-25m-15 9 1-28M1180 204q-18-42-5-80m-7 38 22-20m-22 9-23-25m15 9-1-28'/%3E%3C/g%3E%3Cg fill='%23d8d0e8' opacity='.82'%3E%3Cpath d='M90 84q-12-18-28-8 9 0 12 12-10-7-21 2 15-1 25 14 11-11 24-5 13-6 24 5 10-15 25-14-11-9-21-2 3-12 12-12-16-10-28 8-11-9-24 0z'/%3E%3Cpath d='M570 52q-9-14-22-6 7 0 9 9-7-5-16 2 11-1 18 10 8-8 18-4 10-4 18 4 7-11 18-10-9-7-16-2 2-9 9-9-13-8-22 6-8-7-16 0z'/%3E%3Cpath d='M930 95q-10-15-23-7 8 0 10 10-8-6-17 2 12-1 19 11 9-9 19-4 10-5 19 4 8-12 19-11-9-7-17-2 2-10 10-10-13-8-23 7-8-8-16 0z'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(circle at 82% 17%, rgba(220,207,238,.28) 0 3.2%, rgba(147,112,184,.16) 3.8%, transparent 15%);
+  background-repeat: no-repeat, no-repeat;
+  background-position: center bottom, center 4%;
+  background-size: min(100vw, 1500px) clamp(120px, 24vh, 270px), 100% 100%;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 16%, transparent 39%, transparent 51%, #000 84%);
+  mask-image: linear-gradient(to bottom, #000 0, #000 16%, transparent 39%, transparent 51%, #000 84%);
+  filter: drop-shadow(0 2px 12px rgba(0,0,0,.4));
+}

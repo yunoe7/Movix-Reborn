@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { readLocalStorage, writeLocalStorage } from '@/utils/browserStorage';
+import { readSeasonalThemePreference, setSeasonalThemePreference } from './seasonalThemePreference';
 
 /** Thème de Noël : actif automatiquement du 1er décembre au 6 janvier,
  * sauf si la personne a enregistré un choix explicite dans les paramètres. */
@@ -11,19 +11,11 @@ const CHRISTMAS_THEME_EVENT = 'movix:christmas-theme-changed';
 export const isChristmasSeason = (date = new Date()): boolean =>
   date.getMonth() === 11 || (date.getMonth() === 0 && date.getDate() <= 6);
 
-let memoryValue: boolean | null = null;
+export const readChristmasTheme = (): boolean =>
+  readSeasonalThemePreference('christmas', isChristmasSeason());
 
-export const readChristmasTheme = (): boolean => {
-  const stored = readLocalStorage(CHRISTMAS_THEME_STORAGE_KEY);
-  if (stored !== null) return stored === '1';
-  return memoryValue ?? isChristmasSeason();
-};
-
-export const setChristmasTheme = (enabled: boolean): void => {
-  memoryValue = enabled;
-  writeLocalStorage(CHRISTMAS_THEME_STORAGE_KEY, enabled ? '1' : '0');
-  window.dispatchEvent(new Event(CHRISTMAS_THEME_EVENT));
-};
+export const setChristmasTheme = (enabled: boolean): void =>
+  setSeasonalThemePreference('christmas', enabled);
 
 const subscribe = (sync: () => void) => {
   window.addEventListener('storage', sync);

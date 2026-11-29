@@ -10092,5 +10092,12 @@
         "titleRequired": "Add a French title to turn the promo on."
       }
     }
+  },
+  "seasonalThemes": {
+    "section": "Seasonal atmospheres",
+    "halloween": "Halloween mode",
+    "halloweenDescription": "Fog, bats and glowing pumpkins",
+    "christmas": "Christmas mode",
+    "christmasDescription": "Snowfall, garlands and warm lights"
   }
 }

@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { readLocalStorage, writeLocalStorage } from '@/utils/browserStorage';
+import { readSeasonalThemePreference, setSeasonalThemePreference } from './seasonalThemePreference';
 
 /**
  * Thème Halloween (Paramètres > Apparence, et citrouille de l'en-tête).
@@ -40,20 +40,11 @@ export const isHalloweenWeek = (date = new Date()): boolean =>
 export const isHalloweenDay = (date = new Date()): boolean =>
   isHalloweenSeason(date) && date.getDate() === 31;
 
-// Stockage bloqué : le choix reste actif jusqu'au rechargement.
-let memoryValue: boolean | null = null;
+export const readHalloweenTheme = (): boolean =>
+  readSeasonalThemePreference('halloween', isHalloweenWeek());
 
-export const readHalloweenTheme = (): boolean => {
-  const stored = readLocalStorage(HALLOWEEN_THEME_STORAGE_KEY);
-  if (stored !== null) return stored === '1';
-  return memoryValue ?? isHalloweenWeek();
-};
-
-export const setHalloweenTheme = (enabled: boolean): void => {
-  memoryValue = enabled;
-  writeLocalStorage(HALLOWEEN_THEME_STORAGE_KEY, enabled ? '1' : '0');
-  window.dispatchEvent(new Event(HALLOWEEN_THEME_EVENT));
-};
+export const setHalloweenTheme = (enabled: boolean): void =>
+  setSeasonalThemePreference('halloween', enabled);
 
 const subscribe = (sync: () => void) => {
   window.addEventListener('storage', sync);

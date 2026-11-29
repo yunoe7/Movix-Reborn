@@ -116,3 +116,103 @@
     transition: none;
   }
 }
+
+
+/* ── Seasonal footer atmosphere ────────────────────────────────────────────
+   Decorative only: the footer keeps its layout, links and contrast. */
+.site-footer__inner { z-index: 1; }
+
+/* Halloween: ember glow, a few bats and a thin crooked-branch edge. */
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) .site-footer {
+  border-top-color: rgb(180 83 9 / .42);
+  background:
+    radial-gradient(ellipse 42% 100% at 8% 0%, rgb(124 45 18 / .2), transparent 78%),
+    radial-gradient(ellipse 38% 100% at 94% 0%, rgb(88 28 135 / .18), transparent 78%),
+    linear-gradient(180deg, #100c12, #0b090d 72%);
+  box-shadow: inset 0 1px 0 rgb(251 146 60 / .08);
+}
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) .site-footer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 4%;
+  width: min(340px, 38vw);
+  height: 74px;
+  pointer-events: none;
+  opacity: .46;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 76'%3E%3Cg fill='%23d6a0a0'%3E%3Cpath d='M48 30c-10-14-22-14-31-6 7 0 11 5 12 11-7-5-15-4-21 2 11-1 17 5 20 13 8-8 17-9 27-4 10-5 19-4 27 4 3-8 9-14 20-13-6-6-14-7-21-2 1-6 5-11 12-11-9-8-21-8-31 6-3-5-8-5-10 0z'/%3E%3Cpath d='M204 18c-8-11-17-11-24-5 5 0 8 4 9 8-6-4-12-3-16 2 8-1 13 4 15 10 6-6 13-7 20-3 7-4 14-3 20 3 2-6 7-10 15-10-4-5-10-5-16-2 1-4 4-8 9-8-7-6-16-6-24 5-2-4-6-4-8 0z'/%3E%3C/g%3E%3C/svg%3E") no-repeat right 12px / contain,
+    linear-gradient(90deg, transparent, rgb(249 115 22 / .12), transparent);
+  mask-image: linear-gradient(to bottom, #000, transparent);
+}
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) .site-footer__links a:hover,
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) .site-footer__links a:focus-visible {
+  color: #fdba74;
+}
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) .site-footer__back-to-top {
+  border-color: rgb(249 115 22 / .38);
+  background: #171018;
+  color: #fdba74;
+}
+
+/* Christmas: evergreen tint, warm fairy-light garland and soft snow glints. */
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) .site-footer {
+  border-top-color: rgb(201 164 93 / .42);
+  background:
+    radial-gradient(ellipse 48% 95% at 5% 0%, rgb(25 91 61 / .22), transparent 78%),
+    radial-gradient(ellipse 48% 95% at 96% 0%, rgb(133 37 48 / .18), transparent 78%),
+    linear-gradient(180deg, #0d1411, #0b0d0c 72%);
+  box-shadow: inset 0 1px 0 rgb(244 211 139 / .08);
+}
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) .site-footer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 3%;
+  right: 3%;
+  height: 26px;
+  pointer-events: none;
+  opacity: .72;
+  background:
+    radial-gradient(ellipse at 50% -110%, transparent 64%, rgb(39 115 79 / .88) 65% 68%, transparent 69%),
+    radial-gradient(circle, #f4d38b 0 2px, rgb(244 211 139 / .22) 3px, transparent 7px) 0 8px / 92px 20px repeat-x,
+    radial-gradient(circle, #d65b63 0 2px, transparent 5px) 31px 10px / 92px 20px repeat-x,
+    radial-gradient(circle, #82bd91 0 2px, transparent 5px) 62px 10px / 92px 20px repeat-x;
+  filter: drop-shadow(0 1px 5px rgb(244 211 139 / .22));
+}
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) .site-footer::after {
+  content: "❄  ✦  ❄";
+  position: absolute;
+  right: 7%;
+  bottom: 13px;
+  pointer-events: none;
+  color: rgb(222 237 244 / .22);
+  font-size: 19px;
+  letter-spacing: 18px;
+  white-space: nowrap;
+}
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) .site-footer__links a:hover,
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) .site-footer__links a:focus-visible {
+  color: #f4d38b;
+}
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) .site-footer__back-to-top {
+  border-color: rgb(201 164 93 / .4);
+  background: #111a15;
+  color: #f4d38b;
+}
+
+@media (max-width: 640px) {
+  html:is(.halloween-theme, [data-seasonal-components="halloween"]) .site-footer::before {
+    width: 180px;
+    height: 54px;
+  }
+  html:is(.christmas-theme, [data-seasonal-components="christmas"]) .site-footer::before {
+    left: 1rem;
+    right: 1rem;
+  }
+  html:is(.christmas-theme, [data-seasonal-components="christmas"]) .site-footer::after {
+    right: 1rem;
+    font-size: 14px;
+    letter-spacing: 8px;
+  }
+}
