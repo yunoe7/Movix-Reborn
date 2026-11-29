@@ -406,7 +406,7 @@ export const CarouselCard = React.memo<{
         </div>
 
         {/* Survol ou focus clavier : un clic/drag ne doit pas garder les détails ouverts. */}
-        <div className={`absolute bottom-0 left-0 right-0 p-3 ${hoverVisibility} ${preview?.focused ? '' : 'md:translate-y-2 md:group-hover:translate-y-0 md:group-has-[:focus-visible]:translate-y-0'} transition-[opacity,transform] duration-300 pointer-events-none`}>
+        <div data-card-details className={`absolute bottom-0 left-0 right-0 p-3 ${hoverVisibility} ${preview?.focused ? '' : 'md:translate-y-2 md:group-hover:translate-y-0 md:group-has-[:focus-visible]:translate-y-0'} transition-[opacity,transform] duration-300 pointer-events-none`}>
           {/* Le titre reste lisible pendant le chargement ou si le logo échoue. */}
           <div className="relative mb-1.5 h-7">
             <h3 className={`absolute bottom-0 left-0 w-full text-sm font-bold text-white line-clamp-1 transition-opacity duration-200 ease-[ease] ${isLogoReady ? 'opacity-0' : 'opacity-100'}`}>
