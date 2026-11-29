@@ -9,7 +9,7 @@ import {
 import {
   VERIFIED_SAGA_DEFINITIONS, filterVerifiedCollectionParts, getCuratedCollectionIdentity,
   isVerifiedCollection, resolveSagaWork, validateSagaGroup,
-  type SagaAssociationDefinition, type SagaWork,
+  type SagaAssociationDefinition, type SagaRelation, type SagaWork,
 } from './sagaAssociation.ts';
 
 export {
@@ -31,9 +31,21 @@ const catalogRequests = new Map<string, Promise<SagaGroup[]>>();
 let legacyCachesCleared = false;
 
 const DEFINITIONS_BY_SLUG = new Map(VERIFIED_SAGA_DEFINITIONS.map((definition) => [definition.slug, definition]));
-const SEEDS_BY_SLUG = new Map(
-  [...COLLECTION_SEEDS, ...FRANCHISE_SEARCH_SEEDS, ...ANIME_SEARCH_SEEDS].map((seed) => [seed.slug, seed]),
-);
+// Plusieurs familles de graines partagent un slug : les repères narratifs
+// curatés ne doivent jamais être écrasés par une graine de recherche sans
+// chronologie (sinon le mode chronologique disparaît après rechargement).
+const CHRONOLOGY_HINTS_BY_SLUG = new Map<string, string[]>();
+[...COLLECTION_SEEDS, ...FRANCHISE_SEARCH_SEEDS, ...ANIME_SEARCH_SEEDS].forEach((seed) => {
+  if (seed.chronologicalHints?.length && !CHRONOLOGY_HINTS_BY_SLUG.has(seed.slug)) {
+    CHRONOLOGY_HINTS_BY_SLUG.set(seed.slug, seed.chronologicalHints);
+  }
+  (seed.ids || []).forEach((id) => {
+    const key = 'collection-' + id;
+    if (seed.chronologicalHints?.length && !CHRONOLOGY_HINTS_BY_SLUG.has(key)) {
+      CHRONOLOGY_HINTS_BY_SLUG.set(key, seed.chronologicalHints);
+    }
+  });
+});
 
 async function mapWithConcurrency<T, R>(
   values: T[],
@@ -84,8 +96,12 @@ function safeReadCache(cacheKey: string): SagaGroup[] | null {
     for (const candidate of parsed.groups) {
       const definition = DEFINITIONS_BY_SLUG.get((candidate as { slug?: string }).slug || '');
       if (!definition) return null;
-      // Le cache ne peut jamais réintroduire une pièce de collection non curatée.
-      const result = validateSagaGroup(definition, candidate as SagaGroup, { trustCollectionParts: false });
+      // Le cache respecte le même niveau de confiance que la construction :
+      // les sagas sans membre explicite reposent légitimement sur leur
+      // collection vérifiée et ne doivent pas être invalidées à chaque reload.
+      const result = validateSagaGroup(definition, candidate as SagaGroup, {
+        trustCollectionParts: definition.trustCollectionParts,
+      });
       if (result.rejected.length > 0) return null;
       validated.push({ ...(candidate as SagaGroup), items: result.accepted });
     }
@@ -104,7 +120,6 @@ function safeWriteCache(groups: SagaGroup[], cacheKey: string): void {
 }
 
 function createGroup(definition: SagaAssociationDefinition): SagaGroup {
-  const seed = SEEDS_BY_SLUG.get(definition.slug);
   return {
     slug: definition.slug,
     name: definition.name,
@@ -118,7 +133,7 @@ function createGroup(definition: SagaAssociationDefinition): SagaGroup {
     source: definition.collectionIds.length > 0 ? 'tmdb-collection' : 'franchise-search',
     collectionIds: [...definition.collectionIds],
     featured: definition.featured,
-    chronologicalHints: seed?.chronologicalHints,
+    chronologicalHints: CHRONOLOGY_HINTS_BY_SLUG.get(definition.slug),
     isAnime: definition.category === 'anime',
   };
 }
@@ -352,4 +367,136 @@ export async function fetchSagaCollection(collectionId: number): Promise<SagaGro
   await hydrateMissingPosters([group]);
   updateGroupArtwork(group, collection as never);
   return group;
+}
+
+function definitionForSlug(slug: string): SagaAssociationDefinition | undefined {
+  const direct = DEFINITIONS_BY_SLUG.get(slug);
+  if (direct) return direct;
+  const collectionMatch = slug.match(/^collection-(\d+)$/);
+  if (!collectionMatch) return undefined;
+  return getCuratedCollectionIdentity(Number(collectionMatch[1])) || undefined;
+}
+
+/** Repères narratifs curatés, également disponibles pour les groupes déjà mis en cache. */
+export function getSagaChronologicalHints(slug: string): string[] | undefined {
+  const seeded = CHRONOLOGY_HINTS_BY_SLUG.get(slug);
+  if (seeded?.length) return seeded;
+  const definition = definitionForSlug(slug);
+  if (!definition) return undefined;
+  for (const collectionId of definition.collectionIds) {
+    const hints = CHRONOLOGY_HINTS_BY_SLUG.get('collection-' + collectionId);
+    if (hints?.length) return hints;
+  }
+  // Plusieurs franchises partagent leurs collections : on retrouve aussi la
+  // graine par le slug curaté attaché à la première œuvre vérifiée.
+  return CHRONOLOGY_HINTS_BY_SLUG.get(definition.slug);
+}
+
+/** Relations vérifiées entre univers ; aucune relation n'est déduite d'un simple genre. */
+export function getSagaRelated(slug: string): SagaRelation[] {
+  return definitionForSlug(slug)?.related || [];
+}
+
+export type SagaWorkMeta = { continuity: string; evidence?: string };
+
+const WORK_META = new Map<string, SagaWorkMeta>();
+VERIFIED_SAGA_DEFINITIONS.forEach((definition) => {
+  definition.members.forEach((member) => {
+    const key = member.media_type + ':' + member.id;
+    if (!WORK_META.has(key) && (member.continuity || member.evidence)) {
+      WORK_META.set(key, { continuity: member.continuity, evidence: member.evidence });
+    }
+  });
+});
+
+/** Métadonnées vérifiées d'une œuvre, sans appel réseau supplémentaire. */
+export function getSagaWorkMeta(mediaType: 'movie' | 'tv', id: number): SagaWorkMeta | undefined {
+  return WORK_META.get(mediaType + ':' + id);
+}
+
+export function getSagaPrimaryWork(slug: string): SagaWork | undefined {
+  return definitionForSlug(slug)?.members[0];
+}
+
+const logoRequests = new Map<string, Promise<string | null>>();
+
+/** Logo officiel TMDB de l'œuvre principale, chargé une seule fois par saga. */
+export function fetchSagaLogo(slug: string): Promise<string | null> {
+  const cached = logoRequests.get(slug);
+  if (cached) return cached;
+
+  const request = (async () => {
+    const work = getSagaPrimaryWork(slug);
+    if (!work || !TMDB_API_KEY) return null;
+    const data = await tmdbGet<{
+      logos?: Array<{ file_path?: string; iso_639_1?: string | null; vote_average?: number }>;
+    }>('/' + work.media_type + '/' + work.id + '/images');
+    const logos = (data?.logos || []).filter((logo) => Boolean(logo.file_path));
+    const language = getTmdbLanguage().split('-')[0];
+    const rank = (logo: { iso_639_1?: string | null }) => {
+      if (logo.iso_639_1 === language) return 0;
+      if (logo.iso_639_1 === 'en') return 1;
+      if (logo.iso_639_1 == null) return 2;
+      return 3;
+    };
+    logos.sort((left, right) => rank(left) - rank(right)
+      || asNumber(right.vote_average) - asNumber(left.vote_average));
+    return logos[0]?.file_path || null;
+  })();
+
+  logoRequests.set(slug, request);
+  return request;
+}
+
+export type SagaCredit = {
+  id: number;
+  name: string;
+  role: string;
+  group: 'cast' | 'crew';
+  profilePath: string | null;
+};
+
+const creditRequests = new Map<string, Promise<SagaCredit[]>>();
+
+/** Distribution et création TMDB, avec une seule requête par œuvre. */
+export function fetchSagaCredits(mediaType: 'movie' | 'tv', id: number): Promise<SagaCredit[]> {
+  const key = mediaType + ':' + id;
+  const cached = creditRequests.get(key);
+  if (cached) return cached;
+
+  const request = (async () => {
+    if (!TMDB_API_KEY) return [];
+    const data = await tmdbGet<{
+      cast?: Array<{ id?: unknown; name?: unknown; character?: unknown; profile_path?: unknown }>;
+      crew?: Array<{ id?: unknown; name?: unknown; job?: unknown; profile_path?: unknown }>;
+    }>('/' + mediaType + '/' + id + '/credits');
+    const focusJobs = new Set(['Director', 'Creator', 'Writer', 'Screenplay']);
+    const seen = new Set<number>();
+    const credits: SagaCredit[] = [];
+    const push = (person: { id?: unknown; name?: unknown; role?: unknown; profile_path?: unknown }, group: 'cast' | 'crew') => {
+      const personId = asNumber(person.id);
+      const name = String(person.name || '').trim();
+      if (!personId || !name || seen.has(personId)) return;
+      seen.add(personId);
+      credits.push({
+        id: personId,
+        name,
+        role: String(person.role || '').trim(),
+        group,
+        profilePath: typeof person.profile_path === 'string' ? person.profile_path : null,
+      });
+    };
+    (data?.cast || []).slice(0, 6).forEach((person) => push({
+      id: person.id, name: person.name, role: person.character, profile_path: person.profile_path,
+    }, 'cast'));
+    (data?.crew || []).filter((person) => focusJobs.has(String(person.job || '')))
+      .slice(0, 4)
+      .forEach((person) => push({
+        id: person.id, name: person.name, role: person.job, profile_path: person.profile_path,
+      }, 'crew'));
+    return credits.slice(0, 10);
+  })();
+
+  creditRequests.set(key, request);
+  return request;
 }
