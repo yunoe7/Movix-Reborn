@@ -104,3 +104,40 @@ html.tv-mode .sg-root::after { animation: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .sg-root::after { animation: none !important; }
 }
+
+/* Final cinematic grade: subtle edge depth without covering the application UI. */
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) .sg-root {
+  box-shadow:
+    inset 0 0 120px rgba(171, 211, 235, .12),
+    inset 0 -54px 90px rgba(224, 240, 249, .12);
+}
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) .sg-root::after {
+  animation: sg-christmas-glow 22s ease-in-out infinite alternate;
+}
+@keyframes sg-christmas-glow {
+  from { opacity: .48; }
+  to { opacity: .72; }
+}
+
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) .sg-root {
+  box-shadow:
+    inset 0 0 150px rgba(4, 3, 10, .42),
+    inset 0 -72px 100px rgba(5, 3, 9, .34);
+}
+
+@media (max-width: 767px) {
+  html:is(.christmas-theme, [data-seasonal-components="christmas"]) .sg-root {
+    box-shadow: inset 0 0 72px rgba(171, 211, 235, .08);
+  }
+  html:is(.halloween-theme, [data-seasonal-components="halloween"]) .sg-root {
+    box-shadow: inset 0 0 84px rgba(4, 3, 10, .3);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:is(.christmas-theme, [data-seasonal-components="christmas"]) .sg-root::after {
+    animation: none !important;
+  }
+}
+@media print {
+  .sg-root { display: none !important; }
+}
