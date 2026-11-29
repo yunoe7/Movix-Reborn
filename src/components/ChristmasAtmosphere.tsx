@@ -19,8 +19,10 @@ export const ChristmasAtmosphere = ({ suspended }: { suspended: boolean }) => {
   const active = enabled && !suspended && routeAllowed;
   const constrainedPointer = typeof window !== 'undefined'
     && window.matchMedia?.('(max-width: 1023px), (pointer: coarse)').matches === true;
+  const isTvMode = typeof document !== 'undefined'
+    && document.documentElement.classList.contains('tv-mode');
   // Le canvas de particules du traîneau est réservé aux écrans desktop animés.
-  const canShowSleigh = effectivePrefs.bgAnimations && !constrainedPointer;
+  const canShowSleigh = effectivePrefs.bgAnimations && !constrainedPointer && !isTvMode;
 
   useLayoutEffect(() => {
     const root = document.documentElement;
