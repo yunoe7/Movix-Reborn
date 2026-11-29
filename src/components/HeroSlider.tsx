@@ -615,7 +615,7 @@ const HeroSliderInner: React.FC<HeroSliderInnerProps> = ({ items, promos }) => {
                         ref={(image) => { backdropRefs.current[idx] = image; }}
                         src={morphImages[idx] || undefined}
                         alt={getSlideLabel(slide)}
-                        className={`hero-cinematic-image absolute inset-0 w-full h-full ${posterSlides[idx] ? 'object-contain' : 'object-cover'} z-0 ${isActive ? 'is-active' : ''}`}
+                        className={`hero-cinematic-image absolute inset-0 h-full w-full object-cover z-0 ${isActive ? 'is-active' : ''}`}
                         style={{ objectPosition: getSlideObjectPosition(slide) }}
                         draggable={false}
                         loading={isActive || shouldPreload(idx) ? 'eager' : 'lazy'}

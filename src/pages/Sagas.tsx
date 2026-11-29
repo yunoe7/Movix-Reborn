@@ -192,7 +192,7 @@ const Sagas: React.FC = () => {
           // suffit pas et la recherche saute quand le catalogue arrive.
           <section
             aria-hidden="true"
-            className="relative mb-10 min-h-[350px] overflow-hidden rounded-[26px] border border-white/[0.06] bg-white/[0.035] sm:mb-12 lg:min-h-[390px]"
+            className="full-bleed-media relative mb-10 min-h-[350px] overflow-hidden bg-white/[0.035] sm:mb-12 lg:min-h-[390px]"
           >
             <div className="relative grid min-h-[350px] items-center gap-8 px-6 py-8 sm:px-10 lg:min-h-[390px] lg:grid-cols-[minmax(0,1fr)_minmax(280px,.8fr)] lg:px-12">
               <div className="relative z-10 max-w-2xl">
@@ -214,7 +214,7 @@ const Sagas: React.FC = () => {
         )}
 
         {featured && !hasFilters && (
-          <section className="relative mb-10 min-h-[350px] overflow-hidden rounded-[26px] border border-white/10 bg-[#0b1210] shadow-[0_24px_70px_rgba(0,0,0,.35)] sm:mb-12 lg:min-h-[390px]">
+          <section className="full-bleed-media relative mb-10 min-h-[350px] overflow-hidden bg-[#0b1210] sm:mb-12 lg:min-h-[390px]">
             <AnimatePresence initial={false}>
               {featured.backdrop_path && (
                 <motion.img

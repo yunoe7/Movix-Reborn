@@ -46,7 +46,7 @@ const DetailHero: React.FC<DetailHeroProps> = ({
   genres = [],
   synopsis,
   imageUrl,
-  imagePosition = 'center center',
+  imagePosition = 'center 30%',
   fallbackImageUrl,
   badges,
   actions,
@@ -64,7 +64,7 @@ const DetailHero: React.FC<DetailHeroProps> = ({
   return (
     <section
       aria-label={title}
-      className="detail-hero -mx-4 -mt-6 mb-0 w-[calc(100%+2rem)] px-5 pb-10 pt-28 sm:px-8 sm:pb-12 md:-mx-8 md:w-[calc(100%+4rem)] md:px-10 md:pb-14 md:pt-32 lg:-mx-16 lg:w-[calc(100%+8rem)] lg:px-16"
+      className="detail-hero full-bleed-media -mt-6 mb-0 px-5 pb-10 pt-28 sm:px-8 sm:pb-12 md:px-10 md:pb-14 md:pt-32 lg:px-16"
     >
       <button
         type="button"

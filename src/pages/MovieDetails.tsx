@@ -1137,7 +1137,7 @@ const MovieDetails = (): JSX.Element => {
             genres={movie.genres || []}
             synopsis={movie.overview}
             imageUrl={location.state?.heroImageUrl || backdropImage}
-            imagePosition={location.state?.heroImagePosition || 'center top'}
+            imagePosition={location.state?.heroImagePosition || 'center 30%'}
             fallbackImageUrl={mainPosterUrl}
             genreHref={(genreId) => `/genre/movie/${genreId}`}
             seasonLabel={t('details.seasonsLabel')}

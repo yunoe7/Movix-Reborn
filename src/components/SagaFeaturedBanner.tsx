@@ -63,7 +63,7 @@ const SagaFeaturedBanner: React.FC<SagaFeaturedBannerProps> = ({ groups }) => {
   return (
     <section
       aria-label={t('sagas.featured', 'Sagas & franchises')}
-      className="relative isolate min-h-[430px] overflow-hidden rounded-[26px] border border-white/[0.12] bg-[#080e12] shadow-[0_24px_70px_rgba(0,0,0,.32)] sm:min-h-[398px] lg:min-h-[400px]"
+      className="full-bleed-media relative isolate min-h-[430px] overflow-hidden bg-[#080e12] sm:min-h-[398px] lg:min-h-[400px]"
     >
       <AnimatePresence initial={false}>
         {featured.backdrop_path && (

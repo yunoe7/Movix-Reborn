@@ -98,7 +98,7 @@ const SagaDetails: React.FC = () => {
           </Link>
         </div>
 
-        <section className="relative mb-10 min-h-[350px] overflow-hidden rounded-[26px] border border-white/10 bg-[#0b1210] shadow-[0_24px_70px_rgba(0,0,0,.35)] sm:mb-12 lg:min-h-[410px]">
+        <section className="full-bleed-media relative mb-10 min-h-[350px] overflow-hidden bg-[#0b1210] sm:mb-12 lg:min-h-[410px]">
           {group.backdrop_path && <img src={imageUrl(group.backdrop_path)} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover opacity-55" />}
           <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(5,11,10,.98)_0%,rgba(5,11,10,.83)_42%,rgba(5,11,10,.26)_100%)]" />
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_82%_45%,rgba(34,197,94,.20),transparent_35%)]" />

@@ -2413,7 +2413,7 @@ const TVDetails: React.FC = () => {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.5 }}
-        className="text-white px-4 md:px-8 lg:px-16 py-6"
+        className="text-white"
       >
         {/* Titre sémantique conservé pour l'accessibilité ; le titre visible est dans le hero. */}
         <motion.div
@@ -2459,7 +2459,7 @@ const TVDetails: React.FC = () => {
             }))}
             synopsis={tvShow.overview}
             imageUrl={location.state?.heroImageUrl || backdropImage}
-            imagePosition={location.state?.heroImagePosition || 'center top'}
+            imagePosition={location.state?.heroImagePosition || 'center 30%'}
             fallbackImageUrl={mainPosterUrl}
             genreHref={(genreId) => `/genre/tv/${genreId}`}
             badges={

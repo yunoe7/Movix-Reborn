@@ -26,6 +26,13 @@
     margin-bottom: 40vh;
   }
 
+  /* Les visuels principaux ignorent le padding et le max-width de leur
+     conteneur. Les affiches des cartes restent inchangées. */
+  .full-bleed-media {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+  }
+
   @supports (height: 100dvh) {
     .h-dynamic-screen {
       height: 100dvh;
