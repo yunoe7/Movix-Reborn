@@ -128,6 +128,7 @@ export class SeasonalGraphicsEngine {
     window.addEventListener('focus', this.onFocus);
     window.addEventListener('resize', this.onResize);
     window.addEventListener('online', this.onFocus);
+    window.addEventListener('movix:seasonal-theme-published', this.onFocus);
     this.refreshTimer = setInterval(() => {
       if (!this.hidden) void this.refresh();
     }, this.refreshMs);
@@ -305,6 +306,7 @@ export class SeasonalGraphicsEngine {
     window.removeEventListener('focus', this.onFocus);
     window.removeEventListener('resize', this.onResize);
     window.removeEventListener('online', this.onFocus);
+    window.removeEventListener('movix:seasonal-theme-published', this.onFocus);
     this.clearVisuals();
     this.cancelTypography();
     this.typography.destroy();
