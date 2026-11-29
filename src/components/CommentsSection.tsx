@@ -1912,7 +1912,41 @@ const CommentsSection: React.FC<CommentsSectionProps> = ({ contentType, contentI
 .movix-comments-glass [class*=bg-gray-800],.movix-comments-glass [class*=bg-gray-900],.movix-comments-glass [class*=bg-slate-800],.movix-comments-glass [class*=bg-slate-900]{background-color:rgba(255,255,255,.045)!important}.movix-comments-glass [class*=border-gray-700],.movix-comments-glass [class*=border-gray-600],.movix-comments-glass [class*=border-slate-700]{border-color:rgba(255,255,255,.12)!important}
 .movix-comments-glass [class*=text-red-],.movix-comments-glass [class*=text-blue-],.movix-comments-glass [class*=text-orange-],.movix-comments-glass [class*=text-yellow-]{color:rgba(241,245,249,.82)!important}.movix-comments-glass [class*=bg-red-],.movix-comments-glass [class*=bg-blue-],.movix-comments-glass [class*=bg-orange-],.movix-comments-glass [class*=bg-yellow-]{background-color:rgba(255,255,255,.09)!important}.movix-comments-glass [class*=border-red-],.movix-comments-glass [class*=border-blue-],.movix-comments-glass [class*=border-orange-],.movix-comments-glass [class*=border-yellow-]{border-color:rgba(255,255,255,.18)!important}
 .movix-comments-glass button:hover:not(:disabled){color:#fff}.movix-comments-glass button:disabled{opacity:.48;cursor:not-allowed}.movix-comments-glass__overlay{background:rgba(0,0,0,.74)!important}.movix-comments-glass__modal{border:1px solid rgba(255,255,255,.17)!important;background:linear-gradient(145deg,rgba(35,38,44,.84),rgba(12,14,18,.76))!important;backdrop-filter:blur(36px) saturate(120%);-webkit-backdrop-filter:blur(36px) saturate(120%);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 30px 90px rgba(0,0,0,.55)}
-.movix-comments-glass__modal button{border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.07)!important;color:#f4f4f5!important}.movix-comments-glass__modal button:hover:not(:disabled){background:rgba(255,255,255,.14)!important}.movix-comments-glass__modal [class*=text-red-],.movix-comments-glass__modal [class*=text-orange-],.movix-comments-glass__modal [class*=text-yellow-]{color:rgba(241,245,249,.82)!important}.movix-comments-glass__modal [class*=bg-red-],.movix-comments-glass__modal [class*=bg-orange-],.movix-comments-glass__modal [class*=bg-yellow-]{background:rgba(255,255,255,.09)!important}.movix-comments-glass__modal [class*=border-red-],.movix-comments-glass__modal [class*=border-orange-],.movix-comments-glass__modal [class*=border-yellow-]{border-color:rgba(255,255,255,.18)!important}.movix-comments-glass a{color:rgba(241,245,249,.84)!important}.movix-comments-glass a:hover{color:#fff!important}@media(max-width:640px){.movix-comments-glass__composer,.movix-comments-glass__comment{border-radius:17px}.movix-comments-glass__notice{border-radius:15px}}`}</style>
+.movix-comments-glass__modal button{border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.07)!important;color:#f4f4f5!important}.movix-comments-glass__modal button:hover:not(:disabled){background:rgba(255,255,255,.14)!important}.movix-comments-glass__modal [class*=text-red-],.movix-comments-glass__modal [class*=text-orange-],.movix-comments-glass__modal [class*=text-yellow-]{color:rgba(241,245,249,.82)!important}.movix-comments-glass__modal [class*=bg-red-],.movix-comments-glass__modal [class*=bg-orange-],.movix-comments-glass__modal [class*=bg-yellow-]{background:rgba(255,255,255,.09)!important}.movix-comments-glass__modal [class*=border-red-],.movix-comments-glass__modal [class*=border-orange-],.movix-comments-glass__modal [class*=border-yellow-]{border-color:rgba(255,255,255,.18)!important}.movix-comments-glass a{color:rgba(241,245,249,.84)!important}.movix-comments-glass a:hover{color:#fff!important}@media(max-width:640px){.movix-comments-glass__composer,.movix-comments-glass__comment{border-radius:17px}.movix-comments-glass__notice{border-radius:15px}}
+/* Refined comments experience — compact editorial layout, clear controls and mobile-safe spacing. */
+.movix-comments-glass { max-width:72rem; }
+.movix-comments-glass__notice { border-radius:16px!important;padding:clamp(16px,2vw,22px)!important;background:linear-gradient(115deg,rgba(255,255,255,.075),rgba(255,255,255,.018))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 12px 34px rgba(0,0,0,.2)!important; }
+.movix-comments-glass__notice>div { align-items:center;gap:14px; }
+.movix-comments-glass__notice>div>svg { box-sizing:content-box;width:18px;height:18px;padding:9px;border:1px solid rgba(255,255,255,.13);border-radius:12px;color:rgba(255,255,255,.78)!important;background:rgba(255,255,255,.055); }
+.movix-comments-glass__notice p { margin-bottom:12px!important;line-height:1.65; }
+.movix-comments-glass__notice a:first-child { min-height:38px;padding:8px 13px;border-radius:10px;border-color:rgba(255,255,255,.16)!important;background:rgba(255,255,255,.075)!important;color:rgba(255,255,255,.9)!important; }
+.movix-comments-glass__notice a:first-child:hover { background:rgba(255,255,255,.13)!important; }
+.movix-comments-glass__composer { padding:clamp(16px,2vw,24px)!important;border-radius:20px!important;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.018))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 16px 42px rgba(0,0,0,.24)!important; }
+.movix-comments-glass__composer>div { gap:14px; }
+.movix-comments-glass__avatar img,.movix-comments-glass__avatar>div { width:42px!important;height:42px!important;border:1px solid rgba(255,255,255,.16); }
+.movix-comments-glass__textarea,.movix-comments-glass__composer textarea { min-height:108px!important;border-radius:13px!important;background:rgba(0,0,0,.28)!important;border-color:rgba(255,255,255,.13)!important;line-height:1.6;transition:border-color .18s ease,box-shadow .18s ease,background .18s ease; }
+.movix-comments-glass__composer textarea:focus { border-color:rgba(248,113,113,.52)!important;background:rgba(0,0,0,.38)!important;box-shadow:0 0 0 3px rgba(239,68,68,.09)!important; }
+.movix-comments-glass__toolbar { margin-top:5px; }
+.movix-comments-glass__toolbar>div>div:first-child { gap:4px;padding:3px 0;align-items:center; }
+.movix-comments-glass__toolbar button { min-width:32px;min-height:32px;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:8px!important; }
+.movix-comments-glass__toolbar button:hover { border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.08)!important; }
+.movix-comments-glass__composer-footer { display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px; }
+.movix-comments-glass__composer-footer>button:last-child { min-height:42px;padding:10px 18px;border:1px solid rgba(255,255,255,.16);border-radius:11px;background:linear-gradient(135deg,#30343b,#171a20)!important;box-shadow:0 7px 18px rgba(0,0,0,.22); }
+.movix-comments-glass__composer-footer>button:last-child:not(:disabled):hover { border-color:rgba(255,255,255,.28);background:linear-gradient(135deg,#414650,#242831)!important; }
+.movix-comments-glass__follow-row button { min-height:38px;padding:8px 13px;border-radius:10px!important;background:rgba(255,255,255,.045)!important;border-color:rgba(255,255,255,.12)!important; }
+.movix-comments-glass__comment { background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.015))!important; }
+@media(max-width:640px) {
+ .movix-comments-glass { padding-left:0!important;padding-right:0!important; }
+ .movix-comments-glass__composer { padding:14px!important; }
+ .movix-comments-glass__composer>div { gap:10px; }
+ .movix-comments-glass__avatar img,.movix-comments-glass__avatar>div { width:36px!important;height:36px!important; }
+ .movix-comments-glass__notice>div { align-items:flex-start; }
+ .movix-comments-glass__composer-footer { align-items:stretch; }
+ .movix-comments-glass__composer-footer>button:last-child { flex:1 1 100%;justify-content:center; }
+ .movix-comments-glass__follow-row { justify-content:stretch; }
+ .movix-comments-glass__follow-row button { width:100%;justify-content:center; }
+}
+`}</style>
     <div className={`movix-comments-glass relative w-full max-w-5xl mx-auto px-2 sm:px-4 md:px-6 ${areCommentsHidden ? 'py-2 sm:py-3 md:py-4' : 'py-4 sm:py-6 md:py-8'}`}>
       {!areCommentsHidden ? (
       <div>
@@ -1920,7 +1954,7 @@ const CommentsSection: React.FC<CommentsSectionProps> = ({ contentType, contentI
       <motion.div
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="movix-comments-glass__notice mb-4 sm:mb-6 rounded-2xl p-4 sm:p-5"
+        className="movix-comments-glass__notice mb-5 rounded-2xl p-4 sm:p-5"
       >
         <div className="flex items-start gap-3">
           <Info className="w-5 h-5 sm:w-6 sm:h-6 text-blue-400 flex-shrink-0 mt-0.5" />
@@ -1958,7 +1992,7 @@ const CommentsSection: React.FC<CommentsSectionProps> = ({ contentType, contentI
           className="movix-comments-glass__composer mb-8 rounded-2xl p-4 sm:p-6"
         >
           <div className="flex gap-4">
-            <div className="flex-shrink-0 hidden sm:block">
+            <div className="movix-comments-glass__avatar flex-shrink-0 pt-1">
               {getProfileData()?.avatar ? (
                 <img
                   src={getProfileData().avatar}
@@ -1981,19 +2015,21 @@ const CommentsSection: React.FC<CommentsSectionProps> = ({ contentType, contentI
                   value={newComment}
                   onChange={(e) => setNewComment(e.target.value)}
                   placeholder={contentType === 'movie' ? t('comments.moviePlaceholder') : t('comments.seriesPlaceholder')}
-                  className="movix-comments-glass__textarea w-full text-gray-100 rounded-xl p-4 pr-12 min-h-[120px] focus:outline-none resize-y placeholder-gray-500 transition-colors duration-150"
+                  className="movix-comments-glass__textarea w-full text-gray-100 rounded-xl p-3 sm:p-4 pr-14 min-h-[104px] sm:min-h-[116px] focus:outline-none resize-y placeholder-gray-500 transition-colors duration-150"
                   maxLength={500}
                 />
                 <div className="absolute bottom-3 right-3 text-xs text-gray-500 font-medium bg-gray-900/80 px-2 py-1 rounded-md">
                   {newComment.length}/500
                 </div>
               </div>
-              <MarkdownToolbar
-                textareaRef={commentTextareaRef}
-                value={newComment}
-                onChange={setNewComment}
-                maxLength={500}
-              />
+              <div className="movix-comments-glass__toolbar">
+  <MarkdownToolbar
+    textareaRef={commentTextareaRef}
+    value={newComment}
+    onChange={setNewComment}
+    maxLength={500}
+  />
+</div>
 
               {/* Affichage des limites */}
               {commentLimits && !commentLimits.isAdmin && (
@@ -2033,7 +2069,7 @@ const CommentsSection: React.FC<CommentsSectionProps> = ({ contentType, contentI
                 </div>
               )}
 
-              <div className="flex items-center justify-between mt-4">
+              <div className="movix-comments-glass__composer-footer mt-4">
                 <SpoilerToggle checked={isSpoiler} onChange={setIsSpoiler} />
 
                 <button
@@ -2058,7 +2094,7 @@ const CommentsSection: React.FC<CommentsSectionProps> = ({ contentType, contentI
 
       {/* Bouton pour être prévenu des nouveaux commentaires */}
       {isAuthenticated && profileId && (
-        <div className="mb-4 sm:mb-6 flex justify-end">
+        <div className="movix-comments-glass__follow-row mb-5 flex justify-end">
           <button
             type="button"
             onClick={handleToggleFollowComments}
