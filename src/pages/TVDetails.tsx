@@ -1702,7 +1702,7 @@ const TVDetails: React.FC = () => {
     return (
       <>
         {(
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-white/[0.08] bg-gradient-to-br from-[#19191c] via-[#111113] to-[#0b0b0d] p-3 shadow-[0_12px_36px_rgba(0,0,0,0.22)] sm:flex-row sm:items-center sm:justify-between sm:p-4">
             <div className="min-w-0">
               <div ref={seasonPickerMenuRef} className="relative inline-flex" onBlur={(event) => {
                 if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setSeasonPickerOpen(false);
@@ -1718,10 +1718,12 @@ const TVDetails: React.FC = () => {
                   onKeyDown={(event) => {
                     if (event.key === 'Escape') setSeasonPickerOpen(false);
                   }}
-                  className="inline-flex items-center gap-2 rounded-md text-left text-xl font-bold tracking-tight text-white transition-colors hover:text-white/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+                  className="group inline-flex min-h-11 items-center gap-3 rounded-xl border border-white/[0.09] bg-white/[0.045] px-3 py-2 text-left text-lg font-bold tracking-tight text-white shadow-inner transition-colors hover:border-white/20 hover:bg-white/[0.075] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/60 sm:text-xl"
                 >
                   <span>{t('details.season')} {selectedSeason ?? 1}</span>
-                  <ChevronRight className={`h-4 w-4 rotate-90 text-white/55 transition-transform ${seasonPickerOpen ? 'rotate-[270deg]' : ''}`} aria-hidden="true" />
+                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/10 bg-black/25">
+                    <ChevronRight className={`h-4 w-4 rotate-90 text-white/55 transition-transform duration-200 group-hover:text-white ${seasonPickerOpen ? 'rotate-[270deg]' : ''}`} aria-hidden="true" />
+                  </span>
                 </button>
                 {seasonPickerOpen && (
                   <div
@@ -1750,11 +1752,12 @@ const TVDetails: React.FC = () => {
                   </div>
                 )}
               </div>
-              <p className="mt-0.5 text-xs font-medium text-white/45">
+              <p className="mt-1 inline-flex items-center gap-2 pl-1 text-xs font-medium text-white/45">
+                <span className="h-1.5 w-1.5 rounded-full bg-red-500" aria-hidden="true" />
                 {nonEmptyEpisodes.length} {t('details.episodes').toLocaleLowerCase()}
               </p>
             </div>
-            <div className="flex flex-wrap items-center justify-end gap-2">
+            <div className="flex w-full flex-wrap items-center justify-start gap-2 sm:w-auto sm:justify-end">
               {episodeListOptions.length > 0 && id && (
                 <div
                   className="flex items-center rounded-full bg-white/[0.07] p-0.5"
@@ -1828,7 +1831,7 @@ const TVDetails: React.FC = () => {
                   onClick={() => setEpisodeSearchOpen(true)}
                   aria-label={t('details.selectEpisode')}
                   title={t('details.selectEpisode')}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.07] text-white/75 transition-colors hover:bg-white/[0.13] hover:text-white"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.07] bg-white/[0.045] text-white/70 shadow-sm transition-colors hover:border-white/15 hover:bg-white/[0.10] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/50"
                 >
                   <Search className="h-4 w-4" />
                 </button>
@@ -1838,11 +1841,11 @@ const TVDetails: React.FC = () => {
                 onClick={() => setEpisodeSortDescending((value) => !value)}
                 aria-label={episodeSortDescending ? t('common.sortAscending', 'Tri croissant') : t('common.sortDescending', 'Tri décroissant')}
                 title={episodeSortDescending ? t('common.sortAscending', 'Tri croissant') : t('common.sortDescending', 'Tri décroissant')}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.07] text-white/75 transition-colors hover:bg-white/[0.13] hover:text-white"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.07] bg-white/[0.045] text-white/70 shadow-sm transition-colors hover:border-white/15 hover:bg-white/[0.10] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/50"
               >
                 <ArrowDownUp className="h-4 w-4" />
               </button>
-              <div className="ml-1 inline-flex items-center gap-0.5 rounded-full border border-white/10 bg-white/[0.055] p-0.5" role="group" aria-label={t('details.episodeDisplay', 'Affichage des épisodes')}>
+              <div className="ml-1 inline-flex items-center gap-0.5 rounded-full border border-white/[0.09] bg-black/25 p-0.5 shadow-inner" role="group" aria-label={t('details.episodeDisplay', 'Affichage des épisodes')}>
                 <button
                   type="button"
                   aria-label={t('search.gridView', 'Affichage en grille')}
@@ -1903,7 +1906,7 @@ const TVDetails: React.FC = () => {
             transition={{ duration: 0.15 }}
           >
             <div className={episodeView === 'grid'
-              ? "mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5"
+              ? "mb-6 grid auto-rows-fr grid-cols-2 items-stretch gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 2xl:grid-cols-5"
               : "mb-6 flex flex-col gap-2"}>
               {visibleEpisodes.map((ep: any, index: number) => {
                   const episodeKey = `s${selectedSeason}e${ep.episode_number}`;
@@ -1920,7 +1923,7 @@ const TVDetails: React.FC = () => {
                       if (saved) {
                         const parsed = JSON.parse(saved);
                         if (parsed && parsed.position && parsed.duration && parsed.duration > 0) {
-                          progressPercentage = Math.round((parsed.position / parsed.duration) * 100);
+                          progressPercentage = Math.min(100, Math.max(0, Math.round((parsed.position / parsed.duration) * 100)));
                           // consider progress only if at least 1% watched
                           hasProgress = parsed.position > 0 && progressPercentage > 0;
                         }
@@ -1944,6 +1947,8 @@ const TVDetails: React.FC = () => {
                   const seenOnServer = mergedEpisode.serverWatched;
                   // If watched, show a full green bar; otherwise show actual progress
                   const displayProgress = isEpisodeWatched || seenOnServer ? 100 : progressPercentage;
+                  const isFullyWatched = isEpisodeWatched || Boolean(seenOnServer) || (hasProgress && displayProgress >= 95);
+                  const isInProgress = !isFullyWatched && hasProgress && displayProgress > 0 && displayProgress < 95;
 
                   return (
                     <motion.div
@@ -1956,8 +1961,9 @@ const TVDetails: React.FC = () => {
                         // TVmaze attendait plus d'une seconde avant d'apparaître.
                         transition: { delay: Math.min(index * 0.03, 0.25), duration: 0.25 }
                       }}
-                      className={`group relative min-w-0 overflow-hidden rounded-xl border border-white/[0.075] bg-[#151517] transition-[background,border-color] duration-200 hover:border-white/20 hover:bg-[#1b1b1e] ${episodeView === 'grid' ? 'flex h-full flex-col' : 'flex min-h-[112px] flex-row items-stretch md:min-h-[132px]'} ${isSelected ? 'border-white/25 ring-1 ring-white/10' : ''}`}
-                      whileHover={{ y: -2, transition: { duration: 0.18 } }}
+                      className={`group relative min-w-0 overflow-hidden rounded-2xl border border-white/[0.085] bg-gradient-to-b from-[#1a1a1d] to-[#111113] shadow-[0_7px_24px_rgba(0,0,0,0.22)] transition-[border-color,background-color,box-shadow] duration-300 hover:border-white/20 hover:shadow-[0_14px_36px_rgba(0,0,0,0.32)] focus-within:border-white/25 ${episodeView === 'grid' ? 'flex h-full flex-col' : 'flex min-h-[112px] flex-row items-stretch md:min-h-[132px]'} ${isSelected ? 'border-red-500/45 ring-1 ring-red-500/20' : ''}`}
+                      whileHover={{ y: -4, transition: { duration: 0.2 } }}
+                      whileTap={{ scale: 0.995 }}
                       layout={false}
                     >
                       <div
@@ -1979,7 +1985,7 @@ const TVDetails: React.FC = () => {
                           : "flex min-w-0 flex-1 flex-row items-center gap-3 md:gap-4"}>
                           <span className={episodeView === 'grid' ? "sr-only" : "hidden w-7 shrink-0 text-center text-xl font-semibold text-white/45 sm:inline-flex"}>{ep.episode_number}</span>
                           <div className={episodeView === 'grid'
-                            ? "relative aspect-video w-full min-w-0 max-w-none shrink-0 overflow-hidden rounded-t-xl bg-black/30"
+                            ? "relative aspect-video w-full min-w-0 max-w-none shrink-0 overflow-hidden rounded-t-[calc(1rem-1px)] bg-gradient-to-br from-[#242428] to-[#101012]"
                             : "relative aspect-video w-[36%] min-w-[108px] max-w-[220px] shrink-0 overflow-hidden rounded-lg bg-black/30"}>
                             {(() => {
 
@@ -2019,7 +2025,7 @@ const TVDetails: React.FC = () => {
                                   alt={episodeLabel}
                                   fit="cover"
                                   ambient={false}
-                                  className="absolute inset-0"
+                                  className="absolute inset-0 transition-transform duration-500 group-hover:scale-[1.035]"
                                   onError={() => {
                                     if (!hasFailed) {
                                       setFailedImages(prev => ({ ...prev, [imageKey]: true }));
@@ -2029,37 +2035,36 @@ const TVDetails: React.FC = () => {
                               );
                             })()}
                             {Number(ep.vote_average) > 0 && (
-                              <span className="absolute bottom-1 left-1 inline-flex items-center gap-1 rounded bg-black/75 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                              <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full border border-white/10 bg-black/75 px-2 py-1 text-[10px] font-semibold text-white shadow-sm backdrop-blur-sm">
                                 <Star className="h-3 w-3 fill-amber-400 text-amber-400" aria-hidden="true" />
                                 {Number(ep.vote_average).toFixed(1)}
                               </span>
                             )}
                             {airing.kind !== 'unconfirmed' && (
-                              <div className={`absolute top-2 left-2 max-w-[calc(100%-1rem)] text-xs px-2 py-1 rounded-full ${airing.kind === 'aired' ? 'bg-green-700 text-white' : 'bg-yellow-800 text-yellow-50'}`}>
+                              <div className={`absolute left-2 top-2 max-w-[calc(100%-1rem)] rounded-full border px-2.5 py-1 text-[10px] font-semibold shadow-sm backdrop-blur-md sm:left-3 sm:top-3 sm:text-[11px] ${airing.kind === 'aired' ? 'border-emerald-300/20 bg-emerald-500/90 text-emerald-950' : 'border-amber-200/20 bg-amber-400/90 text-amber-950'}`}>
                                 {t(`details.airing.${airing.kind}`)}
                               </div>
                             )}
 
-                            {/* Progress badges */}
-                            {((isEpisodeWatched) || (hasProgress && displayProgress >= 95)) ? (
-                              <span className="px-3 py-1.5 absolute top-2 right-2 rounded-lg whitespace-nowrap text-xs font-medium flex gap-1 items-center bg-green-500 text-green-900">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={3} stroke="currentColor" aria-hidden="true" className="w-3.5 h-3.5">
-                                  <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-                                </svg>
+                            {/* État de visionnage : vu, en cours ou à découvrir. */}
+                            {isFullyWatched ? (
+                              <span className="absolute right-2 top-2 inline-flex max-w-[calc(100%-5rem)] items-center gap-1 rounded-full border border-emerald-300/20 bg-emerald-400/95 px-2.5 py-1 text-[10px] font-semibold text-emerald-950 shadow-lg backdrop-blur-md sm:right-3 sm:top-3 sm:text-[11px]">
+                                <Check className="h-3.5 w-3.5" aria-hidden="true" />
                                 {t('details.alreadyWatched')}
                               </span>
-                            ) : (hasProgress && displayProgress > 0 && displayProgress < 95 && (
-                              <span className="px-3 py-1.5 absolute top-2 right-2 rounded-lg whitespace-nowrap text-xs font-medium flex gap-1 items-center bg-yellow-500 text-yellow-900">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={3} stroke="currentColor" aria-hidden="true" className="w-3.5 h-3.5">
-                                  <path strokeLinecap="round" strokeLinejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
-                                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
-                                </svg>
+                            ) : isInProgress ? (
+                              <span className="absolute right-2 top-2 inline-flex max-w-[calc(100%-5rem)] items-center gap-1 rounded-full border border-amber-200/20 bg-amber-300/95 px-2.5 py-1 text-[10px] font-semibold text-amber-950 shadow-lg backdrop-blur-md sm:right-3 sm:top-3 sm:text-[11px]">
+                                <span className="h-1.5 w-1.5 rounded-full bg-amber-800" aria-hidden="true" />
                                 {t('details.currentlyWatching')}
                               </span>
-                            ))}
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+                            ) : airing.kind === 'aired' ? (
+                              <span className="absolute right-2 top-2 inline-flex max-w-[calc(100%-5rem)] items-center rounded-full border border-white/10 bg-black/65 px-2.5 py-1 text-[10px] font-semibold text-white/80 shadow-lg backdrop-blur-md sm:right-3 sm:top-3 sm:text-[11px]">
+                                {t('details.toWatch', 'À voir')}
+                              </span>
+                            ) : null}
+                            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100">
                               <div className="absolute inset-0 flex items-center justify-center">
-                                <div className="bg-red-600/90 rounded-full p-3 transform scale-0 group-hover:scale-100 transition-transform duration-300">
+                                <div className="rounded-full border border-white/20 bg-red-600/95 p-3 shadow-[0_8px_24px_rgba(0,0,0,0.35)] scale-0 transition-transform duration-300 group-hover:scale-100 group-focus-within:scale-100">
                                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-play h-6 w-6 text-white"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
                                 </div>
                               </div>
@@ -2077,17 +2082,17 @@ const TVDetails: React.FC = () => {
 
                           </div>
                           <div className={episodeView === 'grid'
-                            ? "flex min-w-0 w-full flex-1 flex-col justify-between gap-2 p-3"
+                            ? "flex min-h-[204px] min-w-0 w-full flex-1 flex-col gap-2.5 p-3 sm:min-h-[214px] sm:p-3.5"
                             : "flex min-w-0 flex-1 items-center justify-between gap-3 p-2 md:gap-5 md:p-4"}>
                             <div className="flex items-start justify-between gap-4">
                               <div className="min-w-0">
                                 {/* Hauteur fixe de deux lignes : la date reste au même niveau sur toutes les cartes. */}
                                 <h4 className={episodeView === 'grid'
-                                  ? "h-10 line-clamp-2 text-sm font-bold leading-5 text-white transition-colors group-hover:text-white/85"
+                                  ? "min-h-10 line-clamp-2 text-sm font-bold leading-5 text-white transition-colors group-hover:text-white/85"
                                   : "h-14 line-clamp-2 text-lg font-medium leading-7 transition-colors group-hover:text-white/85"} title={ep.name}>
                                   {`${ep.episode_number}. ${ep.name}`}
                                 </h4>
-                                <div className="flex flex-wrap items-center gap-3 mt-1 text-sm text-white/60">
+                                <div className="flex min-h-5 flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs font-medium text-white/55 sm:text-[13px]">
                                   {(airing.date || airing.timestamp !== null) && (
                                     <div className="flex items-start gap-1.5">
                                       <Calendar className="h-3.5 w-3.5 shrink-0 mt-1 text-white/35" />
@@ -2111,29 +2116,35 @@ const TVDetails: React.FC = () => {
                                 )}
                               </div>
                             </div>
-                            <div className={episodeView === 'grid'
-                              ? "mt-1 flex items-center justify-start gap-2 border-t border-white/[0.06] pt-2 opacity-100"
-                              : "mt-auto flex justify-end gap-2 pt-3 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"}>
+                            <div className={`mt-auto flex min-h-11 items-center gap-1.5 border-t border-white/[0.07] pt-2 ${episodeView === 'grid' ? "justify-between" : "justify-end"}`}
+                              role="group"
+                              aria-label={t('details.episodeActions', 'Actions de l’épisode')}>
                               <button
+                                type="button"
+                                aria-label={t('details.addToWatchlistTitle')}
+                                aria-pressed={Boolean(watchStatus?.episodeWatchlist?.[episodeKey])}
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   if (watchStatus && watchStatus.episodeWatchlist) {
                                     updateWatchStatus('episodeWatchlist', !watchStatus.episodeWatchlist[episodeKey], episodeKey);
                                   }
                                 }}
-                                className={`p-2 rounded ${watchStatus?.episodeWatchlist?.[episodeKey] ? 'text-red-600' : 'text-gray-400'} hover:bg-gray-800`}
+                                className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/50 ${watchStatus?.episodeWatchlist?.[episodeKey] ? 'border-red-400/20 bg-red-500/10 text-red-300' : 'border-white/[0.07] bg-white/[0.035] text-white/55 hover:border-white/15 hover:bg-white/[0.09] hover:text-white'}`}
                                 title={t('details.addToWatchlistTitle')}
                               >
                                 <List className="w-4 h-4" />
                               </button>
                               <button
+                                type="button"
+                                aria-label={t('details.markAsWatched')}
+                                aria-pressed={Boolean(watchStatus?.episodeWatched?.[episodeKey])}
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   if (watchStatus && watchStatus.episodeWatched) {
                                     updateWatchStatus('episodeWatched', !watchStatus.episodeWatched[episodeKey], episodeKey);
                                   }
                                 }}
-                                className={`p-2 rounded ${isEpisodeWatched ? 'text-red-600' : 'text-gray-400'} hover:bg-gray-800`}
+                                className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 ${isEpisodeWatched ? 'border-emerald-400/20 bg-emerald-500/10 text-emerald-300' : 'border-white/[0.07] bg-white/[0.035] text-white/55 hover:border-white/15 hover:bg-white/[0.09] hover:text-white'}`}
                                 title={t('details.markAsWatched')}
                               >
                                 <Check className="w-4 h-4" />
@@ -2144,7 +2155,7 @@ const TVDetails: React.FC = () => {
                                   role="img"
                                   aria-label={seenOnServer === 'estimated' ? t('details.watchedEstimatedBtn', 'Vu (estimé)') : t('details.watchedOtherDevice', 'Vu sur un autre appareil')}
                                   title={seenOnServer === 'estimated' ? t('details.watchedEstimatedBtn', 'Vu (estimé)') : t('details.watchedOtherDevice', 'Vu sur un autre appareil')}
-                                  className="inline-flex h-8 items-center gap-1 self-center rounded border border-dashed border-white/25 px-1.5 text-[11px] text-white/60"
+                                  className="inline-flex h-8 items-center gap-1 self-center rounded-full border border-dashed border-white/20 bg-white/[0.035] px-2 text-[10px] font-medium text-white/60"
                                 >
                                   <Check className="w-3.5 h-3.5" aria-hidden="true" />
                                   {seenOnServer === 'estimated' ? t('details.estimatedShort', 'estimé') : t('details.otherDeviceShort', 'autre appareil')}
@@ -2167,25 +2178,23 @@ const TVDetails: React.FC = () => {
                                 }
                                 return null;
                               })()}
+                              <button
+                                type="button"
+                                aria-label={`${t('download.episode')} ${ep.episode_number}`}
+                                title={`${t('download.episode')} ${ep.episode_number}`}
+                                data-testid={`episode-download-${selectedSeason}-${ep.episode_number}`}
+                                onClick={(event) => {
+                                  event.stopPropagation();
+                                  navigate(`/watch/tv/${encodeId(Number(tvShow?.id ?? id))}/s/${selectedSeason}/e/${ep.episode_number}`);
+                                }}
+                                className="ml-auto inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-red-500/25 bg-red-600/10 text-red-300 transition-colors hover:border-red-400/40 hover:bg-red-600/20 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/60"
+                              >
+                                <Download className="h-4 w-4" aria-hidden="true" />
+                              </button>
                             </div>
                           </div>
                         </div>
                       </div>
-                      <button
-                        type="button"
-                        aria-label={`${t('download.episode')} ${ep.episode_number}`}
-                        title={`${t('download.episode')} ${ep.episode_number}`}
-                        data-testid={`episode-download-${selectedSeason}-${ep.episode_number}`}
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          navigate(`/watch/tv/${encodeId(Number(tvShow?.id ?? id))}/s/${selectedSeason}/e/${ep.episode_number}`);
-                        }}
-                        className={episodeView === 'grid'
-                          ? "absolute bottom-3 right-3 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.08] text-white/75 transition-colors hover:bg-white/[0.16] hover:text-white sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
-                          : "absolute right-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/[0.08] text-white/75 transition-colors hover:bg-white/[0.16] hover:text-white"}
-                      >
-                        <Download className="h-4 w-4" aria-hidden="true" />
-                      </button>
                     </motion.div>
                   );
               })}
