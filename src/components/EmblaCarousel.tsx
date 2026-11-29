@@ -330,7 +330,7 @@ export const CarouselCard = React.memo<{
       }}
     >
       <div
-        data-movix-media-card="carousel"
+        data-movix-media-card={renderContent ? 'carousel' : undefined}
         className={`${renderContent ? 'carousel-card' : ''} ${palette ? 'media-color-card' : ''} h-full relative group rounded-xl overflow-hidden bg-white/5 border border-white/10 hover:border-white/20 transition-[transform,background-color,border-color] duration-200 ease-out`}
         style={palette?.style}
       >
