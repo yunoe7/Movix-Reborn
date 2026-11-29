@@ -4,48 +4,14 @@ import { ArrowLeft, ChevronLeft, ChevronRight, Clapperboard, Film, Layers3, Sear
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
 import { SquareBackground } from '../components/ui/square-background';
-import { fetchSagaCatalog, getSagaCounts, SAGA_CATEGORY_META, type SagaCategory, type SagaGroup } from '../services/sagaDiscoveryService';
+import {
+  fetchSagaCatalog, filterSagaGroups, getSagaCounts, pickSagaPoster, SAGA_CATEGORY_META,
+  type SagaCategory, type SagaGroup,
+} from '../services/sagaDiscoveryService';
+import { getStudioLogo, getStudioMonogram } from '../services/sagaStudioIdentity';
 
 const TMDB_IMAGE = 'https://image.tmdb.org/t/p/';
 
-const STUDIO_LOGOS: Array<{ match: string[]; src: string }> = [
-  { match: ['20th century studios', '20th century', '20th television'], src: 'https://cdn.brandfetch.io/id80eyhRc1/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
-  { match: ['a-1 pictures', 'cloverworks', 'wit studio'], src: 'https://cdn.brandfetch.io/id0944pKEt/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
-  { match: ['8bit', 'mappa'], src: 'https://cdn.brandfetch.io/idquVsEJmS/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
-  { match: ['amc'], src: 'https://cdn.brandfetch.io/id3Yt2Btzp/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
-  { match: ['anime', 'ufotable'], src: 'https://cdn.brandfetch.io/id0XKwSDEq/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
-  { match: ['bones', 'madhouse'], src: 'https://cdn.brandfetch.io/idY88OQtJw/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
-  { match: ['dc'], src: 'https://cdn.brandfetch.io/idRU-HiA-s/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
-  { match: ['disney'], src: 'https://cdn.brandfetch.io/idxASqzkm_/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
-  { match: ['dreamworks'], src: 'https://cdn.brandfetch.io/idj7QnEvUG/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
-  { match: ['illumination'], src: 'https://cdn.brandfetch.io/idDf1_1RKB/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
-  { match: ['lionsgate'], src: 'https://cdn.brandfetch.io/id8GSjDuDU/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
-  { match: ['lucasfilm'], src: 'https://cdn.brandfetch.io/idd0qGZlK5/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
-  { match: ['marvel'], src: 'https://cdn.brandfetch.io/idaI8wwJGu/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
-  { match: ['metro-goldwyn-mayer', 'mgm'], src: 'https://cdn.brandfetch.io/idLI5gJfl8/w/161/h/86/theme/dark/logo.png?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
-  { match: ['new line cinema'], src: 'https://cdn.brandfetch.io/idTzC5o569/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
-  { match: ['nickelodeon'], src: 'https://cdn.brandfetch.io/idtGMJi0aZ/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
-  { match: ['paramount'], src: 'https://cdn.brandfetch.io/idrAEeTLeo/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
-  { match: ['pierrot', 'toei animation'], src: 'https://cdn.brandfetch.io/ideuaYIk4G/w/820/h/113/theme/dark/logo.png?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
-  { match: ['pixar'], src: 'https://cdn.brandfetch.io/idYVybSjsA/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
-  { match: ['sony pictures'], src: 'https://cdn.brandfetch.io/idIBgcvFOi/w/820/h/63/theme/light/logo.png?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
-  { match: ['studio ghibli'], src: 'https://cdn.brandfetch.io/iddRJ8RbCx/w/435/h/196/theme/light/logo.png?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
-  { match: ['universal pictures'], src: 'https://cdn.brandfetch.io/id4AnmmNSk/theme/light/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
-  { match: ['warner bros'], src: 'https://cdn.brandfetch.io/idTzC5o569/theme/light/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
-  { match: ['crunchyroll'], src: 'https://cdn.brandfetch.io/id0XKwSDEq/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
-];
-
-const getStudioLogo = (studio: string): string | undefined => {
-  const name = studio.toLocaleLowerCase();
-  return STUDIO_LOGOS.find((entry) => entry.match.some((match) => name.includes(match)))?.src;
-};
-
-const getStudioMonogram = (studio: string): string => {
-  const cleaned = studio.replace(/[^a-zA-Z0-9 ]/g, ' ').trim();
-  const words = cleaned.split(/\s+/).filter(Boolean);
-  if (words.length > 1) return words.slice(0, 2).map((word) => word.slice(0, 1)).join('').toUpperCase();
-  return (words[0] || studio).slice(0, 3).toUpperCase();
-};
 
 const imageUrl = (path: string | null | undefined, size = 'w500'): string | undefined =>
   path ? TMDB_IMAGE + size + path : undefined;
@@ -142,54 +108,46 @@ const Sagas: React.FC = () => {
   const [activeStudio, setActiveStudio] = useState('all');
   const studioRailRef = useRef<HTMLDivElement | null>(null);
   const [featuredIndex, setFeaturedIndex] = useState(0);
+  const activeRef = useRef(true);
 
   const loadCatalog = useCallback(async (force = false) => {
+    activeRef.current = true;
     setLoading(true);
     setError(false);
     try {
       const result = await fetchSagaCatalog(force);
+      if (!activeRef.current) return;
       setGroups(result);
       setFeaturedIndex(0);
       if (result.length === 0) setError(true);
     } catch {
-      setError(true);
+      if (activeRef.current) setError(true);
     } finally {
-      setLoading(false);
+      if (activeRef.current) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    let active = true;
-    fetchSagaCatalog().then((result) => {
-      if (!active) return;
-      setGroups(result);
-      setError(result.length === 0);
-    }).catch(() => {
-      if (active) setError(true);
-    }).finally(() => {
-      if (active) setLoading(false);
-    });
-    return () => { active = false; };
-  }, []);
+    activeRef.current = true;
+    void loadCatalog();
+    return () => { activeRef.current = false; };
+  }, [loadCatalog]);
 
   const featuredGroups = useMemo(
     () => groups.filter((group) => group.featured).concat(groups.filter((group) => !group.featured)).slice(0, 12),
     [groups],
   );
   const featured = featuredGroups.length > 0 ? featuredGroups[featuredIndex % featuredGroups.length] : null;
+  const featuredPoster = featured
+    ? pickSagaPoster(featured.items.find((item) => item.poster_path), featured.poster_path)
+    : null;
 
   const studios = useMemo(() => Array.from(new Set(groups.flatMap((group) => group.studios))).sort((a, b) => a.localeCompare(b)), [groups]);
 
-  const filteredGroups = useMemo(() => {
-    const query = search.trim().toLocaleLowerCase();
-    return groups.filter((group) => {
-      if (activeCategory !== 'all' && group.category !== activeCategory) return false;
-      if (activeStudio !== 'all' && !group.studios.includes(activeStudio)) return false;
-      if (!query) return true;
-      const searchable = [group.name, group.description, ...group.studios, ...group.items.map((item) => item.title)].join(' ').toLocaleLowerCase();
-      return searchable.includes(query);
-    });
-  }, [groups, search, activeCategory, activeStudio]);
+  const filteredGroups = useMemo(
+    () => filterSagaGroups(groups, { query: search, category: activeCategory, studio: activeStudio }),
+    [groups, search, activeCategory, activeStudio],
+  );
 
   const hasFilters = search.trim().length > 0 || activeCategory !== 'all' || activeStudio !== 'all';
 
@@ -282,9 +240,9 @@ const Sagas: React.FC = () => {
                   </div>
                 ))}
                 <div className="absolute left-1/2 top-1/2 z-10 h-[218px] w-[146px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl border border-emerald-300/50 bg-black shadow-[0_22px_55px_rgba(0,0,0,.65)] sm:h-[250px] sm:w-[168px]">
-                  {(featured.poster_path || featured.items.find((item) => item.poster_path)?.poster_path || featured.items.find((item) => item.backdrop_path)?.backdrop_path) && (
+                  {featuredPoster && (
                     <img
-                      src={imageUrl(featured.poster_path || featured.items.find((item) => item.poster_path)?.poster_path || featured.items.find((item) => item.backdrop_path)?.backdrop_path, 'w500')}
+                      src={imageUrl(featuredPoster, 'w500')}
                       alt={featured.name}
                       loading="lazy"
                       className="h-full w-full object-cover"
@@ -349,7 +307,7 @@ const Sagas: React.FC = () => {
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      aria-label="Défiler les studios vers la gauche"
+                      aria-label={t('sagas.scrollStudiosLeft', 'Défiler les studios vers la gauche')}
                       onClick={() => studioRailRef.current?.scrollBy({ left: -620, behavior: 'smooth' })}
                       className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-[#151515] text-white transition hover:border-white/35 hover:bg-[#242424] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
                     >
@@ -357,7 +315,7 @@ const Sagas: React.FC = () => {
                     </button>
                     <button
                       type="button"
-                      aria-label="Défiler les studios vers la droite"
+                      aria-label={t('sagas.scrollStudiosRight', 'Défiler les studios vers la droite')}
                       onClick={() => studioRailRef.current?.scrollBy({ left: 620, behavior: 'smooth' })}
                       className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-[#151515] text-white transition hover:border-white/35 hover:bg-[#242424] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
                     >
@@ -379,7 +337,7 @@ const Sagas: React.FC = () => {
                       <Layers3 className="h-12 w-12 text-[#242424]" />
                     </span>
                     <span className="mt-2 block text-sm font-semibold text-white">{t('sagas.allStudios', 'Tous les univers')}</span>
-                    <span className="mt-0.5 block text-xs text-slate-400">{studios.length} univers</span>
+                    <span className="mt-0.5 block text-xs text-slate-400">{studios.length} {t('sagas.universCount', 'univers')}</span>
                   </button>
                   {studios.map((studio) => {
                     const logo = getStudioLogo(studio);
@@ -405,7 +363,7 @@ const Sagas: React.FC = () => {
                           )}
                         </span>
                         <span className="mt-2 block truncate text-sm font-semibold text-white">{studio}</span>
-                        <span className="mt-0.5 block text-xs text-slate-400">{groups.filter((group) => group.studios?.includes(studio)).length} titres</span>
+                        <span className="mt-0.5 block text-xs text-slate-400">{groups.filter((group) => group.studios?.includes(studio)).length} {t('sagas.titlesCount', 'titres')}</span>
                       </button>
                     );
                   })}
