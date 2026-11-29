@@ -21,11 +21,14 @@ const def = (overrides: Partial<SagaAssociationDefinition> = {}): SagaAssociatio
   collectionNames: ['Star Wars Collection'],
   members: [],
   exclusions: [],
+  excludedTitles: [],
   allowedMediaTypes: ['movie'],
   continuity: 'galaxie Star Wars (continuité cinéma)',
   related: [],
   category: 'science-fiction',
   studios: ['Lucasfilm'],
+  trustCollectionParts: false,
+  source: 'fixture de test',
   verification: 'verified',
   ...overrides,
 });
@@ -91,6 +94,21 @@ test('appartenance : un titre proche sans relation est rejeté', () => {
   assert.equal(resolveSagaWork(definition, raw({ id: 272, title: 'Batman Begins' }), 'movie'), null);
   // « Star Wars: The Force Unleashed » n'a pas d'ID vérifié : l'alias seul ne prouve rien.
   assert.equal(resolveSagaWork(definition, raw({ id: 999999, title: 'Star Wars: Fan Film' }), 'movie'), null);
+});
+
+test('appartenance : une exclusion textuelle historique est respectée', () => {
+  const dc = def({
+    slug: 'dc-universe',
+    officialName: 'Univers DC',
+    aliases: ['Batman', 'Superman', 'The Sandman'],
+    excludedTitles: ['The Sandman'],
+    members: [work({ id: 123456, title: 'The Sandman', year: 2022 })],
+  });
+  assert.equal(
+    resolveSagaWork(dc, raw({ id: 123456, title: 'The Sandman', media_type: 'tv' }), 'tv'),
+    null,
+    'The Sandman n’appartient pas à l’univers DC partagé',
+  );
 });
 
 test('appartenance : un type de média différent est rejeté', () => {
@@ -173,9 +191,27 @@ test('collection : seules les pièces explicitement vérifiées sont conservées
   assert.deepEqual(filterVerifiedCollectionParts(definition, parts).map((part) => part.id), [11, 1891]);
 });
 
+test('collection vérifiée : les pièces cohérentes sont acceptées sans alias', () => {
+  const trusted = def({
+    members: [],
+    exclusions: [{ id: 999111, media_type: 'movie', reason: 'hors continuité' }],
+    trustCollectionParts: true,
+  });
+  const parts = [
+    raw({ id: 11, title: 'Star Wars', release_date: '1977-05-25' }),
+    raw({ id: 1891, title: 'The Empire Strikes Back', release_date: '1980-05-17' }),
+    raw({ id: 999111, title: 'Star Wars Fan Cut', release_date: '2020-01-01' }),
+    raw({ id: 999222, title: 'Sans date', release_date: null }),
+  ];
+  assert.deepEqual(filterVerifiedCollectionParts(trusted, parts).map((part) => part.id), [11, 1891]);
+
+  const untrusted = def({ members: [] });
+  assert.deepEqual(filterVerifiedCollectionParts(untrusted, parts), [], 'sans preuve, aucune pièce n’est publiée');
+});
+
 test('crossovers : une œuvre commune ne fusionne pas deux univers', () => {
   const alien = def({ slug: 'alien', officialName: 'Alien', aliases: ['Alien'], continuity: 'univers Alien', members: [work({ id: 348, title: 'Alien' })] });
-  const predator = def({ slug: 'predator', officialName: 'Predator', aliases: ['Predator'], continuity: 'univers Predator', members: [work({ id: 106, title: 'Predator' })] });
+  const predator = def({ slug: 'predator', officialName: 'Predator', aliases: ['Predator'], collectionIds: [399], continuity: 'univers Predator', members: [work({ id: 106, title: 'Predator' })] });
   const candidate = raw({ id: 129, title: 'Alien vs. Predator', media_type: 'movie' });
 
   assert.equal(resolveSagaWork(alien, candidate, 'movie'), null, 'le crossover n’est pas ajouté automatiquement');
@@ -216,7 +252,12 @@ test('données publiques : aucun groupe diffusé sans appartenance vérifiée', 
   assert.ok(definitions.length > 0, 'au moins une saga doit être publiée');
   definitions.forEach((definition) => {
     assert.equal(definition.verification, 'verified', `${definition.slug} n’est pas vérifié`);
-    assert.ok(definition.members.length >= 2, `${definition.slug} n’a pas assez d’œuvres vérifiées`);
+    if (definition.trustCollectionParts) {
+      assert.ok(definition.collectionIds.length > 0, `${definition.slug}: collection de confiance sans ID`);
+      assert.ok(definition.collectionNames.length > 0, `${definition.slug}: nom de collection non vérifié`);
+    } else {
+      assert.ok(definition.members.length >= 2, `${definition.slug} n’a pas assez d’œuvres vérifiées`);
+    }
     definition.members.forEach((member) => {
       assert.ok(member.id > 0, `${definition.slug}: identifiant TMDB manquant`);
       assert.ok(['movie', 'tv'].includes(member.media_type), `${definition.slug}: média inconnu`);

@@ -252,7 +252,7 @@ test('collection directe : une collection curatée garde sa catégorie et ses re
     name: 'Collection coréenne',
     parts: collection.parts.map((part) => ({ ...part, genre_ids: [16], original_language: 'ko', origin_country: ['KR'] })),
   };
-  assert.equal(build(korean, 999).isAnime, true, 'les animés coréens sont reconnus');
+  assert.equal(build(korean, 999).isAnime, false, 'une animation coréenne n’est pas classée comme anime');
 });
 
 test('catalogue en cache : les groupes invalides sont rejetés', () => {
