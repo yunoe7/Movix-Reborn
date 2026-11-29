@@ -74,8 +74,15 @@ export function SeasonalThemeAdminControls({ variant }: { variant: MenuVariant }
             return {
               ...theme,
               enabled: enable,
-              // Une activation depuis le menu est immédiate ; la programmation
-              // reste disponible dans la console Décoratif.
+              // Le raccourci profil active le preset complet déjà configuré
+              // dans Admin Décoratif. On ne remplace ni options, ni priorités,
+              // ni plateformes/capacités : seule l'activation de chaque entrée
+              // est basculée. La désactivation conserve le preset pour la suite.
+              decorations: enable
+                ? theme.decorations.map((decoration) => ({ ...decoration, enabled: true }))
+                : theme.decorations,
+              // Une activation manuelle depuis le profil démarre immédiatement,
+              // sans attendre une fenêtre de programmation future.
               windows: enable ? [] : theme.windows,
             };
           }
