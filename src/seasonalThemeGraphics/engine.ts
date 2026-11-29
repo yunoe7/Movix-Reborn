@@ -91,6 +91,8 @@ export class SeasonalGraphicsEngine {
   private destroyed = false;
   private started = false;
   private hidden = false;
+  private lastAppliedSignature: string | null = null;
+  private resizeFrame: number | null = null;
 
   constructor(options: SeasonalGraphicsEngineOptions) {
     this.root = options.root;
@@ -158,6 +160,21 @@ export class SeasonalGraphicsEngine {
   }
 
   private apply(snapshot: SeasonalGraphicsSnapshot): void {
+    // Le resolver renvoie aussi resolvedAt à chaque lecture : on l'ignore.
+    // Une révision et un contenu identiques ne doivent pas reconstruire les
+    // couches DOM, réinitialiser le canvas ni relancer la typographie.
+    const signature = JSON.stringify([
+      snapshot.active,
+      snapshot.reason,
+      snapshot.revision,
+      snapshot.emergency,
+      snapshot.decorations,
+      snapshot.themes,
+      snapshot.families,
+      snapshot.typography,
+    ]);
+    if (signature === this.lastAppliedSignature) return;
+
     this.clearVisuals();
     const root = document.documentElement;
     const active = snapshot.active;
@@ -170,6 +187,7 @@ export class SeasonalGraphicsEngine {
       delete root.dataset.seasonalComponents;
       delete root.dataset.seasonalComponentDecor;
       this.cancelTypography();
+      this.lastAppliedSignature = signature;
       this.setState({
         ...this.state,
         ready: true,
@@ -232,6 +250,7 @@ export class SeasonalGraphicsEngine {
 
     this.requestTypography(snapshot.revision, snapshot.typography);
 
+    this.lastAppliedSignature = signature;
     this.setState({
       ...this.state,
       ready: true,
@@ -300,9 +319,15 @@ export class SeasonalGraphicsEngine {
   };
 
   private readonly onResize = () => {
-    if (this.destroyed || this.hidden || !this.particles) return;
-    this.particles.resize();
-    this.scheduler.resume();
+    if (this.destroyed || this.hidden || !this.particles || this.resizeFrame !== null) return;
+    // Les événements resize arrivent souvent en rafale : un seul redimensionnement
+    // du backing store canvas par frame suffit et évite les réallocations répétées.
+    this.resizeFrame = window.requestAnimationFrame(() => {
+      this.resizeFrame = null;
+      if (this.destroyed || this.hidden || !this.particles) return;
+      this.particles.resize();
+      this.scheduler.resume();
+    });
   };
 
   destroy(): void {
@@ -310,6 +335,9 @@ export class SeasonalGraphicsEngine {
     this.destroyed = true;
     this.generation += 1;
     this.controller?.abort();
+    if (this.resizeFrame !== null) window.cancelAnimationFrame(this.resizeFrame);
+    this.resizeFrame = null;
+    this.lastAppliedSignature = null;
     if (this.refreshTimer !== null) clearInterval(this.refreshTimer);
     this.refreshTimer = null;
     document.removeEventListener('visibilitychange', this.onVisibility);
@@ -322,6 +350,7 @@ export class SeasonalGraphicsEngine {
     this.typography.destroy();
     delete document.documentElement.dataset.seasonalGraphics;
     delete document.documentElement.dataset.seasonalComponents;
+    delete document.documentElement.dataset.seasonalComponentDecor;
     this.setState({ ...EMPTY_STATE, platform: this.platform, reason: 'idle' });
   }
 }
