@@ -354,3 +354,47 @@
     transition: none;
   }
 }
+
+/* Cast portraits receive the same restrained depth as the detail hero. */
+.detail-cast-card {
+  border-radius: .7rem;
+  outline-offset: 4px;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.detail-cast-card__image {
+  border: 1px solid rgba(255, 255, 255, .1);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .24);
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.detail-cast-card:hover,
+.detail-cast-card:focus-visible {
+  opacity: 1;
+  transform: translateY(-2px);
+}
+
+.detail-cast-card:hover .detail-cast-card__image,
+.detail-cast-card:focus-visible .detail-cast-card__image {
+  border-color: rgba(255, 255, 255, .34);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .38), 0 0 0 1px rgba(255, 255, 255, .08);
+  transform: translateY(-2px);
+}
+
+.detail-cast-card:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, .92);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail-cast-card,
+  .detail-cast-card__image {
+    transition: none;
+  }
+
+  .detail-cast-card:hover,
+  .detail-cast-card:focus-visible,
+  .detail-cast-card:hover .detail-cast-card__image,
+  .detail-cast-card:focus-visible .detail-cast-card__image {
+    transform: none;
+  }
+}
