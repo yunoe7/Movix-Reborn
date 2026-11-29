@@ -6,6 +6,7 @@ import EmblaCarousel, { type Media } from '../components/EmblaCarousel';
 import { SquareBackground } from '../components/ui/square-background';
 import {
   fetchSagaCatalog,
+  fetchSagaCollection,
   getSagaCounts,
   SAGA_CATEGORY_META,
   sortSagaItems,
@@ -28,12 +29,24 @@ const SagaDetails: React.FC = () => {
   useEffect(() => {
     let active = true;
     setLoading(true);
-    fetchSagaCatalog().then((groups) => {
-      if (!active) return;
+    const load = async () => {
+      const collectionMatch = slug.match(/^collection-(\\d+)$/);
+      if (collectionMatch) {
+        const directCollection = await fetchSagaCollection(Number(collectionMatch[1]));
+        if (active) {
+          setGroup(directCollection);
+          setOrder('release');
+        }
+        return;
+      }
+      const groups = await fetchSagaCatalog();
       const found = groups.find((item) => item.slug === slug) || null;
-      setGroup(found);
-      setOrder('release');
-    }).catch(() => {
+      if (active) {
+        setGroup(found);
+        setOrder('release');
+      }
+    };
+    load().catch(() => {
       if (active) setGroup(null);
     }).finally(() => {
       if (active) setLoading(false);
