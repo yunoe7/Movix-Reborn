@@ -101,7 +101,9 @@ export const SeasonalGraphicsProvider = ({ children, resolve = resolveSeasonalTh
 
   const value = useMemo<SeasonalGraphicsContextValue>(() => ({
     state,
-    suppressLegacy: mode !== 'none' && (state.emergency || (state.active && hasPublishedGraphics)),
+    // Une configuration publiée est l'autorité globale, y compris lorsqu'elle
+    // désactive toutes les ambiances : les anciens choix locaux ne la contournent pas.
+    suppressLegacy: mode !== 'none' && (state.override || state.emergency || (state.active && hasPublishedGraphics)),
   }), [state, mode, hasPublishedGraphics]);
 
   return (
