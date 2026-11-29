@@ -592,6 +592,40 @@ export async function fetchFeaturedSagaCatalog(forceRefresh = false): Promise<Sa
   );
 }
 
+/**
+ * Returns the same daily hero order for every visitor.
+ * Each saga leads exactly once per cycle before the next cycle reshuffles the list.
+ * The 24-hour slot is based on UTC day boundaries to keep the homepage consistent globally.
+ */
+export function getDailySagaRotation(groups: SagaGroup[], timestamp = Date.now()): SagaGroup[] {
+  const unique = Array.from(new Map(groups.filter((group) => group.items.length >= 2).map((group) => [group.slug, group])).values())
+    .sort((a, b) => a.slug.localeCompare(b.slug));
+  const count = unique.length;
+  if (count < 2) return unique;
+
+  const dayNumber = Math.floor(timestamp / 86_400_000);
+  const cycleNumber = Math.floor(dayNumber / count);
+  const position = dayNumber % count;
+  const seedText = cycleNumber + ':' + unique.map((group) => group.slug).join('|');
+  let seed = 2166136261;
+  for (let index = 0; index < seedText.length; index += 1) {
+    seed ^= seedText.charCodeAt(index);
+    seed = Math.imul(seed, 16777619);
+  }
+  let randomState = seed >>> 0 || 1;
+  const shuffled = [...unique];
+  const random = () => {
+    randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0;
+    return randomState / 0x1_0000_0000;
+  };
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(random() * (index + 1));
+    [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+  }
+
+  return [...shuffled.slice(position), ...shuffled.slice(0, position)];
+}
+
 export function sortSagaItems(group: SagaGroup, order: SagaOrder): SagaMediaItem[] {
   const items = [...group.items];
   if (order === 'chronological' && group.chronologicalHints?.length) {
