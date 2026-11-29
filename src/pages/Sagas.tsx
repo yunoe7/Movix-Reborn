@@ -23,7 +23,7 @@ const getStudioLogo = (studio: string): string | undefined => {
 
 const getStudioMonogram = (studio: string): string => {
   const cleaned = studio.replace(/[^a-zA-Z0-9 ]/g, ' ').trim();
-  const words = cleaned.split(/\\s+/).filter(Boolean);
+  const words = cleaned.split(/\s+/).filter(Boolean);
   if (words.length > 1) return words.slice(0, 2).map((word) => word.slice(0, 1)).join('').toUpperCase();
   return (words[0] || studio).slice(0, 3).toUpperCase();
 };
@@ -262,7 +262,14 @@ const Sagas: React.FC = () => {
                   </div>
                 ))}
                 <div className="absolute left-1/2 top-1/2 z-10 h-[218px] w-[146px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl border border-emerald-300/50 bg-black shadow-[0_22px_55px_rgba(0,0,0,.65)] sm:h-[250px] sm:w-[168px]">
-                  {featured.poster_path || featured.items.find((item) => item.poster_path)?.poster_path || featured.items.find((item) => item.backdrop_path)?.backdrop_path && <img src={imageUrl(featured.poster_path || featured.items.find((item) => item.poster_path)?.poster_path || featured.items.find((item) => item.backdrop_path)?.backdrop_path, 'w500')} alt={featured.name} loading="lazy" className="h-full w-full object-cover" />}
+                  {(featured.poster_path || featured.items.find((item) => item.poster_path)?.poster_path || featured.items.find((item) => item.backdrop_path)?.backdrop_path) && (
+                    <img
+                      src={imageUrl(featured.poster_path || featured.items.find((item) => item.poster_path)?.poster_path || featured.items.find((item) => item.backdrop_path)?.backdrop_path, 'w500')}
+                      alt={featured.name}
+                      loading="lazy"
+                      className="h-full w-full object-cover"
+                    />
+                  )}
                   <span className="absolute right-2 top-2 rounded-full bg-emerald-400 px-2 py-1 text-[10px] font-black text-slate-950">{getSagaCounts(featured).total}</span>
                 </div>
                 {featuredGroups.length > 1 && (
