@@ -74,7 +74,7 @@ const MenuList: React.FC<{ variant: MenuVariant; className?: string; children: R
 );
 
 const MenuItem: React.FC<{ variant: MenuVariant; value: string; children: React.ReactNode }> = ({ variant, value, children }) => (
-  <li data-sheet-item data-menu-value={value} data-menu-variant={variant}>{children}</li>
+  <li data-sheet-item data-menu-value={value} data-menu-variant={variant} data-seasonal-typography="categoryTitle">{children}</li>
 );
 
 const MenuDivider: React.FC = () => (
@@ -347,8 +347,8 @@ const ProfileMenu: React.FC = () => {
           onError={onAvatarError}
         />
         <div className="min-w-0 flex-1">
-          <p className="mb-0.5 text-[9px] font-extrabold uppercase tracking-[0.2em] text-white/35">MOVIX ACCOUNT</p>
-          <p className="truncate text-[14px] font-bold leading-5 tracking-[-0.02em] text-white">{username}</p>
+          <p data-seasonal-typography="categoryTitle" className="mb-0.5 text-[9px] font-extrabold uppercase tracking-[0.2em] text-white/35">MOVIX ACCOUNT</p>
+          <p data-seasonal-typography="pageTitle" className="truncate text-[14px] font-bold leading-5 tracking-[-0.02em] text-white">{username}</p>
           {isVip
             ? vipLine('mt-0.5')
             : <p className="mt-0.5 truncate text-xs text-[#929292]">{providerStatus()}</p>}
@@ -413,12 +413,12 @@ const ProfileMenu: React.FC = () => {
       {/* L'invitation « Devenir VIP » mène à /vip, hors périmètre V1 sur TV ;
           le statut VIP, lui, reste affiché. */}
       {!isVip && showVipButton && (
-        <div data-sheet-item className="px-2 pb-1 pt-3">
+        <div data-sheet-item data-seasonal-typography="categoryTitle" className="px-2 pb-1 pt-3">
           {becomeVipButton}
         </div>
       )}
 
-      <div data-sheet-item className="px-2 pb-1 pt-2.5">
+      <div data-sheet-item data-seasonal-typography="categoryTitle" className="px-2 pb-1 pt-2.5">
           {/* Déconnexion à maintenir (HoldButton de React Bits) : le rouge
               du site monte en vague dans le bouton, un clic de travers ne
               déconnecte plus. */}
