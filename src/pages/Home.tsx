@@ -9,6 +9,8 @@ import CatalogSkeleton from '../components/skeletons/CatalogSkeleton';
 import TelegramPromotion from '../components/TelegramPromotion';
 import HeroSlider from '../components/HeroSlider';
 import EmblaCarousel from '../components/EmblaCarousel';
+import SagaFeaturedBanner from '../components/SagaFeaturedBanner';
+import { fetchSagaCatalog, type SagaGroup } from '../services/sagaDiscoveryService';
 import InlineStreamingCatalog from '../components/InlineStreamingCatalog';
 import StreamingPlatformSelector from '../components/StreamingPlatformSelector';
 import { useWrappedTracker } from '../hooks/useWrappedTracker';
@@ -384,7 +386,7 @@ const Home: React.FC = () => {
   const [popularMovies, setPopularMovies] = useState<Media[]>([]);
   const [topContent, setTopContent] = useState<Media[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [sagaCollections, setSagaCollections] = useState<any[]>([]);
+  const [sagaGroups, setSagaGroups] = useState<SagaGroup[]>([]);
   const [featuredSeries, setFeaturedSeries] = useState<any>(null);
   const [featuredSelection, setFeaturedSelection] = useState<TeamSelectionSettings | null>(null);
   const [streamingPlatformsHidden, setStreamingPlatformsHidden] = useState(() => {
@@ -760,85 +762,17 @@ const Home: React.FC = () => {
     }
   };
 
-  // Fetch curated TMDB collections for the "Les sagas incontournables" section
-  // Déclenché par le LazySection de la section (onLoad) et non plus au mount de Home :
-  // ça retire 20 requêtes TMDB du chargement initial (perf)
-  const fetchSagaCollections = useCallback(async () => {
+  // Charge l'index partagé des sagas uniquement lorsque son bandeau approche du viewport.
+  // Le même index est réutilisé sur la page Sagas, avec cache local de 12 h.
+  const fetchSagaGroups = useCallback(async () => {
     try {
-      const cacheKey = `movix_sagas_data_${tmdbLanguage.toLowerCase()}`;
-      const cacheTsKey = `movix_sagas_data_${tmdbLanguage.toLowerCase()}_ts`;
-      const cached = readLocalStorage(cacheKey);
-      const cachedTs = readLocalStorage(cacheTsKey);
-      const oneDayMs = 24 * 60 * 60 * 1000;
-      if (cached && cachedTs && (Date.now() - parseInt(cachedTs)) < oneDayMs) {
-        setSagaCollections(JSON.parse(cached));
-        return;
-      }
-
-      const popularCollectionIds = [
-        10,      // Star Wars
-        1241,    // Harry Potter
-        531241,  // Spider-Man (Avengers)
-        623,     // X-Men
-        2344,    // The Matrix
-        8091,    // Alien
-        8250,    // Fast & Furious
-        9485,    // The Fast and the Furious
-        86311,   // The Avengers
-        131295,  // Iron Man
-        131296,  // Thor
-        131292,  // Captain America
-        748,     // The Lord of the Rings
-        121938,  // The Hobbit
-        1570,    // Die Hard
-        528,     // The Terminator
-        945,     // Jurassic Park
-        295,     // Pirates of the Caribbean
-        87359,   // Mission: Impossible
-        8917     // Shrek
-      ];
-
-      const responses = await Promise.all(
-        popularCollectionIds.map(id =>
-          axios.get(`https://api.themoviedb.org/3/collection/${id}`, {
-            params: { api_key: TMDB_API_KEY, language: tmdbLanguage }
-          }).then(r => r.data).catch(() => null)
-        )
-      );
-
-      const mapped = responses
-        .filter(Boolean)
-        .map((c: any) => {
-          const poster = c.poster_path || (c.parts?.find((p: any) => p.poster_path)?.poster_path) || null;
-          if (!poster) return null;
-          const avg = c.parts && c.parts.length > 0
-            ? Number((c.parts.reduce((s: number, m: any) => s + (m.vote_average || 0), 0) / c.parts.length).toFixed(1))
-            : undefined;
-          return {
-            id: c.id,
-            title: c.name,
-            name: c.name,
-            poster_path: poster,
-            backdrop_path: c.backdrop_path || (c.parts?.[0]?.backdrop_path || null),
-            overview: c.overview || '',
-            vote_average: avg,
-            media_type: 'collection'
-          };
-        })
-        .filter(Boolean)
-        .slice(0, 20);
-
-      setSagaCollections(mapped as any[]);
-      try {
-        localStorage.setItem(cacheKey, JSON.stringify(mapped));
-        localStorage.setItem(cacheTsKey, Date.now().toString());
-      } catch {
-        // Quota plein : cache best-effort
-      }
-    } catch (e) {
-      // Fail silently; the rest of the home page still works
+      const groups = await fetchSagaCatalog();
+      setSagaGroups(groups);
+    } catch {
+      // Le reste de l'accueil reste utilisable même si TMDB est temporairement indisponible.
+      setSagaGroups([]);
     }
-  }, [tmdbLanguage]);
+  }, []);
 
   useEffect(() => {
     fetchData();
@@ -1470,23 +1404,16 @@ const Home: React.FC = () => {
                     </LazySection>
                   </div>
 
-                  {/* Sagas - Lazy loaded (index 4) — le fetch des 20 collections TMDB est
-                      déclenché par onLoad à l'approche du viewport, plus au mount de Home (perf) */}
+                  {/* Sagas & franchises : bandeau interactif à faire défiler depuis l'accueil. */}
                   <div className="home-section px-4 md:px-8">
                     <LazySection
                       key={`sagas-${tmdbLanguage}`}
                       index={4}
                       immediateLoadCount={IMMEDIATE_LOAD_COUNT}
-                      onLoad={fetchSagaCollections}
+                      onLoad={fetchSagaGroups}
                       showLoadingDuringFetch={true}
                     >
-                      {sagaCollections.length > 0 && (
-                        <EmblaCarousel
-                          title={t('home.legendaryCollections')}
-                          items={sagaCollections as any}
-                          mediaType="collections"
-                        />
-                      )}
+                      {sagaGroups.length > 0 && <SagaFeaturedBanner groups={sagaGroups} />}
                     </LazySection>
                   </div>
 
