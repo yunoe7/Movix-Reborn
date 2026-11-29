@@ -9,11 +9,30 @@ import { fetchSagaCatalog, getSagaCounts, SAGA_CATEGORY_META, type SagaCategory,
 const TMDB_IMAGE = 'https://image.tmdb.org/t/p/';
 
 const STUDIO_LOGOS: Array<{ match: string[]; src: string }> = [
-  { match: ['marvel'], src: '/platforms/logos/marvel-studios.svg' },
-  { match: ['dc'], src: '/platforms/logos/dc-comics.svg' },
-  { match: ['warner'], src: '/platforms/logos/warner-bros.svg' },
-  { match: ['disney'], src: '/platforms/logos/disney-plus.svg' },
-  { match: ['paramount'], src: '/platforms/logos/paramount-plus.svg' },
+  { match: ['20th century studios', '20th century', '20th television'], src: 'https://cdn.brandfetch.io/id80eyhRc1/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['a-1 pictures', 'cloverworks', 'wit studio'], src: 'https://cdn.brandfetch.io/id0944pKEt/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['8bit', 'mappa'], src: 'https://cdn.brandfetch.io/idquVsEJmS/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['amc'], src: 'https://cdn.brandfetch.io/id3Yt2Btzp/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['anime', 'ufotable'], src: 'https://cdn.brandfetch.io/id0XKwSDEq/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['bones', 'madhouse'], src: 'https://cdn.brandfetch.io/idY88OQtJw/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['dc'], src: 'https://cdn.brandfetch.io/idRU-HiA-s/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['disney'], src: 'https://cdn.brandfetch.io/idxASqzkm_/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['dreamworks'], src: 'https://cdn.brandfetch.io/idj7QnEvUG/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['illumination'], src: 'https://cdn.brandfetch.io/idDf1_1RKB/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['lionsgate'], src: 'https://cdn.brandfetch.io/id8GSjDuDU/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['lucasfilm'], src: 'https://cdn.brandfetch.io/idd0qGZlK5/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['marvel'], src: 'https://cdn.brandfetch.io/idaI8wwJGu/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['metro-goldwyn-mayer', 'mgm'], src: 'https://cdn.brandfetch.io/idLI5gJfl8/w/161/h/86/theme/dark/logo.png?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['new line cinema'], src: 'https://cdn.brandfetch.io/idTzC5o569/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['nickelodeon'], src: 'https://cdn.brandfetch.io/idtGMJi0aZ/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['paramount'], src: 'https://cdn.brandfetch.io/idrAEeTLeo/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['pierrot', 'toei animation'], src: 'https://cdn.brandfetch.io/ideuaYIk4G/w/820/h/113/theme/dark/logo.png?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['pixar'], src: 'https://cdn.brandfetch.io/idYVybSjsA/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['sony pictures'], src: 'https://cdn.brandfetch.io/idIBgcvFOi/w/820/h/63/theme/light/logo.png?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['studio ghibli'], src: 'https://cdn.brandfetch.io/iddRJ8RbCx/w/435/h/196/theme/light/logo.png?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['universal pictures'], src: 'https://cdn.brandfetch.io/id4AnmmNSk/theme/light/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['warner bros'], src: 'https://cdn.brandfetch.io/idTzC5o569/theme/light/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
+  { match: ['crunchyroll'], src: 'https://cdn.brandfetch.io/id0XKwSDEq/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ' },
 ];
 
 const getStudioLogo = (studio: string): string | undefined => {
@@ -333,19 +352,23 @@ const Sagas: React.FC = () => {
                     const logo = getStudioLogo(studio);
                     return (
                       <button key={studio} type="button" onClick={() => setActiveStudio(studio)} className={'flex min-h-[76px] flex-col items-center justify-center gap-2 rounded-xl border px-3 py-3 text-center transition ' + (activeStudio === studio ? 'border-emerald-300/40 bg-emerald-400/10 text-emerald-100 shadow-[0_0_24px_rgba(16,185,129,.08)]' : 'border-white/[0.08] bg-[linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.012))] text-slate-300 hover:border-white/20 hover:bg-white/[0.045] hover:text-white')}>
-                        <span className="relative flex h-9 w-full items-center justify-center overflow-hidden">
-                          <span aria-hidden="true" className="flex h-8 min-w-9 items-center justify-center rounded-lg border border-emerald-300/15 bg-[linear-gradient(145deg,rgba(16,185,129,.22),rgba(15,23,42,.35))] px-2 text-sm font-black tracking-[0.08em] text-emerald-100/90 shadow-inner">
-                            {getStudioMonogram(studio)}
+                        <span className="relative flex h-[82px] w-full items-center justify-center overflow-hidden rounded-xl border border-white/[0.05] bg-[linear-gradient(145deg,rgba(22,34,28,.98),rgba(10,18,14,.98))] px-4 py-3 shadow-inner">
+                          <span aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(52,211,153,.08),transparent_70%)]" />
+                          <span className="relative flex h-full w-full items-center justify-center">
+                            {logo ? (
+                              <img
+                                src={logo}
+                                alt={studio}
+                                loading="lazy"
+                                onError={(event) => { event.currentTarget.style.display = 'none'; }}
+                                className="max-h-[58px] max-w-[92%] object-contain drop-shadow-[0_1px_8px_rgba(255,255,255,.08)]"
+                              />
+                            ) : (
+                              <span className="flex h-12 min-w-14 items-center justify-center rounded-lg border border-emerald-300/15 bg-emerald-300/[0.08] px-3 text-lg font-black tracking-[0.08em] text-emerald-100/90 shadow-inner">
+                                {getStudioMonogram(studio)}
+                              </span>
+                            )}
                           </span>
-                          {logo && (
-                            <img
-                              src={logo}
-                              alt=""
-                              loading="lazy"
-                              onError={(event) => { event.currentTarget.style.display = 'none'; }}
-                              className="absolute inset-0 mx-auto h-8 max-w-[112px] bg-[#101b15] object-contain opacity-95"
-                            />
-                          )}
                         </span>
                         <span className="text-[11px] font-semibold text-slate-400">{studio}</span>
                       </button>
