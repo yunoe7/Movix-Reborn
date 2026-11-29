@@ -331,10 +331,11 @@ export const CarouselCard = React.memo<{
     >
       <div
         data-movix-media-card={renderContent ? 'carousel' : undefined}
-        className={`${renderContent ? 'carousel-card' : ''} ${palette ? 'media-color-card' : ''} h-full relative group rounded-xl overflow-hidden bg-white/5 border border-white/10 hover:border-white/20 transition-[transform,background-color,border-color] duration-200 ease-out`}
+        className={`${renderContent ? 'carousel-card' : ''} ${palette ? 'media-color-card' : ''} h-full relative group flex flex-col rounded-xl overflow-hidden bg-[#101010] border border-white/10 hover:border-white/20 transition-[transform,background-color,border-color] duration-200 ease-out`}
         style={palette?.style}
       >
         {renderContent && <>
+        <div className="relative w-full shrink-0">
         {/* Type badge */}
         {!preview?.customImage && <span data-card-type-badge className="absolute top-2 left-2 z-10 px-2 py-1 rounded-lg bg-black/75 text-[10px] font-semibold uppercase tracking-wider text-white/80">
           {typeLabel}
@@ -406,8 +407,15 @@ export const CarouselCard = React.memo<{
           <div className={`media-card-color-overlay absolute inset-0 ${hoverVisibility} transition-opacity duration-300`} />
         </div>
 
-        {/* Survol ou focus clavier : un clic/drag ne doit pas garder les détails ouverts. */}
-        <div data-card-details className={`absolute bottom-0 left-0 right-0 p-3 ${hoverVisibility} ${preview?.focused ? '' : 'md:translate-y-2 md:group-hover:translate-y-0 md:group-has-[:focus-visible]:translate-y-0'} transition-[opacity,transform] duration-300 pointer-events-none`}>
+        {/* Progression de visionnage, attachée au bord de l'affiche. */}
+        {isHistory && progressData.percentage > 0 && (
+          <div className="absolute left-0 right-0 bottom-0 h-1 bg-black/50 overflow-hidden z-10">
+            <div className="h-full bg-red-600" style={{ width: `${progressData.percentage}%` }} />
+          </div>
+        )}
+        </div>
+        {/* Métadonnées sous l'affiche : même présentation pour films, séries et animés. */}
+        <div data-card-details className="relative z-0 flex min-h-[118px] flex-col bg-[#101010] p-2 pointer-events-none">
           {/* Le titre reste lisible pendant le chargement ou si le logo échoue. */}
           <div className="relative mb-1.5 h-7">
             <h3 className={`absolute bottom-0 left-0 w-full text-sm font-bold text-white line-clamp-1 transition-opacity duration-200 ease-[ease] ${isLogoReady ? 'opacity-0' : 'opacity-100'}`}>
@@ -451,15 +459,7 @@ export const CarouselCard = React.memo<{
           )}
         </div>
 
-        {/* Progress bar for history items */}
-        {isHistory && progressData.percentage > 0 && (
-          <div className="absolute left-0 right-0 bottom-0 h-1 bg-black/50 overflow-hidden rounded-b-xl z-10">
-            <div
-              className="h-full bg-red-600"
-              style={{ width: `${progressData.percentage}%` }}
-            />
-          </div>
-        )}
+
         </>}
 
         {/* Keep the link mounted: keyboard focus lets Embla reveal even a
