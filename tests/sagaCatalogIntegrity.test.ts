@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import * as core from '../src/services/sagaCatalogCore.ts';
 import { STUDIO_LOGOS } from '../src/services/sagaStudioIdentity.ts';
+import { STUDIO_IDENTITIES } from '../src/services/studioIdentity.ts';
 
 type SagaGroup = core.SagaGroup;
 type SagaMediaItem = core.SagaMediaItem;
@@ -178,11 +179,14 @@ test('rotation quotidienne : chaque saga passe une fois avant de recommencer', (
 });
 
 test('studios : chaque studios/univers du catalogue possède une identité déclarée', () => {
-  const declared = new Set(STUDIO_LOGOS.map((entry) => entry.name));
-  const studios = [...new Set(ALL_SEEDS.flatMap((seed) => seed.studios))];
+  const declared = new Set(STUDIO_IDENTITIES.map((entry) => entry.name));
+  // « Anime » est une catégorie éditoriale : elle reste dans les graines comme
+  // marqueur de recherche, mais n'est plus exposée ni déclarée comme identité.
+  const studios = [...new Set(ALL_SEEDS.flatMap((seed) => seed.studios))].filter((studio) => studio !== 'Anime');
   studios.forEach((studio) => {
     assert.equal(declared.has(studio), true, `identité manquante pour ${studio}`);
   });
+  assert.equal(declared.has('Anime'), false, 'Anime ne peut pas être une identité de studio');
   STUDIO_LOGOS.forEach((entry) => {
     assert.equal(typeof entry.verified, 'boolean', `statut de vérification manquant pour ${entry.name}`);
     if (!entry.verified) assert.equal(entry.src, '', `aucun logo officiel ne doit être prétendu pour ${entry.name}`);

@@ -47,7 +47,7 @@ test('identités : le filtre n’expose ni catégorie éditoriale ni entrée inv
   const forbiddenKinds = new Set<StudioKind>(['editorial category', 'invalid']);
   for (const identity of STUDIO_IDENTITIES.filter((entry) => entry.published)) {
     assert.equal(forbiddenKinds.has(identity.kind), false, `${identity.name}: ${identity.kind} ne peut pas être un studio`);
-    assert.equal(identity.name.toLowerCase(), 'anime', 'Anime est une catégorie, pas un studio');
+    assert.notEqual(identity.name.toLowerCase(), 'anime', 'Anime est une catégorie, pas un studio');
   }
   assert.equal(getStudioIdentity('Anime'), undefined, 'le libellé générique Anime doit être retiré du filtre');
 });
@@ -56,14 +56,14 @@ test('identités : les noms connus gardent leur identité distincte', () => {
   const cases: Array<[string, string, StudioKind]> = [
     ['20th Century Studios', '20th Century Studios', 'film studio'],
     ['20th Television', '20th Television', 'television studio'],
-    ['8bit', '8bit', 'animation studio'],
-    ['A-1 Pictures', 'A-1 Pictures', 'animation studio'],
-    ['Bones', 'Bones', 'animation studio'],
-    ['CloverWorks', 'CloverWorks', 'animation studio'],
-    ['DC', 'DC', 'franchise/universe'],
+    ['8bit', 'Eightbit co., Ltd. (Animation Studio Eightbit)', 'animation studio'],
+    ['A-1 Pictures', 'A-1 Pictures, Inc.', 'animation studio'],
+    ['Bones', 'Bones Inc.', 'animation studio'],
+    ['CloverWorks', 'CloverWorks Inc.', 'animation studio'],
+    ['DC', 'DC Comics / DC Studios', 'franchise/universe'],
     ['Disney', 'The Walt Disney Company', 'parent/group'],
-    ['Marvel', 'Marvel', 'franchise/universe'],
-    ['Marvel Studios', 'Marvel Studios', 'production company'],
+    ['Marvel', 'Marvel Entertainment', 'franchise/universe'],
+    ['Marvel Studios', 'Marvel Studios, LLC', 'production company'],
     ['Pixar', 'Pixar Animation Studios', 'animation studio'],
     ['Star Wars', 'Star Wars', 'franchise/universe'],
     ['Wizarding World', 'Wizarding World', 'franchise/universe'],

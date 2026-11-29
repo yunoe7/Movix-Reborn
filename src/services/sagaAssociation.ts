@@ -6,6 +6,7 @@ import {
   asNumber, normalizeText,
   type SagaCategory, type SagaGroup, type SagaMediaItem, type TmdbRaw,
 } from './sagaCatalogCore.ts';
+import { normalizeStudioLabels } from './studioIdentity.ts';
 
 export type SagaMediaType = 'movie' | 'tv';
 
@@ -204,7 +205,7 @@ const define = (seed: DefinitionSeed): SagaAssociationDefinition => ({
   continuity: seed.continuity,
   related: seed.related || [],
   category: seed.category,
-  studios: seed.studios,
+  studios: normalizeStudioLabels(seed.slug, seed.studios),
   featured: Boolean(seed.featured),
   trustCollectionParts: Boolean(seed.trustCollectionParts),
   source: seed.source || '',
