@@ -38,6 +38,16 @@ export default {
         gray: shades("gray", [700, 800, 900, 950]),
         red: shades("red", [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]),
       },
+      transitionDuration: {
+        "movix-quick": "var(--movix-motion-quick)",
+        movix: "var(--movix-motion-base)",
+        "movix-slow": "var(--movix-motion-slow)",
+      },
+      transitionTimingFunction: {
+        movix: "var(--movix-motion-ease-out)",
+        "movix-standard": "var(--movix-motion-ease-standard)",
+        "movix-emphasized": "var(--movix-motion-ease-emphasized)",
+      },
       animation: {
         fadeIn: "fadeIn 0.5s ease-in-out",
         fadeOut: "fadeOut 0.5s ease-in-out",

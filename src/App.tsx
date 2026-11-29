@@ -42,6 +42,8 @@ import { useTvSpatialNav } from './hooks/useTvSpatialNav';
 import { useTvBackKey } from './hooks/useTvBackKey';
 import { DelayedSuspense } from './components/DelayedSuspense';
 import { RouteProgressBar } from './components/RouteProgressBar';
+import { RouteMotion } from './components/RouteMotion';
+import { getRouteMotionKey } from './utils/routeMotionKey';
 import ScreenSaver from './components/ScreenSaver';
 import { HalloweenAtmosphere } from './components/HalloweenAtmosphere';
 import { ChristmasAtmosphere } from './components/ChristmasAtmosphere';
@@ -197,16 +199,6 @@ const shouldPreserveScrollOnBack = () => readLocalStorage('settings_disable_auto
 
 const shouldDisableRouteScrollToTop = () => readLocalStorage('settings_disable_route_scroll_to_top') === 'true';
 
-const isSmoothScrollEnabled = () => readLocalStorage('settings_smooth_scroll') !== 'false';
-
-const shouldAnimateScrollToTop = () => {
-  if (!isSmoothScrollEnabled()) {
-    return false;
-  }
-
-  return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-};
-
 const syncHistoryScrollRestoration = () => {
   const preserveScrollOnBack = shouldPreserveScrollOnBack();
   const disableRouteScrollToTop = shouldDisableRouteScrollToTop();
@@ -341,73 +333,30 @@ const ScrollToTop = () => {
     let cancelled = false;
     let frameId = 0;
     let nestedFrameId = 0;
-    let settleTimeout = 0;
-    let userInteracted = false;
 
-    const cancelPendingAdjustments = () => {
-      userInteracted = true;
-      window.clearTimeout(settleTimeout);
-    };
-
-    const handleUserInteraction = () => {
-      if (!cancelled) {
-        cancelPendingAdjustments();
-      }
-    };
-
-    const shouldAnimate = shouldAnimateScrollToTop();
-
-    window.addEventListener('wheel', handleUserInteraction, { passive: true });
-    window.addEventListener('touchstart', handleUserInteraction, { passive: true });
-    window.addEventListener('touchmove', handleUserInteraction, { passive: true });
-    window.addEventListener('pointerdown', handleUserInteraction, { passive: true });
-    window.addEventListener('keydown', handleUserInteraction);
+    // Le retour en haut est appliqué pendant le layout effect : attendre une
+    // frame laissait peindre l'ancien offset, puis défiler à travers le contenu.
+    // La transition de route couvre déjà la continuité visuelle.
+    try {
+      scrollViewportToTop('instant');
+    } catch (error) {
+      console.warn('ScrollToTop: Error during scroll operation', error);
+    }
+    let needsFollowUpReset = resetNestedScrollableContainers() > 0;
 
     frameId = requestAnimationFrame(() => {
-      if (cancelled) return;
-
-      // Perf : on ne répète les scans DOM que si la 1ère passe a trouvé des
-      // conteneurs réellement scrollés (un conteneur fraîchement monté est à 0)
-      let needsFollowUpReset = false;
-
-      const scrollToTopTracked = (mode: 'smooth' | 'instant') => {
-        try {
-          scrollViewportToTop(mode);
-          needsFollowUpReset = resetNestedScrollableContainers() > 0;
-        } catch (error) {
-          console.warn('ScrollToTop: Error during scroll operation', error);
-        }
-      };
-
-      scrollToTopTracked(shouldAnimate ? 'smooth' : 'instant');
-
+      if (cancelled || !needsFollowUpReset) return;
+      scrollViewportToTop('instant');
       nestedFrameId = requestAnimationFrame(() => {
-        if (cancelled || userInteracted || !needsFollowUpReset) return;
+        if (cancelled) return;
         resetNestedScrollableContainers();
       });
-
-      if (!shouldAnimate) {
-        settleTimeout = window.setTimeout(() => {
-          if (cancelled || userInteracted) return;
-          if (needsFollowUpReset) {
-            scrollToTopTracked('instant');
-          } else {
-            scrollViewportToTop('instant');
-          }
-        }, 120);
-      }
     });
 
     return () => {
       cancelled = true;
       cancelAnimationFrame(frameId);
       cancelAnimationFrame(nestedFrameId);
-      window.clearTimeout(settleTimeout);
-      window.removeEventListener('wheel', handleUserInteraction);
-      window.removeEventListener('touchstart', handleUserInteraction);
-      window.removeEventListener('touchmove', handleUserInteraction);
-      window.removeEventListener('pointerdown', handleUserInteraction);
-      window.removeEventListener('keydown', handleUserInteraction);
     };
   }, [location.pathname, location.search, navigationType]);
 
@@ -2116,31 +2065,33 @@ const AppWithIntro: React.FC = () => {
         <AlertNotificationManager />
         <DefaultProfileNudge />
         <ProfileGate>
-          <Routes location={backgroundLocation || location}>
-            {/* Eager — landing page, kept in main bundle */}
-            <Route path="/" element={<Home />} />
+          <RouteMotion routeKey={getRouteMotionKey((backgroundLocation || location).pathname)}>
+            <Routes location={backgroundLocation || location}>
+              {/* Eager — landing page, kept in main bundle */}
+              <Route path="/" element={<Home />} />
 
-            {/* Routes spéciales avec props ou logique conditionnelle — lazy (perf) */}
-            <Route path="/login-bip39" element={<DelayedSuspense fallback={<RouteProgressBar />}><LoginBip39Lazy /></DelayedSuspense>} />
-            <Route path="/create-account" element={<DelayedSuspense fallback={<RouteProgressBar />}><CreateAccountLazy /></DelayedSuspense>} />
-            <Route path="/link-bip39" element={<DelayedSuspense fallback={<RouteProgressBar />}><LoginBip39Lazy mode="link" /></DelayedSuspense>} />
-            <Route path="/link-bip39/create" element={<DelayedSuspense fallback={<RouteProgressBar />}><CreateAccountLazy mode="link" /></DelayedSuspense>} />
-            <Route path="/terms" element={<Navigate to="/terms-of-service" replace />} />
-            <Route path="/profile-selection" element={<DelayedSuspense fallback={<RouteProgressBar />}><ProfileSelectionLazy /></DelayedSuspense>} />
-            <Route
-              path={APRIL_FOOLS_ADMIN_PATH}
-              element={isAprilFoolsAdminRouteEnabled
-                ? <DelayedSuspense fallback={<RouteProgressBar />}><AprilFoolsAdminPageLazy /></DelayedSuspense>
-                : <Navigate to="/" replace />}
-            />
+              {/* Routes spéciales avec props ou logique conditionnelle — lazy (perf) */}
+              <Route path="/login-bip39" element={<DelayedSuspense fallback={<RouteProgressBar />}><LoginBip39Lazy /></DelayedSuspense>} />
+              <Route path="/create-account" element={<DelayedSuspense fallback={<RouteProgressBar />}><CreateAccountLazy /></DelayedSuspense>} />
+              <Route path="/link-bip39" element={<DelayedSuspense fallback={<RouteProgressBar />}><LoginBip39Lazy mode="link" /></DelayedSuspense>} />
+              <Route path="/link-bip39/create" element={<DelayedSuspense fallback={<RouteProgressBar />}><CreateAccountLazy mode="link" /></DelayedSuspense>} />
+              <Route path="/terms" element={<Navigate to="/terms-of-service" replace />} />
+              <Route path="/profile-selection" element={<DelayedSuspense fallback={<RouteProgressBar />}><ProfileSelectionLazy /></DelayedSuspense>} />
+              <Route
+                path={APRIL_FOOLS_ADMIN_PATH}
+                element={isAprilFoolsAdminRouteEnabled
+                  ? <DelayedSuspense fallback={<RouteProgressBar />}><AprilFoolsAdminPageLazy /></DelayedSuspense>
+                  : <Navigate to="/" replace />}
+              />
 
-            {/* Toutes les autres routes — depuis le registry */}
-            {VISIBLE_ROUTES.map(renderRouteEntry)}
+              {/* Toutes les autres routes — depuis le registry */}
+              {VISIBLE_ROUTES.map(renderRouteEntry)}
 
-            {/* When the download panel is opened from a detail page, keep that page mounted behind it. */}
-            {/* 404 — eager (frequently entered cold) */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+              {/* When the download panel is opened from a detail page, keep that page mounted behind it. */}
+              {/* 404 — eager (frequently entered cold) */}
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </RouteMotion>
           {backgroundLocation && (
             <Routes location={location}>
               {VISIBLE_ROUTES.filter((route) => route.path === '/download/:type/:id').map(renderRouteEntry)}

@@ -12,12 +12,43 @@ import EmblaCarousel from '../components/EmblaCarousel';
 import LazySection from '../components/LazySection';
 import { getTmdbLanguage } from '../i18n';
 import { getMinimumCarouselCategoryItems, makeExclusiveCategories } from '../utils/exclusiveCategories';
+import { getTmdbImageProps } from '../utils/tmdbImages';
+import { POSTER_PLACEHOLDER } from '../utils/imageFallbacks';
 import AgeRestrictedMedia from '../components/AgeRestrictedMedia';
 
 // Nombre de sections à charger immédiatement
 const IMMEDIATE_LOAD_COUNT = 2;
 
 const TMDB_API_KEY = import.meta.env.VITE_TMDB_API_KEY || '';
+
+const ProviderSearchPoster = ({ item }: { item: { poster_path: string; title?: string; name?: string } }) => {
+  const image = getTmdbImageProps(item.poster_path, {
+    kind: 'poster',
+    quality: 'auto',
+    role: 'card',
+    fallback: POSTER_PLACEHOLDER,
+    sizes: '(min-width: 1024px) 220px, (min-width: 640px) 180px, 45vw',
+  });
+  return (
+    <div className="relative aspect-[2/3] w-full overflow-hidden rounded-md bg-gray-800">
+      <img
+        {...image}
+        alt={item.title || item.name || ''}
+        width={342}
+        height={513}
+        loading="lazy"
+        decoding="async"
+        className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.025]"
+        onError={(event) => {
+          const target = event.currentTarget;
+          target.onerror = null;
+          target.srcset = '';
+          target.src = POSTER_PLACEHOLDER;
+        }}
+      />
+    </div>
+  );
+};
 
 // CSS pour l'animation du slider
 const sliderStyles = `
@@ -1216,16 +1247,7 @@ const ProviderContent: React.FC = () => {
                           className="group block relative"
                         >
                           {item.poster_path ? (
-                            <img
-                              src={`https://image.tmdb.org/t/p/w500${item.poster_path}`}
-                              alt={item.title || item.name}
-                              className="w-full h-auto rounded-md transition-transform duration-300 group-hover:scale-105"
-                              onError={(e) => {
-                                const target = e.target as HTMLImageElement;
-                                target.onerror = null;
-                                target.src = 'data:image/svg+xml;utf8,<svg width="500" height="750" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 750" preserveAspectRatio="xMidYMid meet"><rect width="100%" height="100%" fill="%23333"/><text x="50%" y="50%" fill="%23ccc" font-size="50" font-family="Arial, sans-serif" text-anchor="middle" dy=".3em">MOVIX</text></svg>';
-                              }}
-                            />
+                            <ProviderSearchPoster item={item} />
                           ) : (
                             <div className="w-full aspect-[2/3] bg-gray-800 rounded-md flex items-center justify-center">
                               <span className="text-gray-400">{item.title || item.name || 'No image'}</span>

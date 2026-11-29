@@ -1,0 +1,102 @@
+/*
+ * Langage de mouvement commun à Movix.
+ *
+ * Les durées restent courtes : le mouvement sert la continuité, jamais la
+ * spectacle. Les mêmes valeurs sont exposées à Framer Motion dans
+ * `src/utils/motion.ts` ; garder les deux fichiers synchronisés.
+ */
+:root {
+  --movix-motion-quick: 120ms;
+  --movix-motion-base: 200ms;
+  --movix-motion-slow: 320ms;
+  --movix-motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --movix-motion-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --movix-motion-ease-emphasized: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Une transition de route ne doit jamais faire sauter la page : le contenu
+   entrant occupe immédiatement le layout, le sortant se fond au-dessus.
+   La hauteur plein écran garde le footer hors du premier viewport : la
+   croissance du contenu après chargement ne compte pas comme décalage visible. */
+.route-motion-layer {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  transform: translateZ(0);
+}
+
+.movix-surface-enter {
+  animation: movix-surface-enter var(--movix-motion-base) var(--movix-motion-ease-out) both;
+}
+
+.movix-media-card {
+  transition:
+    transform var(--movix-motion-base) var(--movix-motion-ease-out),
+    opacity var(--movix-motion-base) var(--movix-motion-ease-out);
+}
+
+.movix-media-card:hover,
+.movix-media-card:focus-visible {
+  transform: translateY(-2px) scale(1.008);
+  will-change: transform;
+}
+
+.movix-media-card img {
+  transition:
+    opacity var(--movix-motion-base) var(--movix-motion-ease-out),
+    transform var(--movix-motion-slow) var(--movix-motion-ease-out);
+}
+
+.movix-media-card:hover img,
+.movix-media-card:focus-visible img {
+  transform: scale(1.025);
+}
+
+@keyframes movix-surface-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --movix-motion-quick: 1ms;
+    --movix-motion-base: 1ms;
+    --movix-motion-slow: 1ms;
+  }
+
+  .movix-media-card,
+  .movix-media-card img {
+    transition-duration: 1ms;
+  }
+
+  .movix-media-card:hover,
+  .movix-media-card:focus-visible,
+  .movix-media-card:hover img,
+  .movix-media-card:focus-visible img {
+    transform: none;
+  }
+}
+
+html[data-no-transitions] {
+  --movix-motion-quick: 1ms;
+  --movix-motion-base: 1ms;
+  --movix-motion-slow: 1ms;
+}
+
+html[data-no-transitions] .movix-media-card,
+html[data-no-transitions] .movix-media-card img {
+  transition-duration: 1ms;
+}
+
+html[data-no-transitions] .movix-media-card:hover,
+html[data-no-transitions] .movix-media-card:focus-visible,
+html[data-no-transitions] .movix-media-card:hover img,
+html[data-no-transitions] .movix-media-card:focus-visible img {
+  transform: none;
+}

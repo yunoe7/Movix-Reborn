@@ -55,6 +55,38 @@ const RESULTS_PER_PAGE = 20;
 
 const todayIsoDate = () => new Date().toISOString().slice(0, 10);
 
+// Les filtres par mot-clé et par plateforme interrogent TMDB une fois par
+// résultat. Plusieurs filtres peuvent déclencher la même paire (type, id) dans
+// la même frame : on mutualise la promesse en vol, sans toucher au résultat.
+const filterInflight = new Map<string, Promise<unknown>>();
+
+const dedupeFilterRequest = <T,>(key: string, request: () => Promise<T>): Promise<T> => {
+  const pending = filterInflight.get(key);
+  if (pending) return pending as Promise<T>;
+  const promise = request().finally(() => {
+    filterInflight.delete(key);
+  });
+  filterInflight.set(key, promise);
+  return promise;
+};
+
+const mapWithConcurrency = async <T, R>(
+  values: T[],
+  concurrency: number,
+  mapper: (value: T) => Promise<R>,
+): Promise<R[]> => {
+  const results = new Array<R>(values.length);
+  let cursor = 0;
+  await Promise.all(Array.from({ length: Math.min(concurrency, values.length) }, async () => {
+    while (true) {
+      const index = cursor++;
+      if (index >= values.length) return;
+      results[index] = await mapper(values[index]);
+    }
+  }));
+  return results;
+};
+
 // Parcourt jusqu'à CLIENT_FILTERED_QUERY_MAX_PAGES pages d'un endpoint
 // `search/*` (langue principale + secondaire pour les synopsis) et renvoie
 // les résultats à plat. Une page qui échoue après la première est ignorée.
@@ -522,17 +554,18 @@ export const SearchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
 
     const selectedKeywordIds = selectedKeywords.map((keyword) => keyword.id);
-    const itemMatches = await Promise.all(
-      items.map(async (item) => {
-        try {
-          const itemKeywordIds = await fetchTmdbMediaKeywordIds(item.media_type, item.id);
-          return selectedKeywordIds.every((keywordId) => itemKeywordIds.includes(keywordId));
-        } catch (error) {
-          console.error(`Error fetching keywords for ${item.media_type} ${item.id}:`, error);
-          return false;
-        }
-      })
-    );
+    const itemMatches = await mapWithConcurrency(items, 8, async (item) => {
+      try {
+        const itemKeywordIds = await dedupeFilterRequest(
+          `keywords:${item.media_type}:${item.id}`,
+          () => fetchTmdbMediaKeywordIds(item.media_type, item.id),
+        );
+        return selectedKeywordIds.every((keywordId) => itemKeywordIds.includes(keywordId));
+      } catch (error) {
+        console.error(`Error fetching keywords for ${item.media_type} ${item.id}:`, error);
+        return false;
+      }
+    });
 
     return items.filter((_item, index) => itemMatches[index]);
   };
@@ -546,29 +579,30 @@ export const SearchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
 
     const selectedSet = new Set(selectedProviders);
-    const itemMatches = await Promise.all(
-      items.map(async (item) => {
-        try {
-          const response = await axios.get(
+    const itemMatches = await mapWithConcurrency(items, 8, async (item) => {
+      try {
+        const response = await dedupeFilterRequest(
+          `providers:${item.media_type}:${item.id}`,
+          () => axios.get(
             `https://api.themoviedb.org/3/${item.media_type}/${item.id}/watch/providers`,
             { params: { api_key: TMDB_API_KEY } }
-          );
-          const fr = response.data?.results?.FR;
-          if (!fr) return false;
-          const all = [
-            ...(fr.flatrate || []),
-            ...(fr.buy || []),
-            ...(fr.rent || []),
-            ...(fr.free || []),
-            ...(fr.ads || []),
-          ];
-          return all.some((p: any) => selectedSet.has(p.provider_id));
-        } catch (error) {
-          console.error(`Error fetching providers for ${item.media_type} ${item.id}:`, error);
-          return false;
-        }
-      })
-    );
+          ),
+        );
+        const fr = response.data?.results?.FR;
+        if (!fr) return false;
+        const all = [
+          ...(fr.flatrate || []),
+          ...(fr.buy || []),
+          ...(fr.rent || []),
+          ...(fr.free || []),
+          ...(fr.ads || []),
+        ];
+        return all.some((p: any) => selectedSet.has(p.provider_id));
+      } catch (error) {
+        console.error(`Error fetching providers for ${item.media_type} ${item.id}:`, error);
+        return false;
+      }
+    });
 
     return items.filter((_item, index) => itemMatches[index]);
   };

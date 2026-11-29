@@ -12,6 +12,7 @@ import {
 import ReusableModal from './ui/reusable-modal';
 import { getTmdbLanguage } from '../i18n';
 import { DOWNLOAD_HOSTS, resolveHostIcon } from '@/data/downloadHosts';
+import { SEARCH_POSTER_PLACEHOLDER } from '../utils/imageFallbacks';
 import {
   AdminDownloadLink,
   DownloadLinkInput,
@@ -680,10 +681,12 @@ const StreamingLinksManager: React.FC = () => {
                   src={
                     item.poster_path
                       ? `https://image.tmdb.org/t/p/w500${item.poster_path}`
-                      : 'https://via.placeholder.com/200x300?text=No+Image'
+                      : SEARCH_POSTER_PLACEHOLDER
                   }
                   alt={item.title || item.name}
                   className="w-full h-64 object-cover"
+                  loading="lazy"
+                  decoding="async"
                 />
                 <div className="p-3">
                   <h3 className="font-semibold text-sm text-white truncate">

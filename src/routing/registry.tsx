@@ -5,6 +5,7 @@ import { SEASONAL_DECOR_SCOPES, type SeasonalDecorScope } from './seasonalScope'
 import { isTvPlatform } from '../utils/tvPlatform';
 import DetailsSkeleton from '../components/skeletons/DetailsSkeleton';
 import CatalogSkeleton from '../components/skeletons/CatalogSkeleton';
+import SagasSkeleton from '../components/skeletons/SagasSkeleton';
 
 export type RouteEntry = {
   path: string;
@@ -35,13 +36,14 @@ export const getProviderCatalogScope = (pathname: string): string | null => {
 
 export const ROUTES: RouteEntry[] = [
   // Les fallbacks partagent le chargement de leur page. Les autres routes
-  // gardent RouteProgressBar pendant l'import, sans fausse grille d'affiches.
+  // gardent un fallback neutre pendant l'import : TopProgressBar est l'unique
+  // indicateur global, sans fausse grille d'affiches ni double barre.
   // Catalog pages
   { path: '/movies',                  loader: lz(() => import('../pages/Movies')),                  fallback: <CatalogSkeleton variant="movies" />, seasonalDecor: SEASONAL_DECOR_SCOPES['/movies'] },
   { path: '/anime',                   loader: lz(() => import('../pages/AnimeRedirect')),            fallback: <CatalogSkeleton variant="tv" />, seasonalDecor: SEASONAL_DECOR_SCOPES['/anime'] },
   { path: '/tv-shows',                loader: lz(() => import('../pages/TVShows')),                 fallback: <CatalogSkeleton variant="tv" />, seasonalDecor: SEASONAL_DECOR_SCOPES['/tv-shows'] },
-  { path: '/sagas',                   loader: lz(() => import('../pages/Sagas')),                  fallback: <CatalogSkeleton variant="movies" /> },
-  { path: '/sagas/:slug',              loader: lz(() => import('../pages/SagaDetails')),             fallback: <DetailsSkeleton /> },
+  { path: '/sagas',                   loader: lz(() => import('../pages/Sagas')),                  fallback: <SagasSkeleton /> },
+  { path: '/sagas/:slug',              loader: lz(() => import('../pages/SagaDetails')),             fallback: <SagasSkeleton variant="details" /> },
   { path: '/vip/invoices',            loader: lz(() => import('../pages/VipInvoicesPage')), tvExcluded: true, seasonalDecor: SEASONAL_DECOR_SCOPES['/vip/invoices'] },
 
   // Provider catalogs
@@ -64,7 +66,7 @@ export const ROUTES: RouteEntry[] = [
   // Search
   { path: '/search',                  loader: lz(() => import('../pages/Search')), seasonalDecor: SEASONAL_DECOR_SCOPES['/search'] },
 
-  // Watch routes (no skeleton — RouteProgressBar fallback)
+  // Watch routes (pas de skeleton — fallback neutre + TopProgressBar)
   { path: '/watch/movie/:tmdbid',     loader: lz(() => import('../pages/Watch/WatchMovie')), seasonalDecor: SEASONAL_DECOR_SCOPES['/watch/movie/:tmdbid'] },
   // Version alternative (ex. Encore) : chemin distinct pour remonter le lecteur.
   { path: '/watch/movie/:tmdbid/version/:version', loader: lz(() => import('../pages/Watch/WatchMovie')), seasonalDecor: SEASONAL_DECOR_SCOPES['/watch/movie/:tmdbid/version/:version'] },

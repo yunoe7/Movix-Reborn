@@ -27,6 +27,8 @@ const CACHE_KEY = SAGA_CATALOG_CACHE_PREFIX + getTmdbLanguage().toLowerCase();
 const POSTER_CACHE_KEY = CACHE_KEY + '_poster_artwork';
 const CACHE_TTL_MS = 12 * 60 * 60 * 1000;
 const REQUEST_TIMEOUT_MS = 10000;
+const catalogRequests = new Map<string, Promise<SagaGroup[]>>();
+let legacyCachesCleared = false;
 
 const DEFINITIONS_BY_SLUG = new Map(VERIFIED_SAGA_DEFINITIONS.map((definition) => [definition.slug, definition]));
 const SEEDS_BY_SLUG = new Map(
@@ -67,7 +69,10 @@ function clearLegacySagaCaches(): void {
 }
 
 function safeReadCache(cacheKey: string): SagaGroup[] | null {
-  clearLegacySagaCaches();
+  if (!legacyCachesCleared) {
+    legacyCachesCleared = true;
+    clearLegacySagaCaches();
+  }
   try {
     const raw = localStorage.getItem(cacheKey);
     if (!raw) return null;
@@ -299,14 +304,33 @@ async function buildSagaCatalog(
   return result;
 }
 
+function loadCatalogOnce(
+  cacheKey: string,
+  forceRefresh: boolean,
+  build: () => Promise<SagaGroup[]>,
+): Promise<SagaGroup[]> {
+  const requestKey = `${cacheKey}:${forceRefresh ? 'force' : 'cached'}`;
+  const inflight = catalogRequests.get(requestKey);
+  if (inflight) return inflight;
+
+  const request = build().finally(() => {
+    catalogRequests.delete(requestKey);
+  });
+  catalogRequests.set(requestKey, request);
+  return request;
+}
+
 export async function fetchSagaCatalog(forceRefresh = false): Promise<SagaGroup[]> {
-  return buildSagaCatalog(VERIFIED_SAGA_DEFINITIONS, CACHE_KEY, forceRefresh);
+  return loadCatalogOnce(CACHE_KEY, forceRefresh,
+    () => buildSagaCatalog(VERIFIED_SAGA_DEFINITIONS, CACHE_KEY, forceRefresh));
 }
 
 /** Hydrate only featured groups for the home hero. */
 export async function fetchFeaturedSagaCatalog(forceRefresh = false): Promise<SagaGroup[]> {
   const featured = VERIFIED_SAGA_DEFINITIONS.filter((definition) => definition.featured);
-  return buildSagaCatalog(featured, CACHE_KEY + '_featured', forceRefresh);
+  const cacheKey = CACHE_KEY + '_featured';
+  return loadCatalogOnce(cacheKey, forceRefresh,
+    () => buildSagaCatalog(featured, cacheKey, forceRefresh));
 }
 
 /** Fetch one curated TMDB collection without building the whole catalog. */
