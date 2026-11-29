@@ -14,6 +14,13 @@ export type SagaCategory =
 
 export type SagaOrder = 'release' | 'chronological';
 
+// Version du catalogue persisté. Toute correction des associations doit
+// l'incrémenter : les anciens caches contiennent des œuds non vérifiés.
+export const SAGA_CATALOG_CACHE_VERSION = 5;
+export const SAGA_CATALOG_CACHE_PREFIX = `movix_saga_franchise_index_v${SAGA_CATALOG_CACHE_VERSION}_`;
+export const isLegacySagaCacheKey = (key: string): boolean =>
+  /^movix_saga_franchise_index_v[1-4]_/.test(key);
+
 export interface SagaMediaItem {
   id: number;
   media_type: 'movie' | 'tv';
