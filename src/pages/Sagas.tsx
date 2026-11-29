@@ -140,6 +140,7 @@ const Sagas: React.FC = () => {
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState<'all' | SagaCategory>('all');
   const [activeStudio, setActiveStudio] = useState('all');
+  const studioRailRef = useRef<HTMLDivElement | null>(null);
   const [featuredIndex, setFeaturedIndex] = useState(0);
 
   const loadCatalog = useCallback(async (force = false) => {
@@ -340,43 +341,77 @@ const Sagas: React.FC = () => {
 
             {studios.length > 0 && (
               <section className="mb-9">
-                <div className="mb-3 flex items-center gap-2 text-sm font-bold text-white">
-                  <Film className="h-4 w-4 text-emerald-300" />
-                  {t('sagas.filterByStudio', 'Studios & univers')}
+                <div className="mb-3 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 text-sm font-bold text-white">
+                    <Film className="h-4 w-4 text-slate-400" />
+                    {t('sagas.filterByStudio', 'Studios & univers')}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      aria-label="Défiler les studios vers la gauche"
+                      onClick={() => studioRailRef.current?.scrollBy({ left: -620, behavior: 'smooth' })}
+                      className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-[#151515] text-white transition hover:border-white/35 hover:bg-[#242424] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Défiler les studios vers la droite"
+                      onClick={() => studioRailRef.current?.scrollBy({ left: 620, behavior: 'smooth' })}
+                      className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-[#151515] text-white transition hover:border-white/35 hover:bg-[#242424] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
-                  <button type="button" onClick={() => setActiveStudio('all')} className={'flex min-h-[58px] items-center justify-center rounded-xl border px-3 text-center text-xs font-extrabold transition ' + (activeStudio === 'all' ? 'border-emerald-300/40 bg-emerald-400/10 text-emerald-100' : 'border-white/[0.08] bg-[#101b15] text-slate-300 hover:border-white/20 hover:text-white')}>
-                    {t('sagas.allStudios', 'Tous les univers')}
+                <div
+                  ref={studioRailRef}
+                  className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setActiveStudio('all')}
+                    aria-pressed={activeStudio === 'all'}
+                    className="group w-[176px] flex-none snap-start text-left"
+                  >
+                    <span className={'flex h-[116px] w-full items-center justify-center rounded-2xl border bg-[#f0f0f0] px-5 py-4 transition duration-200 group-hover:-translate-y-0.5 group-hover:bg-white ' + (activeStudio === 'all' ? 'border-white ring-1 ring-white/80' : 'border-black/10')}>
+                      <Layers3 className="h-12 w-12 text-[#242424]" />
+                    </span>
+                    <span className="mt-2 block text-sm font-semibold text-white">{t('sagas.allStudios', 'Tous les univers')}</span>
+                    <span className="mt-0.5 block text-xs text-slate-400">{studios.length} univers</span>
                   </button>
                   {studios.map((studio) => {
                     const logo = getStudioLogo(studio);
                     return (
-                      <button key={studio} type="button" onClick={() => setActiveStudio(studio)} className={'flex min-h-[76px] flex-col items-center justify-center gap-2 rounded-xl border px-3 py-3 text-center transition ' + (activeStudio === studio ? 'border-emerald-300/40 bg-emerald-400/10 text-emerald-100 shadow-[0_0_24px_rgba(16,185,129,.08)]' : 'border-white/[0.08] bg-[linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.012))] text-slate-300 hover:border-white/20 hover:bg-white/[0.045] hover:text-white')}>
-                        <span className="relative flex h-[82px] w-full items-center justify-center overflow-hidden rounded-xl border border-white/[0.05] bg-[linear-gradient(145deg,rgba(22,34,28,.98),rgba(10,18,14,.98))] px-4 py-3 shadow-inner">
-                          <span aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(52,211,153,.08),transparent_70%)]" />
-                          <span className="relative flex h-full w-full items-center justify-center">
-                            {logo ? (
-                              <img
-                                src={logo}
-                                alt={studio}
-                                loading="lazy"
-                                onError={(event) => { event.currentTarget.style.display = 'none'; }}
-                                className="max-h-[58px] max-w-[92%] object-contain drop-shadow-[0_1px_8px_rgba(255,255,255,.08)]"
-                              />
-                            ) : (
-                              <span className="flex h-12 min-w-14 items-center justify-center rounded-lg border border-emerald-300/15 bg-emerald-300/[0.08] px-3 text-lg font-black tracking-[0.08em] text-emerald-100/90 shadow-inner">
-                                {getStudioMonogram(studio)}
-                              </span>
-                            )}
-                          </span>
+                      <button
+                        key={studio}
+                        type="button"
+                        onClick={() => setActiveStudio(studio)}
+                        aria-pressed={activeStudio === studio}
+                        className="group w-[176px] flex-none snap-start text-left"
+                      >
+                        <span className={'relative flex h-[116px] w-full items-center justify-center overflow-hidden rounded-2xl border bg-[#f0f0f0] px-5 py-4 transition duration-200 group-hover:-translate-y-0.5 group-hover:bg-white ' + (activeStudio === studio ? 'border-white ring-1 ring-white/80' : 'border-black/10')}>
+                          {logo ? (
+                            <img
+                              src={logo}
+                              alt={studio}
+                              loading="lazy"
+                              onError={(event) => { event.currentTarget.style.display = 'none'; }}
+                              className="max-h-[76px] max-w-full object-contain"
+                            />
+                          ) : (
+                            <span className="text-center text-xl font-black tracking-tight text-[#252525]">{getStudioMonogram(studio)}</span>
+                          )}
                         </span>
-                        <span className="text-[11px] font-semibold text-slate-400">{studio}</span>
+                        <span className="mt-2 block truncate text-sm font-semibold text-white">{studio}</span>
+                        <span className="mt-0.5 block text-xs text-slate-400">{groups.filter((group) => group.studios?.includes(studio)).length} titres</span>
                       </button>
                     );
                   })}
                 </div>
               </section>
-            )}
+            )}}
           </>
         )}
 
