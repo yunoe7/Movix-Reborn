@@ -244,7 +244,7 @@ export const SearchGridCard: React.FC<GridCardProps> = React.memo(({ item, index
                         </span>
                     </div>
                     <span data-card-year className="media-card-muted text-xs text-white/60">
-                        {new Date(item.release_date || item.first_air_date || '').getFullYear()}
+                        {new Date(item.release_date || item.first_air_date || '').getFullYear() || 'N/A'}
                     </span>
                 </div>
                 <p className="media-card-muted text-xs text-white/50 line-clamp-3">
