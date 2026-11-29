@@ -10092,5 +10092,12 @@
         "titleRequired": "Ajoute un titre en français pour activer la promo."
       }
     }
+  },
+  "seasonalThemes": {
+    "section": "Ambiances saisonnières",
+    "halloween": "Mode Halloween",
+    "halloweenDescription": "Brume, chauves-souris et citrouilles",
+    "christmas": "Mode Noël",
+    "christmasDescription": "Neige, guirlandes et lumières chaudes"
   }
 }
