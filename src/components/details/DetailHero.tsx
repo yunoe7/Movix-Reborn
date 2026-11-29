@@ -99,18 +99,18 @@ const DetailHero: React.FC<DetailHeroProps> = ({
           </h1>
 
           {hasMeta && (
-            <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-semibold text-white/85">
+            <div className="detail-hero__meta mb-5 flex flex-wrap items-center gap-2 text-sm font-semibold text-white/90">
               {typeof rating === 'number' && rating > 0 && (
-                <span className="inline-flex items-center gap-1.5">
+                <span className="detail-hero__meta-item detail-hero__rating inline-flex items-center gap-1.5">
                   <Star className="h-4 w-4 fill-amber-400 text-amber-400" aria-hidden="true" />
                   {rating.toFixed(1)}/10
                 </span>
               )}
-              {year && <span>{year}</span>}
-              {runtime && <span>{runtime}</span>}
-              {classification && <span className="rounded border border-white/25 px-1.5 py-0.5 text-xs">{classification}</span>}
-              {seasons && seasons > 0 && <span>{seasons} {seasonLabel.toLowerCase()}</span>}
-              {episodes && episodes > 0 && <span>{episodes} {episodeLabel.toLowerCase()}</span>}
+              {year && <span className="detail-hero__meta-item">{year}</span>}
+              {runtime && <span className="detail-hero__meta-item">{runtime}</span>}
+              {classification && <span className="detail-hero__meta-item detail-hero__classification">{classification}</span>}
+              {seasons && seasons > 0 && <span className="detail-hero__meta-item">{seasons} {seasonLabel.toLowerCase()}</span>}
+              {episodes && episodes > 0 && <span className="detail-hero__meta-item">{episodes} {episodeLabel.toLowerCase()}</span>}
             </div>
           )}
 
@@ -118,7 +118,7 @@ const DetailHero: React.FC<DetailHeroProps> = ({
             <div className="mb-5 flex flex-wrap gap-2">
               {genres.map((genre) => {
                 const href = typeof genre.id === 'number' ? genreHref?.(genre.id) : undefined;
-                const className = 'rounded-full border border-white/20 bg-black/40 px-3 py-1 text-xs font-semibold text-white/90 transition-colors hover:bg-white/15';
+                const className = 'detail-hero__genre rounded-full border border-white/20 bg-black/40 px-3 py-1.5 text-xs font-semibold text-white/90 transition-colors hover:bg-white/15';
                 return href ? (
                   <Link key={genre.id ?? genre.name} to={href} className={className}>{genre.name}</Link>
                 ) : (
