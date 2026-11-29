@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, CalendarDays, Film, ListOrdered, Sparkles, Tv } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Film, ListOrdered, Tv } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import EmblaCarousel, { type Media } from '../components/EmblaCarousel';
 import { SquareBackground } from '../components/ui/square-background';
