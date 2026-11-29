@@ -34,6 +34,7 @@ export interface SagaMediaItem {
   popularity: number;
   original_language?: string;
   origin_country?: string[];
+  genre_ids?: number[];
 }
 
 export interface SagaGroup {
@@ -398,6 +399,7 @@ function normalizeMedia(raw: any, mediaType: 'movie' | 'tv'): SagaMediaItem | nu
     popularity: asNumber(raw.popularity),
     original_language: raw.original_language || undefined,
     origin_country: Array.isArray(raw.origin_country) ? raw.origin_country : undefined,
+    genre_ids: Array.isArray(raw.genre_ids) ? raw.genre_ids.map(asNumber) : undefined,
   };
 }
 
@@ -426,21 +428,19 @@ function matchesAliases(raw: any, aliases: string[]): boolean {
     raw?.original_name,
   ]
     .filter((value): value is string => typeof value === 'string' && value.trim().length > 0)
-    .map((value) => normalizeText(value).replace(/^(the|a|an)\\s+/, ''))
+    .map((value) => normalizeText(value).replace(/^(the|a|an)\s+/, ''))
     .filter(Boolean);
 
   if (candidates.length === 0) return false;
 
   return aliases.some((alias) => {
-    const needle = normalizeText(alias).replace(/^(the|a|an)\\s+/, '');
+    const needle = normalizeText(alias).replace(/^(the|a|an)\s+/, '');
     if (needle.length < 3) return false;
-    return candidates.some((title) =>
-      title === needle
-      || title.startsWith(needle + ' ')
-      || title.startsWith(needle + ':')
-      || title.startsWith(needle + ' -')
-      || title.startsWith(needle + '–')
-    );
+    return candidates.some((title) => {
+      const paddedTitle = ' ' + title.replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+      const paddedNeedle = ' ' + needle.replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+      return paddedTitle.includes(paddedNeedle);
+    });
   });
 }
 
@@ -464,9 +464,9 @@ function mergeMediaItems(target: SagaGroup, items: SagaMediaItem[]): void {
 
 function updateGroupArtwork(group: SagaGroup, collection?: any): void {
   const firstWithPoster = group.items.find((item) => item.poster_path);
-  group.poster_path = collection?.poster_path || group.poster_path || firstWithPoster?.poster_path || null;
-  group.backdrop_path = collection?.backdrop_path || group.backdrop_path
-    || group.items.find((item) => item.backdrop_path)?.backdrop_path || null;
+  const firstWithBackdrop = group.items.find((item) => item.backdrop_path);
+  group.poster_path = collection?.poster_path || group.poster_path || firstWithPoster?.poster_path || firstWithBackdrop?.backdrop_path || null;
+  group.backdrop_path = collection?.backdrop_path || group.backdrop_path || firstWithBackdrop?.backdrop_path || null;
   group.overview = collection?.overview || group.overview || firstWithPoster?.overview || group.description;
 }
 
@@ -524,6 +524,7 @@ async function discoverSearchGroup(seed: SearchGroupSeed): Promise<{ seed: Searc
   responses.flat().forEach((raw: any) => {
     if (raw?.media_type !== 'movie' && raw?.media_type !== 'tv') return;
     if (!matchesAliases(raw, seed.aliases)) return;
+    if (seed.slug === 'avatar' && raw.media_type !== 'movie') return;
     if (seed.animeOnly && !isAnimeResult(raw)) return;
     const item = normalizeMedia(raw, raw.media_type);
     if (item) items.push(item);
@@ -760,8 +761,9 @@ export async function fetchSagaCollection(collectionId: number): Promise<SagaGro
   const items = toCollectionMedia(collection.parts);
   if (items.length < 2) return null;
   const name = String(collection.name || 'Collection');
-  const animeItems = items.filter((item) => item.original_language === 'ja' || item.original_language === 'zh'
-    || item.origin_country?.includes('JP') || item.origin_country?.includes('CN') || item.origin_country?.includes('TW'));
+  const animeItems = items.filter((item) => item.genre_ids?.includes(16)
+    && (item.original_language === 'ja'
+      || (item.original_language === 'zh' && (item.origin_country?.includes('CN') || item.origin_country?.includes('TW')))));
   const isAnime = animeItems.length >= Math.ceil(items.length / 2);
   const group: SagaGroup = {
     slug: 'collection-' + collectionId,
