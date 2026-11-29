@@ -335,7 +335,7 @@ export const CarouselCard = React.memo<{
         style={palette?.style}
       >
         {renderContent && <>
-        <div className="relative w-full aspect-[2/3] shrink-0">
+        <div className="relative w-full shrink-0">
         {/* Type badge */}
         {!preview?.customImage && <span data-card-type-badge className="absolute top-2 left-2 z-10 px-2 py-1 rounded-lg bg-black/75 text-[10px] font-semibold uppercase tracking-wider text-white/80">
           {typeLabel}
