@@ -611,7 +611,7 @@ export const LiquidDropdown: React.FC<LiquidDropdownProps> = ({
               pendant et après l'animation. Sans lui, Chrome sous Windows
               redessinait le texte à la fin de chaque fondu, d'où un léger
               scintillement. */}
-          <div ref={contentRef} className={cn('pointer-events-auto will-change-transform', panelClassName)} style={{ opacity: 0 }}>
+          <div ref={contentRef} data-liquid-content className={cn('pointer-events-auto will-change-transform', panelClassName)} style={{ opacity: 0 }}>
             {children}
           </div>
         </div>
@@ -951,6 +951,7 @@ export const LiquidSheet: React.FC<LiquidSheetProps> = ({
             (fermeture), au lieu de retirer puis recréer leurs calques. */}
         <div
           ref={contentRef}
+          data-liquid-sheet-content
           className={cn('pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-2 [will-change:transform,opacity]', contentClassName)}
         >
           {children}
