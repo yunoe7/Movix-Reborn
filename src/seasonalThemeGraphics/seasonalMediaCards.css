@@ -1,18 +1,14 @@
-/* ── MOVIX seasonal media cards: carousel, search grid and compact list ──
-   Keep poster art and metadata intact; the seasonal layer changes the shell
-   and existing controls only. */
-html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-media-card] {
+/* Halloween: preserve the existing illustrated carousel frame, coffin badges,
+   and spider interaction in halloween-ui.css. This file only extends the
+   newly covered search grid/list surfaces. */
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-media-card="grid"],
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-media-card="list"] {
   border-color: rgba(190, 112, 83, .58) !important;
   background-color: rgba(19, 12, 19, .94);
   box-shadow:
     0 0 0 1px rgba(31, 13, 27, .88),
     0 10px 28px rgba(0, 0, 0, .34),
     inset 0 0 20px rgba(118, 48, 71, .12);
-}
-html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-media-card="grid"],
-html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-media-card="list"] {
-  outline: 1px solid rgba(238, 145, 75, .22);
-  outline-offset: -4px;
   background-image:
     radial-gradient(circle at 100% 0, rgba(244, 117, 42, .12), transparent 34%),
     linear-gradient(145deg, rgba(47, 25, 38, .32), transparent 54%);
@@ -20,47 +16,42 @@ html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-me
 html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-media-card="list"] {
   border-left: 2px solid rgba(226, 119, 57, .68) !important;
 }
-html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-media-card] [data-card-type-badge] {
-  border: 1px solid rgba(225, 146, 93, .66);
-  border-radius: 5px;
-  background: linear-gradient(145deg, rgba(45, 28, 42, .97), rgba(22, 14, 24, .98));
-  color: #ffc18a;
-  box-shadow: 0 2px 9px rgba(0, 0, 0, .4), 0 0 9px rgba(235, 113, 42, .16);
-  letter-spacing: .08em;
-}
-html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-media-card] [data-card-watchlist] {
-  border: 1px solid rgba(239, 143, 69, .76);
-  background: rgba(31, 17, 20, .94);
-  color: #ffb36c;
-  box-shadow: 0 0 12px rgba(234, 88, 12, .22);
-}
-html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-media-card] [data-card-watchlist] svg {
-  color: #ffad63;
-}
 html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-media-card="list"] h3 {
   color: #ffe1c1;
   text-shadow: 0 1px 9px rgba(234, 88, 12, .16);
 }
 html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-media-card="list"] p,
 html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-media-card="list"] .media-card-muted {
-  color: rgba(255, 226, 203, .68);
+  color: rgba(255, 226, 203, .76);
 }
-html:is(.halloween-theme, [data-seasonal-components="halloween"]) .carousel-card {
-  border-radius: 13px;
-  box-shadow:
-    0 0 0 1px rgba(42, 19, 35, .9),
-    0 9px 26px rgba(0, 0, 0, .4),
-    0 0 15px rgba(234, 88, 12, .2);
+/* List actions stay inline; the hanging-spider treatment belongs to poster
+   buttons and must not cover the title or synopsis in a horizontal row. */
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-media-card="list"] [data-card-watchlist-inline] {
+  position: relative;
+  top: auto;
+  right: auto;
+  padding: 6px 10px;
+  border: 1px solid rgba(201, 106, 44, .82);
+  border-radius: 9px;
+  background: rgba(30, 16, 12, .92);
+  color: #f6b27c;
+  box-shadow: 0 0 8px rgba(234, 88, 12, .18);
 }
-html:is(.halloween-theme, [data-seasonal-components="halloween"]) .carousel-card:hover {
-  box-shadow:
-    0 0 0 1px rgba(242, 165, 104, .7),
-    0 12px 30px rgba(0, 0, 0, .46),
-    0 0 22px rgba(234, 88, 12, .34);
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-card-watchlist-inline]::after {
+  content: none !important;
+}
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-card-watchlist-inline] svg {
+  color: #f39243;
+}
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-media-card] [data-card-details] {
+  z-index: 6;
+}
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-media-card]:focus-within {
+  outline: 2px solid rgba(242, 165, 104, .72);
+  outline-offset: 3px;
 }
 @media (prefers-reduced-motion: reduce) {
-  html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-media-card],
-  html:is(.halloween-theme, [data-seasonal-components="halloween"]) .carousel-card {
+  html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-media-card] {
     transition: none !important;
   }
 }
@@ -122,7 +113,7 @@ html:is(.christmas-theme, [data-seasonal-components="christmas"]) .carousel-card
 html:is(.christmas-theme, [data-seasonal-components="christmas"]) .carousel-card::before {
   content: '';
   position: absolute;
-  z-index: 11;
+  z-index: 1;
   inset: 0;
   border: 1px solid rgba(238, 224, 193, .5);
   border-radius: inherit;
@@ -136,7 +127,7 @@ html:is(.christmas-theme, [data-seasonal-components="christmas"]) .carousel-card
 html:is(.christmas-theme, [data-seasonal-components="christmas"]) .carousel-card::after {
   content: '';
   position: absolute;
-  z-index: 12;
+  z-index: 1;
   inset: 0;
   border-radius: inherit;
   box-shadow: inset 0 0 0 3px rgba(16, 69, 49, .6), inset 0 0 0 4px rgba(231, 207, 159, .22);
@@ -206,4 +197,41 @@ html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-movix-me
   border: 1px solid rgba(238, 224, 193, .3);
   border-radius: 9px;
   pointer-events: none;
+}
+
+/* Keep seasonal ornament layers below meaningful card content. */
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-movix-media-card] [data-card-details] {
+  z-index: 6;
+}
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-movix-media-card="carousel"] [data-card-details] {
+  z-index: 2;
+}
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-card-episode-badge] {
+  border: 1px solid rgba(226, 198, 139, .72);
+  background: linear-gradient(135deg, rgba(145, 37, 49, .96), rgba(15, 54, 42, .98));
+  color: #fff0d1;
+  box-shadow: 0 2px 9px rgba(0, 0, 0, .4), 0 0 10px rgba(226, 198, 139, .16);
+}
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-card-watchlist-inline] {
+  border: 1px solid rgba(226, 198, 139, .78);
+  border-radius: 9px;
+  background: rgba(15, 42, 36, .96);
+  color: #f4d38b;
+  box-shadow: 0 0 10px rgba(226, 198, 139, .16);
+}
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-card-watchlist-inline] svg {
+  color: #f4d38b;
+}
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-card-rating] svg,
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-card-year] svg {
+  color: #f4d38b;
+  opacity: 1;
+}
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-card-rating] span,
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-card-year] span {
+  color: rgba(255, 240, 209, .88);
+}
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-movix-media-card]:focus-within {
+  outline: 2px solid rgba(247, 225, 174, .78);
+  outline-offset: 3px;
 }
