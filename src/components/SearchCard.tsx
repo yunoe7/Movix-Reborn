@@ -169,11 +169,12 @@ export const SearchGridCard: React.FC<GridCardProps> = React.memo(({ item, index
             transition={{ duration: 0.3, delay: Math.min(index * 0.03, 0.5) }}
             whileHover={{ scale: 1.05 }}
             data-ambient-surface
+            data-movix-media-card="grid"
             className={`${palette ? 'media-color-card' : ''} relative group rounded-xl overflow-hidden bg-white/5 border border-white/10 hover:border-white/20 transition-colors`}
             style={palette?.style}
         >
             {/* Badge */}
-            <span className="absolute top-2 left-2 z-10 px-2 py-1 rounded-lg bg-black/75 text-[10px] font-semibold uppercase tracking-wider text-white/80">
+            <span data-card-type-badge className="absolute top-2 left-2 z-10 px-2 py-1 rounded-lg bg-black/75 text-[10px] font-semibold uppercase tracking-wider text-white/80">
                 {item.media_type === 'tv' ? serieLabel : movieLabel}
             </span>
 
@@ -181,6 +182,7 @@ export const SearchGridCard: React.FC<GridCardProps> = React.memo(({ item, index
             <Tooltip>
                 <TooltipTrigger asChild>
                     <motion.button
+                        data-card-watchlist
                         onClick={toggle}
                         whileTap={{ scale: 0.7 }}
                         className={`absolute top-2 right-2 z-20 p-2 rounded-full transition-all duration-200 md:opacity-0 md:group-hover:opacity-100 md:group-has-[:focus-visible]:opacity-100 ${starred ? 'bg-yellow-500/25 border border-yellow-400/30' : 'bg-black/55 hover:bg-black/70'}`}
@@ -310,11 +312,12 @@ export const SearchListCard: React.FC<ListCardProps> = React.memo(({ item, index
         >
             <Link
                 to={`/${item.media_type}/${encodeId(item.id)}`}
+                data-movix-media-card="list"
                 className={`${palette ? 'media-color-card' : ''} flex gap-4 p-4 rounded-xl bg-white/5 border border-white/10 hover:border-white/20 hover:bg-white/[0.08] transition-all group`}
                 style={palette?.style}
             >
                 <div className="relative flex-shrink-0">
-                    <span className="absolute top-1 left-1 z-10 px-2 py-1 rounded-lg bg-black/75 text-[10px] font-semibold uppercase tracking-wider text-white/80">
+                    <span data-card-type-badge className="absolute top-1 left-1 z-10 px-2 py-1 rounded-lg bg-black/75 text-[10px] font-semibold uppercase tracking-wider text-white/80">
                         {item.media_type === 'tv' ? serieLabel : movieLabel}
                     </span>
                     <img
@@ -351,6 +354,7 @@ export const SearchListCard: React.FC<ListCardProps> = React.memo(({ item, index
                         <Tooltip>
                             <TooltipTrigger asChild>
                                 <motion.button
+                                    data-card-watchlist
                                     onClick={toggle}
                                     whileTap={{ scale: 0.85 }}
                                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all duration-200 relative z-10 ${starred ? 'bg-yellow-500/10 border border-yellow-400/20' : 'bg-white/5 hover:bg-white/10'}`}
