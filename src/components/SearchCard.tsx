@@ -183,6 +183,8 @@ export const SearchGridCard: React.FC<GridCardProps> = React.memo(({ item, index
                 <TooltipTrigger asChild>
                     <motion.button
                         data-card-watchlist
+                        aria-label={starred ? t('profile.removeFromWatchlist') : t('profile.addToWatchlist')}
+                        aria-pressed={starred}
                         onClick={toggle}
                         whileTap={{ scale: 0.7 }}
                         className={`absolute top-2 right-2 z-20 p-2 rounded-full transition-all duration-200 md:opacity-0 md:group-hover:opacity-100 md:group-has-[:focus-visible]:opacity-100 ${starred ? 'bg-yellow-500/25 border border-yellow-400/30' : 'bg-black/55 hover:bg-black/70'}`}
@@ -355,6 +357,8 @@ export const SearchListCard: React.FC<ListCardProps> = React.memo(({ item, index
                             <TooltipTrigger asChild>
                                 <motion.button
                                     data-card-watchlist-inline
+                                    aria-label={starred ? t('profile.removeFromWatchlist') : t('profile.addToWatchlist')}
+                                    aria-pressed={starred}
                                     onClick={toggle}
                                     whileTap={{ scale: 0.85 }}
                                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all duration-200 relative z-10 ${starred ? 'bg-yellow-500/10 border border-yellow-400/20' : 'bg-white/5 hover:bg-white/10'}`}
