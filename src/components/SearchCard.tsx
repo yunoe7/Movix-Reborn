@@ -170,9 +170,10 @@ export const SearchGridCard: React.FC<GridCardProps> = React.memo(({ item, index
             whileHover={{ scale: 1.05 }}
             data-ambient-surface
             data-movix-media-card="grid"
-            className={`${palette ? 'media-color-card' : ''} relative group rounded-xl overflow-hidden bg-white/5 border border-white/10 hover:border-white/20 transition-colors`}
+            className={`${palette ? 'media-color-card' : ''} relative group flex flex-col rounded-xl overflow-hidden bg-[#101010] border border-white/10 hover:border-white/20 transition-colors`}
             style={palette?.style}
         >
+            <div className="relative w-full aspect-[2/3] shrink-0">
             {/* Badge */}
             <span data-card-type-badge className="absolute top-2 left-2 z-10 px-2 py-1 rounded-lg bg-black/75 text-[10px] font-semibold uppercase tracking-wider text-white/80">
                 {item.media_type === 'tv' ? serieLabel : movieLabel}
@@ -223,7 +224,7 @@ export const SearchGridCard: React.FC<GridCardProps> = React.memo(({ item, index
 
             {/* Voile sombre de survol (lisibilité) */}
             {cardsBaseGradient && (
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-transparent md:opacity-0 md:group-hover:opacity-100 md:group-has-[:focus-visible]:opacity-100 transition-opacity duration-300 pointer-events-none" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/15 to-transparent opacity-0 group-hover:opacity-100 group-has-[:focus-visible]:opacity-100 transition-opacity duration-300 pointer-events-none" />
             )}
 
             {/* Garder les calques montés pour fondre la couleur même pendant le survol. */}
@@ -232,8 +233,9 @@ export const SearchGridCard: React.FC<GridCardProps> = React.memo(({ item, index
                 <div className="media-card-color-overlay absolute inset-0 md:opacity-0 md:group-hover:opacity-100 md:group-has-[:focus-visible]:opacity-100 transition-opacity duration-300" />
             </div>
 
-            {/* Survol ou focus clavier : un clic ne doit pas garder les détails ouverts. */}
-            <div data-card-details className="absolute bottom-0 left-0 right-0 p-3 md:opacity-0 md:group-hover:opacity-100 md:group-has-[:focus-visible]:opacity-100 md:translate-y-2 md:group-hover:translate-y-0 md:group-has-[:focus-visible]:translate-y-0 transition-all duration-300 pointer-events-none">
+            </div>
+            {/* Informations visibles sous l'affiche, comme sur les cartes d'épisodes. */}
+            <div data-card-details className="relative z-0 flex min-h-[118px] flex-col bg-[#101010] p-3 pointer-events-none">
                 <h3 className="text-sm font-bold text-white line-clamp-1 mb-1">
                     {item.title || item.name}
                 </h3>
