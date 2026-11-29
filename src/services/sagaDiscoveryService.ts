@@ -1,17 +1,21 @@
 import axios from 'axios';
 import { getTmdbLanguage } from '../i18n';
 import {
-  asNumber, isAnimeResult, matchesAliases, mergeMediaItems, normalizeMedia, mediaReleaseSort, updateGroupArtwork,
+  asNumber, buildDirectCollectionGroup, isAnimeResult, isValidCachedCatalog, matchesAliases,
+  mergeMediaItems, normalizeMedia, mediaReleaseSort, updateGroupArtwork, SEARCH_QUERY_LIMITS,
   COLLECTION_SEEDS, FRANCHISE_SEARCH_SEEDS, ANIME_SEARCH_SEEDS,
-  type CollectionSeed, type SearchGroupSeed, type SagaGroup, type SagaMediaItem,
+  type CollectionSeed, type SearchGroupSeed, type SagaGroup, type SagaMediaItem, type TmdbRaw,
 } from './sagaCatalogCore';
 
-export { SAGA_CATEGORY_META, getDailySagaRotation, getSagaSlugForTitle, getSagaCounts, sortSagaItems } from './sagaCatalogCore';
+export {
+  SAGA_CATEGORY_META, filterSagaGroups, findGroupForCollection, getDailySagaRotation,
+  getSagaSlugForTitle, getSagaCounts, pickSagaPoster, searchSagaQuery, sortSagaItems,
+} from './sagaCatalogCore';
 export type { SagaCategory, SagaGroup, SagaMediaItem, SagaOrder } from './sagaCatalogCore';
 
 const TMDB_API = 'https://api.themoviedb.org/3';
 const TMDB_API_KEY = import.meta.env.VITE_TMDB_API_KEY || '';
-const CACHE_KEY = 'movix_saga_franchise_index_v2_' + getTmdbLanguage().toLowerCase();
+const CACHE_KEY = 'movix_saga_franchise_index_v3_' + getTmdbLanguage().toLowerCase();
 const POSTER_CACHE_KEY = CACHE_KEY + '_poster_artwork';
 const CACHE_TTL_MS = 12 * 60 * 60 * 1000;
 const REQUEST_TIMEOUT_MS = 10000;
@@ -44,8 +48,8 @@ function safeReadCache(cacheKey = CACHE_KEY): SagaGroup[] | null {
     const raw = localStorage.getItem(cacheKey);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as { timestamp?: number; groups?: SagaGroup[] };
-    if (!parsed || Date.now() - asNumber(parsed.timestamp) > CACHE_TTL_MS || !Array.isArray(parsed.groups)) return null;
-    return parsed.groups;
+    if (!isValidCachedCatalog(parsed, Date.now(), CACHE_TTL_MS)) return null;
+    return Array.isArray(parsed.groups) ? parsed.groups : null;
   } catch {
     return null;
   }
@@ -92,25 +96,25 @@ async function tmdbGet<T>(path: string, params: Record<string, unknown> = {}): P
   }
 }
 
-async function discoverCollectionSeed(seed: CollectionSeed): Promise<{ collections: any[]; seed: CollectionSeed }> {
+async function discoverCollectionSeed(seed: CollectionSeed): Promise<{ collections: TmdbRaw[]; seed: CollectionSeed }> {
   // Les IDs explicites sont des raccourcis, jamais une preuve d'appartenance.
   // On recherche aussi par nom, puis on revalide le vrai nom de chaque collection.
   const ids = new Set<number>(seed.ids || []);
   const searches = await mapWithConcurrency(seed.queries.slice(0, 2), 2, async (query) => {
-    const response = await tmdbGet<{ results?: any[] }>('/search/collection', { query, include_adult: false, page: 1 });
+    const response = await tmdbGet<{ results?: TmdbRaw[] }>('/search/collection', { query, include_adult: false, page: 1 });
     return Array.isArray(response?.results) ? response.results.slice(0, 5) : [];
   });
-  searches.flat().forEach((collection: any) => {
+  searches.flat().forEach((collection: TmdbRaw) => {
     const id = asNumber(collection?.id);
     if (!id || !matchesAliases(collection, seed.aliases || [seed.name])) return;
     ids.add(id);
   });
 
   const details = await mapWithConcurrency(Array.from(ids).slice(0, 6), 4, async (id) => {
-    return tmdbGet<any>('/collection/' + id);
+    return tmdbGet<TmdbRaw>('/collection/' + id);
   });
-  const verified = details.filter((collection: any) =>
-    collection
+  const verified = details.filter((collection: TmdbRaw | null): collection is TmdbRaw =>
+    collection !== null
     && matchesAliases(collection, seed.aliases || [seed.name])
     && Array.isArray(collection.parts)
     && collection.parts.length >= 2
@@ -119,9 +123,10 @@ async function discoverCollectionSeed(seed: CollectionSeed): Promise<{ collectio
 }
 
 async function discoverSearchGroup(seed: SearchGroupSeed): Promise<{ seed: SearchGroupSeed; items: SagaMediaItem[] }> {
-  const searchQueries = seed.queries.slice(0, seed.animeOnly ? 3 : 2);
+  const limit = seed.animeOnly ? SEARCH_QUERY_LIMITS.anime : SEARCH_QUERY_LIMITS.nonAnime;
+  const searchQueries = seed.queries.slice(0, limit);
   const responses = await mapWithConcurrency(searchQueries, 3, async (query) => {
-    const response = await tmdbGet<{ results?: any[] }>('/search/multi', {
+    const response = await tmdbGet<{ results?: TmdbRaw[] }>('/search/multi', {
       query,
       include_adult: false,
       page: 1,
@@ -130,18 +135,18 @@ async function discoverSearchGroup(seed: SearchGroupSeed): Promise<{ seed: Searc
   });
 
   const items: SagaMediaItem[] = [];
-  responses.flat().forEach((raw: any) => {
+  responses.flat().forEach((raw: TmdbRaw) => {
     if (raw?.media_type !== 'movie' && raw?.media_type !== 'tv') return;
     if (!matchesAliases(raw, seed.aliases)) return;
     if (seed.slug === 'avatar' && raw.media_type !== 'movie') return;
     if (seed.animeOnly && !isAnimeResult(raw)) return;
-    const item = normalizeMedia(raw, raw.media_type);
+    const item = normalizeMedia(raw, raw.media_type === 'movie' ? 'movie' : 'tv');
     if (item) items.push(item);
   });
   return { seed, items };
 }
 
-function toCollectionMedia(parts: any[]): SagaMediaItem[] {
+function toCollectionMedia(parts: TmdbRaw[]): SagaMediaItem[] {
   return parts
     .map((part) => normalizeMedia(part, 'movie'))
     .filter((item): item is SagaMediaItem => Boolean(item))
@@ -312,30 +317,10 @@ export async function fetchFeaturedSagaCatalog(forceRefresh = false): Promise<Sa
 /** Fetch one exact TMDB collection even when its search term is not in the discovery seed list. */
 export async function fetchSagaCollection(collectionId: number): Promise<SagaGroup | null> {
   if (!Number.isFinite(collectionId) || collectionId <= 0) return null;
-  const collection = await tmdbGet<any>('/collection/' + collectionId);
+  const collection = await tmdbGet<TmdbRaw>('/collection/' + collectionId);
   if (!collection || !Array.isArray(collection.parts)) return null;
-  const items = toCollectionMedia(collection.parts);
-  if (items.length < 2) return null;
-  const name = String(collection.name || 'Collection');
-  const animeItems = items.filter((item) => item.genre_ids?.includes(16)
-    && (item.original_language === 'ja'
-      || (item.original_language === 'zh' && (item.origin_country?.includes('CN') || item.origin_country?.includes('TW')))));
-  const isAnime = animeItems.length >= Math.ceil(items.length / 2);
-  const group: SagaGroup = {
-    slug: 'collection-' + collectionId,
-    name,
-    description: String(collection.overview || 'Les films réunis dans cette collection.'),
-    category: isAnime ? 'anime' : 'adventure',
-    studios: isAnime ? ['Anime'] : [],
-    poster_path: collection.poster_path || items.find((item) => item.poster_path)?.poster_path || null,
-    backdrop_path: collection.backdrop_path || items.find((item) => item.backdrop_path)?.backdrop_path || null,
-    overview: String(collection.overview || ''),
-    items,
-    source: 'tmdb-collection',
-    collectionIds: [collectionId],
-    featured: false,
-    isAnime,
-  };
+  const group = buildDirectCollectionGroup(collection, collectionId);
+  if (group.items.length < 2) return null;
   await hydrateMissingPosters([group]);
   updateGroupArtwork(group, collection);
   return group;

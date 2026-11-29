@@ -1,4 +1,4 @@
-// Logique pure du catalogue Saga : types, graines et rÃ¨gles vÃ©rifiables sans rÃ©seau.
+// Logique pure du catalogue Saga : types, graines et règles vérifiables sans réseau.
 // La couche TMDB/localStorage vit dans sagaDiscoveryService.ts et importe ce module.
 
 export type SagaCategory =
@@ -232,9 +232,15 @@ export const FRANCHISE_SEARCH_SEEDS: SearchGroupSeed[] = [
   },
   {
     slug: 'dc-universe', name: 'Univers DC', category: 'superheroes', studios: ['DC', 'Warner Bros.'],
-    queries: ['Peacemaker', 'The Penguin', 'Doom Patrol', 'Titans', 'The Sandman'],
-    aliases: ['Peacemaker', 'The Penguin', 'Doom Patrol', 'Titans', 'The Sandman'],
-    description: 'Les séries et films inspirés des univers DC.',
+    queries: [
+      'Batman', 'Superman', 'Wonder Woman', 'Justice League', 'The Flash', 'Aquaman',
+      'Suicide Squad', 'Peacemaker', 'The Penguin', 'Doom Patrol', 'Titans',
+    ],
+    aliases: [
+      'Batman', 'Superman', 'Wonder Woman', 'Justice League', 'The Flash', 'Aquaman',
+      'Suicide Squad', 'Peacemaker', 'The Penguin', 'Doom Patrol', 'Titans',
+    ],
+    description: 'Les films et séries de l’univers DC, de Batman à Justice League.',
   },
   {
     slug: 'middle-earth', name: 'Terre du Milieu', category: 'fantasy', studios: ['Warner Bros.', 'New Line Cinema'],
@@ -299,6 +305,9 @@ export const ANIME_SEARCH_SEEDS: SearchGroupSeed[] = [
   { slug: 'black-clover', name: 'Black Clover', category: 'anime', studios: ['Anime', 'Pierrot'], queries: ['Black Clover'], aliases: ['Black Clover'], animeOnly: true, description: 'Asta et les chevaliers-mages du royaume de Clover.' },
   { slug: 'the-seven-deadly-sins', name: 'Seven Deadly Sins', category: 'anime', studios: ['Anime', 'A-1 Pictures'], queries: ['The Seven Deadly Sins', 'Nanatsu no Taizai'], aliases: ['Seven Deadly Sins', 'Nanatsu no Taizai'], animeOnly: true, description: 'Les aventures des sept chevaliers légendaires.' },
   { slug: 'dr-stone', name: 'Dr. Stone', category: 'anime', studios: ['Anime', 'TMS Entertainment'], queries: ['Dr. Stone'], aliases: ['Dr. Stone'], animeOnly: true, description: 'Senku et la reconstruction de la civilisation par la science.' },
+  { slug: 'one-punch-man', name: 'One-Punch Man', category: 'anime', studios: ['Anime', 'Madhouse', 'J.C.Staff'], queries: ['One-Punch Man', 'One Punch Man'], aliases: ['One-Punch Man', 'One Punch Man'], animeOnly: true, description: 'Saitama, le héros qui bat ses ennemis d’un seul coup.' },
+  { slug: 'mob-psycho-100', name: 'Mob Psycho 100', category: 'anime', studios: ['Anime', 'Bones'], queries: ['Mob Psycho 100'], aliases: ['Mob Psycho 100'], animeOnly: true, description: 'Shigeo Kageyama et ses pouvoirs psychiques.' },
+  { slug: 're-zero', name: 'Re:Zero', category: 'anime', studios: ['Anime', 'White Fox'], queries: ['Re:Zero', 'Re:Zero Starting Life in Another World'], aliases: ['Re:Zero'], animeOnly: true, description: 'Subaru et les multiples tentatives de survie dans un autre monde.' },
 ];
 
 export const normalizeText = (value: string): string => value
@@ -308,14 +317,39 @@ export const normalizeText = (value: string): string => value
   .replace(/[^a-z0-9]+/g, ' ')
   .trim();
 
+/** Payload TMDB minimal : les réponses ne sont pas typées par l'API. */
+export interface TmdbRaw {
+  id?: number | string;
+  title?: string;
+  name?: string;
+  original_title?: string;
+  original_name?: string;
+  overview?: string;
+  poster_path?: string | null;
+  backdrop_path?: string | null;
+  release_date?: string | null;
+  first_air_date?: string | null;
+  vote_average?: number;
+  popularity?: number;
+  original_language?: string;
+  origin_country?: string[];
+  genre_ids?: unknown[];
+  genres?: TmdbRaw[];
+  parts?: TmdbRaw[];
+  results?: TmdbRaw[];
+  file_path?: string;
+  iso_639_1?: string | null;
+  [key: string]: unknown;
+}
+
 export const asNumber = (value: unknown): number => {
   const number = Number(value);
   return Number.isFinite(number) ? number : 0;
 };
 
-export function normalizeMedia(raw: any, mediaType: 'movie' | 'tv'): SagaMediaItem | null {
+export function normalizeMedia(raw: TmdbRaw | null | undefined, mediaType: 'movie' | 'tv'): SagaMediaItem | null {
   const id = asNumber(raw?.id);
-  if (!id) return null;
+  if (!id || !raw) return null;
   const title = String(raw.title || raw.name || raw.original_title || raw.original_name || '').trim();
   if (!title) return null;
   return {
@@ -335,13 +369,13 @@ export function normalizeMedia(raw: any, mediaType: 'movie' | 'tv'): SagaMediaIt
   };
 }
 
-export function isAnimeResult(raw: any): boolean {
+export function isAnimeResult(raw: TmdbRaw | null | undefined): boolean {
   const language = String(raw?.original_language || '').toLowerCase();
   const countries: string[] = Array.isArray(raw?.origin_country) ? raw.origin_country : [];
   const genreIds: number[] = Array.isArray(raw?.genre_ids)
     ? raw.genre_ids.map(asNumber)
     : Array.isArray(raw?.genres)
-      ? raw.genres.map((genre: any) => asNumber(genre?.id))
+      ? raw.genres.map((genre: TmdbRaw) => asNumber(genre?.id))
       : [];
 
   // Le pays/la langue seuls ne suffisent pas : on exclut les films live-action
@@ -352,7 +386,7 @@ export function isAnimeResult(raw: any): boolean {
     || (language === 'ko' && countries.includes('KR'));
 }
 
-export function matchesAliases(raw: any, aliases: string[]): boolean {
+export function matchesAliases(raw: TmdbRaw | null | undefined, aliases: string[]): boolean {
   const candidates = [
     raw?.title,
     raw?.name,
@@ -394,10 +428,92 @@ export function mergeMediaItems(target: SagaGroup, items: SagaMediaItem[]): void
   target.items.sort(mediaReleaseSort);
 }
 
-export function updateGroupArtwork(group: SagaGroup, collection?: any): void {
+export const SEARCH_QUERY_LIMITS = { nonAnime: 6, anime: 5 } as const;
+
+export const pickSagaPoster = (item: SagaMediaItem | undefined, fallbackPoster?: string | null): string | null =>
+  item?.poster_path || fallbackPoster || null;
+
+export function searchSagaQuery(group: SagaGroup, query: string): boolean {
+  const needle = normalizeText(query);
+  if (!needle) return true;
+  const haystack = [
+    group.name,
+    group.slug,
+    group.description,
+    group.overview,
+    ...(group.studios || []),
+    ...group.items.flatMap((item) => [item.title, item.original_title || '']),
+  ].map(normalizeText).join(' ');
+  return haystack.includes(needle);
+}
+
+export function filterSagaGroups(
+  groups: SagaGroup[],
+  filters: { query: string; category: SagaCategory | 'all'; studio: string },
+): SagaGroup[] {
+  return groups.filter((group) => {
+    if (filters.category !== 'all' && group.category !== filters.category) return false;
+    if (filters.studio !== 'all' && !(group.studios || []).includes(filters.studio)) return false;
+    return searchSagaQuery(group, filters.query);
+  });
+}
+
+export function isValidCachedCatalog(value: unknown, now = Date.now(), ttlMs = 12 * 60 * 60 * 1000): boolean {
+  if (!value || typeof value !== 'object') return false;
+  const cached = value as { timestamp?: unknown; groups?: unknown };
+  if (!Number.isFinite(cached.timestamp) || Number(cached.timestamp) > now + 60_000) return false;
+  if (now - Number(cached.timestamp) > ttlMs || !Array.isArray(cached.groups)) return false;
+  const categories = new Set(SAGA_CATEGORY_META.map((category) => category.id));
+  return cached.groups.every((value: unknown) => {
+    if (!value || typeof value !== 'object') return false;
+    const entry = value as Partial<SagaGroup>;
+    return typeof entry.slug === 'string'
+      && typeof entry.name === 'string'
+      && categories.has(entry.category as SagaCategory)
+      && Array.isArray(entry.items)
+      && Array.isArray(entry.studios)
+      && typeof entry.featured === 'boolean'
+      && typeof entry.isAnime === 'boolean';
+  });
+}
+
+export function buildDirectCollectionGroup(collection: TmdbRaw | null | undefined, collectionId: number): SagaGroup {
+  const parts = Array.isArray(collection?.parts) ? collection.parts : [];
+  const items = parts
+    .map((part: TmdbRaw) => normalizeMedia(part, 'movie'))
+    .filter((item): item is SagaMediaItem => Boolean(item))
+    .sort(mediaReleaseSort);
+  const curated = COLLECTION_SEEDS.find((seed) => (seed.ids || []).includes(collectionId));
+  const isAnime = Boolean(curated?.category === 'anime')
+    || parts.filter((part: TmdbRaw) => isAnimeResult(part)).length >= Math.ceil(parts.length / 2);
+
+  return {
+    slug: 'collection-' + collectionId,
+    name: curated?.name || String(collection?.name || 'Collection'),
+    description: curated?.description || String(collection?.overview || 'Les films réunis dans cette collection.'),
+    category: curated?.category || (isAnime ? 'anime' : 'adventure'),
+    studios: curated ? [...curated.studios] : (isAnime ? ['Anime'] : []),
+    poster_path: collection?.poster_path || null,
+    backdrop_path: collection?.backdrop_path || null,
+    overview: String(collection?.overview || ''),
+    items,
+    source: 'tmdb-collection',
+    collectionIds: [collectionId],
+    featured: false,
+    chronologicalHints: curated?.chronologicalHints,
+    isAnime,
+  };
+}
+
+export function findGroupForCollection(groups: SagaGroup[], collectionId: number): SagaGroup | null {
+  return groups.find((group) => group.collectionIds.includes(collectionId)) || null;
+}
+
+export function updateGroupArtwork(group: SagaGroup, collection?: TmdbRaw | null): void {
   const firstWithPoster = group.items.find((item) => item.poster_path);
   const firstWithBackdrop = group.items.find((item) => item.backdrop_path);
-  group.poster_path = collection?.poster_path || group.poster_path || firstWithPoster?.poster_path || firstWithBackdrop?.backdrop_path || null;
+  // Un backdrop est une image 16:9 : il ne doit jamais occuper l'emplacement d'une affiche 2:3.
+  group.poster_path = collection?.poster_path || group.poster_path || firstWithPoster?.poster_path || null;
   group.backdrop_path = collection?.backdrop_path || group.backdrop_path || firstWithBackdrop?.backdrop_path || null;
   group.overview = collection?.overview || group.overview || firstWithPoster?.overview || group.description;
 }
