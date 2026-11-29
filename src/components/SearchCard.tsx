@@ -230,18 +230,18 @@ export const SearchGridCard: React.FC<GridCardProps> = React.memo(({ item, index
             </div>
 
             {/* Survol ou focus clavier : un clic ne doit pas garder les détails ouverts. */}
-            <div className="absolute bottom-0 left-0 right-0 p-3 md:opacity-0 md:group-hover:opacity-100 md:group-has-[:focus-visible]:opacity-100 md:translate-y-2 md:group-hover:translate-y-0 md:group-has-[:focus-visible]:translate-y-0 transition-all duration-300 pointer-events-none">
+            <div data-card-details className="absolute bottom-0 left-0 right-0 p-3 md:opacity-0 md:group-hover:opacity-100 md:group-has-[:focus-visible]:opacity-100 md:translate-y-2 md:group-hover:translate-y-0 md:group-has-[:focus-visible]:translate-y-0 transition-all duration-300 pointer-events-none">
                 <h3 className="text-sm font-bold text-white line-clamp-1 mb-1">
                     {item.title || item.name}
                 </h3>
                 <div className="flex items-center gap-2 mb-1">
-                    <div className="flex items-center gap-1">
+                    <div data-card-rating className="flex items-center gap-1">
                         <Star className="w-3 h-3 text-yellow-400" />
                         <span className="text-xs text-white/80">
                             {item.vote_average ? item.vote_average.toFixed(1) : 'N/A'}
                         </span>
                     </div>
-                    <span className="media-card-muted text-xs text-white/60">
+                    <span data-card-year className="media-card-muted text-xs text-white/60">
                         {new Date(item.release_date || item.first_air_date || '').getFullYear()}
                     </span>
                 </div>
@@ -337,11 +337,11 @@ export const SearchListCard: React.FC<ListCardProps> = React.memo(({ item, index
                             {item.title || item.name}
                         </h3>
                         <div className="media-card-muted flex items-center gap-3 text-sm text-white/50 mt-1">
-                            <div className="flex items-center gap-1">
+                            <div data-card-rating className="flex items-center gap-1">
                                 <Star className="w-4 h-4 text-yellow-400" fill="currentColor" />
                                 <span>{item.vote_average?.toFixed(1) || 'N/A'}</span>
                             </div>
-                            <div className="flex items-center gap-1">
+                            <div data-card-year className="flex items-center gap-1">
                                 <Calendar className="w-4 h-4 text-white opacity-30" />
                                 <span>{new Date(item.release_date || item.first_air_date || '').getFullYear() || 'N/A'}</span>
                             </div>
@@ -354,7 +354,7 @@ export const SearchListCard: React.FC<ListCardProps> = React.memo(({ item, index
                         <Tooltip>
                             <TooltipTrigger asChild>
                                 <motion.button
-                                    data-card-watchlist
+                                    data-card-watchlist-inline
                                     onClick={toggle}
                                     whileTap={{ scale: 0.85 }}
                                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all duration-200 relative z-10 ${starred ? 'bg-yellow-500/10 border border-yellow-400/20' : 'bg-white/5 hover:bg-white/10'}`}
