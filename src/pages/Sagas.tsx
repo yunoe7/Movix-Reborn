@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { ArrowDownUp, ArrowLeft, ChevronLeft, ChevronRight, Clapperboard, Film, Heart, Layers3, Search, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
-import { SquareBackground } from '../components/ui/square-background';
 import { useSagaFavorites, useSagaProgressMap, type SagaProgressMapEntry, type SagaStatus } from '../hooks/useSagaProgress';
 import {
   fetchSagaCatalog, filterSagaGroups, getDailySagaRotation, getSagaCounts, getSagaRelated,
@@ -252,7 +251,7 @@ const Sagas: React.FC = () => {
   };
 
   return (
-    <SquareBackground squareSize={48} borderColor="rgba(52, 211, 153, 0.055)" className="min-h-screen w-full bg-[#07100c] text-white">
+    <div className="min-h-screen w-full bg-[#07100c] text-white">
       <main className="mx-auto w-full max-w-[1720px] px-4 pb-20 pt-6 sm:px-7 lg:px-10">
         <div className="mb-7 flex items-center justify-between gap-4">
           <Link to="/" className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.045] px-3.5 py-2 text-sm font-semibold text-slate-300 transition hover:border-emerald-300/30 hover:bg-white/[0.08] hover:text-white">
@@ -655,7 +654,7 @@ const Sagas: React.FC = () => {
           </div>
         )}
       </main>
-    </SquareBackground>
+    </div>
   );
 };
 
