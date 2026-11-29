@@ -56,6 +56,7 @@ async function createGraphicsFixture(report, options = {}) {
   await page.goto(`https://seasonal.test/${query}`);
   await page.waitForFunction(() => Boolean(window.__graphics));
   await page.addStyleTag({ content: await readRepoFile('src/seasonalThemeGraphics/seasonalGraphics.css') });
+  await page.addStyleTag({ content: await readRepoFile('src/seasonalThemeGraphics/seasonalAtmosphereEnhancements.css') });
   return { browser, context, page, requests, errors, workDir };
 }
 
