@@ -10,6 +10,7 @@ const compiled = ts.transpileModule(source, {
 
 test('les préférences saisonnières sont exclusives et gardent un repli mémoire', () => {
   const values = new Map<string, string>();
+  let storageAvailable = true;
   const windowTarget = new EventTarget();
   const events: string[] = [];
   const originalWindow = (globalThis as typeof globalThis & { window?: EventTarget }).window;
@@ -25,8 +26,11 @@ test('les préférences saisonnières sont exclusives et gardent un repli mémoi
   const requireMock = (id: string) => {
     if (id !== '@/utils/browserStorage') throw new Error(`Dépendance inattendue : ${id}`);
     return {
-      readLocalStorage: (key: string) => values.get(key) ?? null,
-      writeLocalStorage: (key: string, value: string) => values.set(key, value),
+      readLocalStorage: (key: string) => storageAvailable ? values.get(key) ?? null : null,
+      writeLocalStorage: (key: string, value: string) => {
+        if (storageAvailable) values.set(key, value);
+        return storageAvailable;
+      },
     };
   };
 
@@ -59,6 +63,14 @@ test('les préférences saisonnières sont exclusives et gardent un repli mémoi
 
     assert.ok(events.includes('movix:halloween-theme-changed'));
     assert.ok(events.includes('movix:christmas-theme-changed'));
+
+    // Sans accès au stockage, le dernier choix explicite reste cohérent en mémoire.
+    storageAvailable = false;
+    preferences.setSeasonalThemePreference('halloween', true);
+    assert.equal(preferences.readSeasonalThemePreference('halloween', false), true);
+    assert.equal(preferences.readSeasonalThemePreference('christmas', true), false);
+    preferences.setSeasonalThemePreference('halloween', false);
+    assert.equal(preferences.readSeasonalThemePreference('halloween', true), false);
   } finally {
     if (originalWindow) {
       Object.defineProperty(globalThis, 'window', { configurable: true, value: originalWindow });
