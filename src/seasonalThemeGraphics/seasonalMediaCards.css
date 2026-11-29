@@ -154,3 +154,56 @@ html:is(.christmas-theme, [data-seasonal-components="christmas"]) .carousel-card
     transition: none !important;
   }
 }
+
+
+/* Poster-only ornaments: a restrained cobweb corner for Halloween and a
+   crystalline corner for Christmas. They sit above artwork, never controls. */
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-media-card="grid"]::before {
+  content: '';
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-conic-gradient(from 0deg at 100% 0%, transparent 0deg 14deg, rgba(255, 180, 119, .48) 14.5deg 15deg, transparent 15.5deg 30deg),
+    repeating-radial-gradient(circle at 100% 0%, transparent 0 8px, rgba(255, 180, 119, .42) 8.5px 9px, transparent 9.5px 16px);
+  background-size: 64px 64px;
+  background-position: top right;
+  background-repeat: no-repeat;
+  opacity: .78;
+}
+html:is(.halloween-theme, [data-seasonal-components="halloween"]) [data-movix-media-card="grid"]::after {
+  content: '';
+  position: absolute;
+  z-index: 5;
+  inset: 4px;
+  border: 1px solid rgba(241, 161, 105, .22);
+  border-radius: 9px;
+  pointer-events: none;
+}
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-movix-media-card="grid"]::before {
+  content: '';
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 86% 9%, rgba(255,255,255,.95) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 95% 17%, rgba(255,255,255,.78) 0 .8px, transparent 1.7px),
+    radial-gradient(circle at 78% 20%, rgba(255,255,255,.72) 0 .8px, transparent 1.7px),
+    linear-gradient(30deg, transparent 47%, rgba(255,255,255,.28) 48% 49%, transparent 50%),
+    linear-gradient(90deg, transparent 47%, rgba(255,255,255,.24) 48% 49%, transparent 50%);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+  background-position: top right;
+  background-repeat: no-repeat;
+  opacity: .72;
+}
+html:is(.christmas-theme, [data-seasonal-components="christmas"]) [data-movix-media-card="grid"]::after {
+  content: '';
+  position: absolute;
+  z-index: 5;
+  inset: 4px;
+  border: 1px solid rgba(238, 224, 193, .3);
+  border-radius: 9px;
+  pointer-events: none;
+}
