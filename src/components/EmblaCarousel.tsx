@@ -364,20 +364,21 @@ export const CarouselCard = React.memo<{
             aria-label={preview ? undefined : starred ? t('profile.removeFromWatchlist') : t('profile.addToWatchlist')}
             aria-pressed={preview ? undefined : starred}
             aria-hidden={preview ? true : undefined}
-            className={`absolute top-2 right-2 z-20 p-2 rounded-full active:scale-[0.7] transition-[opacity,background-color,transform] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black ${hoverVisibility} ${starred ? 'bg-yellow-500/40 border border-yellow-400/50' : 'bg-black/65 hover:bg-black/80'}`}
+            className={`absolute top-2 right-2 z-20 inline-flex h-10 w-10 box-border items-center justify-center rounded-full p-0 leading-none align-middle active:scale-95 transition-[opacity,background-color,transform] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black ${hoverVisibility} ${starred ? 'border border-yellow-400/50 bg-yellow-500/40' : 'border border-white/10 bg-black/70 hover:bg-black/85'}`}
           >
-            {/* initial={false} : pas de spring au mount (jusqu'à 30 cards par row révélée
-                au scroll) ; le pop ne joue qu'au passage à starred via les keyframes */}
-            <motion.div
+            {/* Fixed square hit area and an explicit icon box prevent SVG baseline drift. */}
+            <motion.span
+              aria-hidden="true"
+              className="inline-flex h-5 w-5 shrink-0 items-center justify-center"
               initial={false}
               animate={starred ? { scale: [0.3, 1], rotate: [-45, 0] } : { scale: 1, rotate: 0 }}
               transition={{ type: 'spring', stiffness: 500, damping: 15 }}
             >
               <Star
-                className={`w-4 h-4 transition-colors duration-150 ${starred ? 'text-yellow-400' : 'text-white'}`}
+                className={`block h-5 w-5 shrink-0 transition-colors duration-150 ${starred ? 'text-yellow-400' : 'text-white'}`}
                 fill={starred ? 'currentColor' : 'none'}
               />
-            </motion.div>
+            </motion.span>
           </WatchlistAction>
 
         {/* Le navigateur adapte la définition à la largeur de la carte et au
