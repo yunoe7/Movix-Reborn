@@ -64,6 +64,7 @@ test('les préférences saisonnières sont exclusives et gardent un repli mémoi
 
     // Les anciennes préférences contradictoires ont une résolution stable.
     values.set('settings_halloween_theme', '1');
+    values.set('settings_christmas_theme', '1');
     assert.equal(preferences.readSeasonalThemePreference('christmas', false), true);
     assert.equal(preferences.readSeasonalThemePreference('halloween', true), false);
 
