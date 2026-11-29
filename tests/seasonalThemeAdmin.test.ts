@@ -248,6 +248,34 @@ test('le clonage isole le brouillon de la configuration chargée', () => {
   assert.equal(form.sameSeasonalThemeConfig(base, draft), false);
 });
 
+test('l’activation depuis le profil allume tout le preset Décoratif sans perdre ses réglages', () => {
+  const { service, form } = loadModules();
+  const base = config(service);
+  const theme = base.themes[0];
+  theme.enabled = false;
+  theme.windows = [{ start: '2026-10-01', end: '2026-11-01', timezone: 'Europe/Paris' }];
+  theme.priority = 37;
+  theme.decorations[0].options = { assetPath: '/custom/halloween.webp', opacity: 0.42 };
+  theme.decorations.push({
+    ...theme.decorations[0],
+    id: 'halloween.lights',
+    family: 'lights',
+    enabled: false,
+    priority: 19,
+    options: { intensity: 0.7 },
+  });
+
+  const activated = form.activateSeasonalThemePreset(theme);
+  assert.equal(activated.enabled, true);
+  assert.deepEqual(activated.windows, []);
+  assert.equal(activated.priority, 37);
+  assert.deepEqual(activated.decorations.map((item) => item.enabled), [true, true]);
+  assert.deepEqual(activated.decorations[0].options, { assetPath: '/custom/halloween.webp', opacity: 0.42 });
+  assert.deepEqual(activated.decorations[1].options, { intensity: 0.7 });
+  assert.equal(theme.enabled, false);
+  assert.equal(theme.decorations[0].enabled, false);
+});
+
 test('l’empreinte ne dépend pas de l’ordre des clés', () => {
   const { form } = loadModules();
   assert.equal(form.seasonalThemeFingerprint({ a: 1, b: { c: 2 } }), form.seasonalThemeFingerprint({ b: { c: 2 }, a: 1 }));
