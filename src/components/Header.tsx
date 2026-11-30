@@ -10,7 +10,6 @@ import { PrefetchLink as Link } from '@/routing/PrefetchLink';
 import { Film, Search, X, Star, Settings, ShieldCheck, Home, Clapperboard, Tv2 } from './icons/Icons8';
 import { motion, AnimatePresence } from 'framer-motion';
 import ProfileMenu from './ProfileMenu';
-import NotificationsPopup from './NotificationsPopup';
 import { getUnreadNotificationsCount, getNotificationsDisabled } from '../services/apiNotificationService';
 import { encodeId } from '../utils/idEncoder';
 
@@ -32,6 +31,8 @@ import { isHiddenOnTv } from '../routing/registry';
 
 // Le moteur des effets d'ambiance ne se télécharge qu'une fois ceux-ci activés.
 const AmbientLayer = lazy(() => import('./ambient/AmbientLayer'));
+// Le contenu est rendu seulement après ouverture de la cloche ; ne pas le charger sur chaque page.
+const NotificationsPopup = lazy(() => import('./NotificationsPopup'));
 
 const Header: React.FC = () => {
   const { t } = useTranslation();
@@ -583,7 +584,9 @@ const Header: React.FC = () => {
               align="end"
               panelClassName="w-96"
             >
-              <NotificationsPopup variant="panel" onClose={closeNotificationsToBell} onNotificationUpdate={refreshUnreadCount} />
+              <Suspense fallback={<div role="status" className="min-h-20 px-4 py-6 text-sm text-white/60">{t('common.loading')}</div>}>
+                <NotificationsPopup variant="panel" onClose={closeNotificationsToBell} onNotificationUpdate={refreshUnreadCount} />
+              </Suspense>
             </LiquidDropdown>
           )}
         </AnimatePresence>
@@ -607,7 +610,9 @@ const Header: React.FC = () => {
               onClose={closeNotifications}
               contentClassName="px-1"
             >
-              <NotificationsPopup variant="sheet" onClose={closeNotifications} onNotificationUpdate={refreshUnreadCount} />
+              <Suspense fallback={<div role="status" className="min-h-20 px-4 py-6 text-sm text-white/60">{t('common.loading')}</div>}>
+                <NotificationsPopup variant="sheet" onClose={closeNotifications} onNotificationUpdate={refreshUnreadCount} />
+              </Suspense>
             </LiquidSheet>
           )}
         </AnimatePresence>,

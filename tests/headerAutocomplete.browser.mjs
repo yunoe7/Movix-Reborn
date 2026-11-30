@@ -29,8 +29,15 @@ const artifactDir = process.env.AUTOCOMPLETE_E2E_ARTIFACT_DIR
   || path.resolve(repo, '..', 'movix-artifacts', 'header-autocomplete');
 
 const headerMocks = {
-  ProfileMenu: 'export default () => null;',
-  NotificationsPopup: 'export default () => null;',
+  ProfileMenu: `
+    import { useContext } from 'react';
+    import { HeaderPanelsContext } from '@/components/header/headerPanels';
+    export default function ProfileMenuFixture() {
+      const panels = useContext(HeaderPanelsContext);
+      return <button type="button" ref={panels.notificationsTriggerRef} data-notification-button onClick={() => panels.onNotificationsToggle?.()}>Test notifications</button>;
+    }
+  `,
+  NotificationsPopup: `export default ({ variant }) => <div data-testid="notifications-popup">{variant}</div>;`,
   apiNotificationService: 'export const getUnreadNotificationsCount=async()=>0; export const getNotificationsDisabled=async()=>false;',
   authUtils: 'export const isUserVip=()=>false;',
   vipUtils: 'export const checkVipStatus=async()=>false;',
@@ -60,7 +67,7 @@ const headerMocks = {
     export const useSearch = () => useContext(Ctx);
   `,
   useAgeRestrictedContent: 'export const useAgeRestrictedContent=items=>({items});',
-  registry: 'export const ROUTES=[];',
+  registry: 'export const ROUTES=[]; export const isHiddenOnTv=()=>false;',
 };
 
 const searchMocks = {
@@ -159,8 +166,11 @@ const chromePath = process.env.AUTOCOMPLETE_E2E_CHROME
   || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const browser = await chromium.launch({ headless: true, executablePath: chromePath });
 
-async function open(caseName, routeTmdb) {
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+async function open(caseName, routeTmdb, width = 1440) {
+  const context = await browser.newContext({ viewport: { width, height: 900 } });
+  if (caseName === 'header') {
+    await context.addInitScript(() => localStorage.setItem('discord_auth', 'true'));
+  }
   await context.route('**/*', async (route) => {
     const url = new URL(route.request().url());
     if (url.hostname === 'autocomplete.test') {
@@ -249,10 +259,15 @@ try {
     assert.deepEqual(afterOutsideCalls, [], 'un clic extérieur doit annuler le timer');
     assert.deepEqual(errors, [], errors);
     await page.screenshot({ path: path.join(artifactDir, 'header.png') });
+    await page.locator('[data-notification-button]').click();
+    const notificationsPopup = page.getByTestId('notifications-popup');
+    await notificationsPopup.waitFor({ state: 'visible' });
+    assert.equal(await notificationsPopup.textContent(), 'panel', 'ouvrir la cloche doit afficher le panneau notifications');
+    assert.deepEqual(errors, [], errors);
     results.push({
-      cas: 'header debounce et annulation',
-      attendu: { debounce: ['Film'], apresEntree: [], route: '/search?q=Matrix', apresClicExterieur: [] },
-      observe: { debounce: debounceCalls, apresEntree: afterEnterCalls, route, apresClicExterieur: afterOutsideCalls, clears: clearsAfterEnter, erreursConsole: errors },
+      cas: 'header debounce, annulation et panneau notifications',
+      attendu: { debounce: ['Film'], apresEntree: [], route: '/search?q=Matrix', apresClicExterieur: [], notifications: 'panel' },
+      observe: { debounce: debounceCalls, apresEntree: afterEnterCalls, route, apresClicExterieur: afterOutsideCalls, notifications: await notificationsPopup.textContent(), clears: clearsAfterEnter, erreursConsole: errors },
     });
     await context.close();
   }
@@ -289,7 +304,22 @@ try {
     await context.close();
   }
 
-  console.log('OK: debounce header, annulation Enter/clic extérieur, ordre des réponses et clear SearchContext');
+  {
+    const { context, page, errors } = await open('header', false, 390);
+    await page.locator('[data-notification-button]').click();
+    const notificationsPopup = page.getByTestId('notifications-popup');
+    await notificationsPopup.waitFor({ state: 'visible' });
+    assert.equal(await notificationsPopup.textContent(), 'sheet', 'sur mobile, la cloche doit ouvrir le panneau notifications plein écran');
+    assert.deepEqual(errors, [], errors);
+    results.push({
+      cas: 'panneau notifications mobile',
+      attendu: 'sheet',
+      observe: await notificationsPopup.textContent(),
+    });
+    await context.close();
+  }
+
+  console.log('OK: debounce header, annulation Enter/clic extérieur, notifications desktop/mobile et SearchContext');
 } catch (error) {
   failure = error instanceof Error ? error.message : String(error);
   throw error;

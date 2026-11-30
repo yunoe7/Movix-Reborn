@@ -1,0 +1,61 @@
+# Optimisation globale — bilan
+
+## Base et isolation
+
+- Branche : `perf/global-optimization`.
+- Base : `origin/main` au commit `8817478da4c91d94a72fe9285a9d90378357f44b`, intitulé `Revert PR #237 – restore site stability`.
+- Worktree indépendant géré par Codex, hors du checkout d’origine.
+- Le checkout d’origine est resté sur `audit/catalogue-classification-complete`, commit `17e328b6c17d5bcf8cb7fc8fa14fa79f341ccd2d`.
+- La trace externe `movix-checkout-preservation.json` enregistre ses 586 entrées d’état, les empreintes SHA-256 des fichiers et l’inventaire récursif des dossiers non suivis.
+
+## Audit et décision
+
+Le frontend utilise déjà le chargement différé des routes, le découpage moderne/legacy, des préchargements de routes et des replis de compatibilité. Les gros chunks `AdminPage` et `WatchPartyPage` sont associés à leurs routes dédiées ; les charger tous au démarrage n’apporterait pas de gain sûr. La page d’entrée conserve l’accueil, le header et les fournisseurs globaux nécessaires.
+
+Le header importait cependant `NotificationsPopup` même lorsqu’il était fermé. Ce panneau n’est monté qu’après ouverture de la cloche. L’import est maintenant différé avec `React.lazy`, et les deux variantes gardent une annonce de chargement accessible pendant le chargement du chunk. Aucun contrat API ni logique de notifications n’a changé.
+
+Les autres modules ont été inspectés. Je n’ai pas trouvé de gain backend mesurable sans métriques de production ou base MySQL/Redis de référence. WatchParty conserve sa persistance et ses timers ; le proxy aiohttp conserve son modèle asynchrone ; le Worker Cloudflare garde sa politique deny-all ; l’app, l’extension, le userscript et le moteur WASM n’ont pas été modifiés. Les outils Android et Rust ne sont pas installés ici.
+
+## Mesures de bundle
+
+Build racine avec `VITE_SITE_URL=https://movix.online npm run build`. Les tailles gzip/Brotli sont calculées localement sur les fichiers générés. La ligne « entrée » ne représente que le module index, pas tous les fichiers d’une navigation complète.
+
+| Mesure | Avant | Après | Écart |
+| --- | ---: | ---: | ---: |
+| Entrée moderne, brut | 782 377 o | 744 154 o | −38 223 o (−4,9 %) |
+| Entrée moderne, gzip | 238 514 o | 227 797 o | −10 717 o (−4,5 %) |
+| Entrée moderne, Brotli | 213 547 o | 203 767 o | −9 780 o (−4,6 %) |
+| Entrée legacy, brut | 1 301 677 o | 1 260 560 o | −41 117 o (−3,2 %) |
+| Ensemble JS émis, brut | 14 151 283 o | 14 155 738 o | +4 455 o (+0,03 %) |
+| Ensemble JS émis, gzip | 4 051 354 o | 4 054 735 o | +3 381 o (+0,08 %) |
+| Ensemble JS émis, Brotli | 3 706 464 o | 3 710 954 o | +4 490 o (+0,12 %) |
+
+Le contenu séparé pèse 37 245 o brut / 10 875 o gzip en moderne et 41 579 o brut / 12 407 o gzip en legacy. Il n’est demandé qu’à l’ouverture du panneau. Le total de tous les chunks augmente légèrement à cause de l’enveloppe du chunk différé ; le gain mesuré concerne le module d’entrée. Aucun temps de navigation réel, compteur réseau complet ou Core Web Vital n’a été mesuré.
+
+## Fichiers du changement
+
+- `src/components/Header.tsx` — import différé et fallback accessible pour les variantes bureau et mobile.
+- `tests/headerAutocomplete.browser.mjs` — point de couverture du panneau notifications bureau/mobile et mock de `isHiddenOnTv` ajouté au mock `registry` existant, requis par l’export courant du header.
+- `GLOBAL_OPTIMIZATION_REPORT.md` — ce bilan.
+
+## Vérifications
+
+- Build Vite de production : terminé avec les chunks attendus. `VITE_SITE_URL` était fourni uniquement à la commande ; sans cette valeur le build refuse de démarrer.
+- E2E ciblé `node tests/headerAutocomplete.browser.mjs` : réussi. Il vérifie le debounce et l’annulation de recherche, l’ordre des réponses, puis l’ouverture du panneau notifications en variante `panel` à 1440 px et `sheet` à 390 px. Rapport et captures : `header-autocomplete-after/report.json`, `header.png`, `search-context.png` dans le dossier d’audit externe. Aucun compte ni appel API réel.
+- `node --test tests/notificationUnreadCount.test.mjs` : 3/3 réussis.
+- `node tests/cloudflareProxyPolicy.test.mjs` : 24/24 réussis, y compris les refus de cible et de redirection.
+- Tests WatchParty ciblés (client, fiabilité, vote, durabilité) : 27/27 réussis après installation des dépendances déclarées par son manifeste dans le worktree.
+- Tests Main API via `npm test` avec une valeur `JWT_SECRET` jetable locale : 129/130 réussis ; `routes/__tests__/sharedListsSchemaMigration.test.js` échoue par timeout sur `admin public route returns JSON and HTTP 200`.
+- `node --check API/Mainapi/server.js` et `node --check API/watchpartyAPI/watchparty.js` : réussis. Analyse syntaxique des 97 sources Python du proxy : réussie.
+- ESLint complet avant/après : 665 erreurs et 301 avertissements dans les deux cas. TypeScript avant/après : 235 erreurs identiques, aucun nouveau diagnostic.
+
+## Éléments non résolus et limites
+
+- Les chunks Admin restent à environ 920 ko moderne / 996 ko legacy bruts, et WatchParty à 633 ko moderne / 667 ko legacy. Les scinder demanderait un travail ciblé par sous-route et une validation dédiée.
+- Le build signale encore l’import dynamique inefficace de `christmas-atmosphere.css`, qui est aussi importée statiquement. Je ne l’ai pas retiré : le style historique dépend aussi de la préférence locale de thème, et le changement pourrait retarder ou masquer ce thème.
+- Le build signale toujours des chunks supérieurs à 600 ko. Les timings de plugin observés sont dominés par `vite:legacy-post-process` (environ 72 %) et `vite:build-import-analysis` (environ 24 %), sans gain d’exécution navigateur déduit de ces chiffres.
+- `tests/pushNotificationDomain.test.mjs` : 3/8 réussis ; les cinq autres échouent parce que son `vm.runInNewContext` ne peut pas évaluer l’`import` présent dans `public/sw.js`. Ce fichier n’est pas modifié.
+- `node app/scripts/build-userscript.js --check` signale que `app/src/injection/userscript-source.ts` est absent. Je n’ai pas généré cet artefact, puisque les sources userscript et mobile ne changent pas.
+- `tests/headerNavigation.browser.py` reste non concluant : le navigateur ne trouve pas `#route` dans son fixture. Le scénario Node ciblé du header, qui passe, couvre l’interaction modifiée.
+- Pas de validation native mobile/Android TV ou de compilation WASM : `adb`, `ANDROID_HOME`, Cargo et `rustup` sont absents.
+- Pas de mesure SQL, Redis, API ou Core Web Vitals : aucun environnement de production ou jeu de données de référence n’était disponible.
