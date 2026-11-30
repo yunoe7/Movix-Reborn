@@ -10,11 +10,26 @@
 
 ## Audit et décision
 
-Le frontend utilise déjà le chargement différé des routes, le découpage moderne/legacy, des préchargements de routes et des replis de compatibilité. Les gros chunks `AdminPage` et `WatchPartyPage` sont associés à leurs routes dédiées ; les charger tous au démarrage n’apporterait pas de gain sûr. La page d’entrée conserve l’accueil, le header et les fournisseurs globaux nécessaires.
+Le frontend utilise déjà le chargement différé des routes, le découpage moderne/legacy, des préchargements de routes et des replis de compatibilité. La page d’entrée conserve l’accueil, le header et les fournisseurs globaux nécessaires.
 
 Le header importait cependant `NotificationsPopup` même lorsqu’il était fermé. Ce panneau n’est monté qu’après ouverture de la cloche. L’import est maintenant différé avec `React.lazy`, et les deux variantes gardent une annonce de chargement accessible pendant le chargement du chunk. Aucun contrat API ni logique de notifications n’a changé.
 
 Les autres modules ont été inspectés. Je n’ai pas trouvé de gain backend mesurable sans métriques de production ou base MySQL/Redis de référence. WatchParty conserve sa persistance et ses timers ; le proxy aiohttp conserve son modèle asynchrone ; le Worker Cloudflare garde sa politique deny-all ; l’app, l’extension, le userscript et le moteur WASM n’ont pas été modifiés. Les outils Android et Rust ne sont pas installés ici.
+
+## Phase 2 — routes Admin et WatchParty
+
+L’audit du graphe et des composants a identifié deux coûts évitables au premier affichage : `AdminDashboard` importait statiquement ses 22 panneaux alors qu’un seul est monté à la fois, et `WatchPartyPage` importait `hls.js` dès l’ouverture, y compris pour consulter le lobby ou lire une source directe. Les panneaux Admin sont maintenant des imports différés (y compris l’aperçu) avec un statut de chargement sous la coque existante. Le lecteur HLS est importé quand une URL `.m3u8` est sélectionnée; l’iPad conserve le lecteur Safari natif, et les autres médias gardent le même chemin direct.
+
+| Chunk d’entrée | Avant phase 2 | Après phase 2 | Écart brut |
+| --- | ---: | ---: | ---: |
+| Admin moderne | 920 419 o | 18 365 o | −902 054 o (−98,0 %) |
+| Admin legacy | 996 309 o | 38 895 o | −957 414 o (−96,1 %) |
+| WatchParty moderne | 632 922 o | 122 815 o | −510 107 o (−80,6 %) |
+| WatchParty legacy | 666 990 o | 150 586 o | −516 404 o (−77,4 %) |
+
+Le build émet maintenant `AdminMonetizationSettings` à 419 644 o moderne et le chunk `hls` à 509 660 o moderne (legacy : 429 525 o et 516 036 o). Ces fichiers ne sont nécessaires qu’à l’ouverture de la section Admin correspondante ou à la lecture HLS. Ce découpage réduit les octets du premier chargement de ces routes; il ne réduit pas le poids total si l’utilisateur ouvre toutes les sections ou démarre un flux HLS. Les tailles sont celles des fichiers buildés, pas une mesure de temps utilisateur, de TTFB ou de Core Web Vitals. Le coût d’import au clic et les Web Vitals de production restent à mesurer dans un environnement navigateur autorisé.
+
+Les pages Accueil, Films, Séries et Sagas ainsi que les hooks image, requêtes et caches ont été examinés. Films et Séries effectuent de nombreuses requêtes parallèles de genres, plus des requêtes de visuels de genres; je n’ai pas fusionné ni supprimé ces appels sans une mesure E2E de rendu avec des réponses TMDB de référence, car le jeu de données alimente plusieurs carrousels et le slider. Le scénario catalogue existant contrôle déjà lazy loading, déduplication et images; il passe dans cette branche. Aucun changement spéculatif de cache ou de rendu n’a été ajouté.
 
 ## Mesures de bundle
 
@@ -35,12 +50,17 @@ Le contenu séparé pèse 37 245 o brut / 10 875 o gzip en moderne et 41 579 o b
 ## Fichiers du changement
 
 - `src/components/Header.tsx` — import différé et fallback accessible pour les variantes bureau et mobile.
+- `src/components/AdminDashboard.tsx` — import différé des panneaux Admin et annonce de chargement.
+- `src/pages/WatchPartyPage.tsx` — import HLS à la demande, uniquement quand une source `.m3u8` est active.
 - `tests/headerAutocomplete.browser.mjs` — point de couverture du panneau notifications bureau/mobile et mock de `isHiddenOnTv` ajouté au mock `registry` existant, requis par l’export courant du header.
 - `GLOBAL_OPTIMIZATION_REPORT.md` — ce bilan.
 
 ## Vérifications
 
 - Build Vite de production : terminé avec les chunks attendus. `VITE_SITE_URL` était fourni uniquement à la commande ; sans cette valeur le build refuse de démarrer.
+- E2E Admin `node tests/adminConsole.browser.mjs` : réussi avant et après les modifications de phase 2; couverture desktop/mobile, rôles, recherche de navigation, chargement des sections, états d’erreur et garde d’accès. L’artefact après est dans `admin-phase2-after/` sous le dossier d’audit externe.
+- E2E catalogue `node tests/catalogLoading.browser.mjs` : 8/8 réussis, incluant lazy sections, chargement/dédoublonnage de métadonnées, erreurs, changements de langue, carousel desktop et swipe mobile. Le fixture mesurait 45 cartes rendues sur 185, 90 images, 2 254 nœuds et 10,5 Mo de heap.
+- E2E WatchParty salons `node --test tests/watchpartyPublicRooms.browser.mjs` : non exécuté jusqu’aux assertions; le test ouvre son serveur local mais l’appel HTTP vers `127.0.0.1` n’obtient pas de réponse (20 s). Le serveur preview local de `tests/sagasFlow.browser.mjs` ne répond pas non plus. Aucun résultat positif n’est revendiqué pour ces deux parcours.
 - E2E ciblé `node tests/headerAutocomplete.browser.mjs` : réussi. Il vérifie le debounce et l’annulation de recherche, l’ordre des réponses, puis l’ouverture du panneau notifications en variante `panel` à 1440 px et `sheet` à 390 px. Rapport et captures : `header-autocomplete-after/report.json`, `header.png`, `search-context.png` dans le dossier d’audit externe. Aucun compte ni appel API réel.
 - `node --test tests/notificationUnreadCount.test.mjs` : 3/3 réussis.
 - `node tests/cloudflareProxyPolicy.test.mjs` : 24/24 réussis, y compris les refus de cible et de redirection.
@@ -51,7 +71,7 @@ Le contenu séparé pèse 37 245 o brut / 10 875 o gzip en moderne et 41 579 o b
 
 ## Éléments non résolus et limites
 
-- Les chunks Admin restent à environ 920 ko moderne / 996 ko legacy bruts, et WatchParty à 633 ko moderne / 667 ko legacy. Les scinder demanderait un travail ciblé par sous-route et une validation dédiée.
+- Les panneaux Admin lourds et le lecteur HLS restent des téléchargements importants lorsqu’ils sont sollicités; le découpage améliore le premier affichage des routes mais ne promet pas un meilleur temps d’ouverture de ces fonctionnalités au premier clic.
 - Le build signale encore l’import dynamique inefficace de `christmas-atmosphere.css`, qui est aussi importée statiquement. Je ne l’ai pas retiré : le style historique dépend aussi de la préférence locale de thème, et le changement pourrait retarder ou masquer ce thème.
 - Le build signale toujours des chunks supérieurs à 600 ko. Les timings de plugin observés sont dominés par `vite:legacy-post-process` (environ 72 %) et `vite:build-import-analysis` (environ 24 %), sans gain d’exécution navigateur déduit de ces chiffres.
 - `tests/pushNotificationDomain.test.mjs` : 3/8 réussis ; les cinq autres échouent parce que son `vm.runInNewContext` ne peut pas évaluer l’`import` présent dans `public/sw.js`. Ce fichier n’est pas modifié.
@@ -59,3 +79,4 @@ Le contenu séparé pèse 37 245 o brut / 10 875 o gzip en moderne et 41 579 o b
 - `tests/headerNavigation.browser.py` reste non concluant : le navigateur ne trouve pas `#route` dans son fixture. Le scénario Node ciblé du header, qui passe, couvre l’interaction modifiée.
 - Pas de validation native mobile/Android TV ou de compilation WASM : `adb`, `ANDROID_HOME`, Cargo et `rustup` sont absents.
 - Pas de mesure SQL, Redis, API ou Core Web Vitals : aucun environnement de production ou jeu de données de référence n’était disponible.
+- Pas de mesure browser-to-network des routes complètes : les serveurs preview/API locaux des scénarios Sagas et WatchParty ne sont pas joignables dans le sandbox. Les tailles de chunks sont vérifiées sur la sortie de build uniquement.

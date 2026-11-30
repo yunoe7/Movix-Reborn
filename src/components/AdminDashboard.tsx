@@ -1,29 +1,29 @@
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import AdminComments from './AdminComments';
-import AdminHelpFeedback from './AdminHelpFeedback';
-import AdminHeroPromos from './AdminHeroPromos';
-import AdminTeamSelection from './AdminTeamSelection';
-import AdminMonetizationSettings from './AdminMonetizationSettings';
-import AdminLinkSubmissions from './Greenlight/AdminLinkSubmissions';
-import AdminWishboard from './Greenlight/AdminWishboard';
-import AdminOAuthApps from './AdminOAuthApps';
-import AdminReleaseNotes from './AdminReleaseNotes';
-import AdminWhatsNew from './AdminWhatsNew';
-import AdminReferralSettings from './AdminReferralSettings';
-import AdminReports from './AdminReports';
-import AdminSharedLists from './AdminSharedLists';
-import AdminTeam from './AdminTeam';
-import AdminVipDonationSettings from './AdminVipDonationSettings';
-import StreamingLinksManager from './StreamingLinksManager';
-import VipInvoicesManager from './VipInvoicesManager';
-import VipKeysManager from './VipKeysManager';
-import AdminDecor from './adminDecor/AdminDecor';
-import AdminDiagnostics from './admin/AdminDiagnostics';
-import AdminSagasMaintenance from './admin/AdminSagasMaintenance';
+const AdminComments = lazy(() => import('./AdminComments'));
+const AdminHelpFeedback = lazy(() => import('./AdminHelpFeedback'));
+const AdminHeroPromos = lazy(() => import('./AdminHeroPromos'));
+const AdminTeamSelection = lazy(() => import('./AdminTeamSelection'));
+const AdminMonetizationSettings = lazy(() => import('./AdminMonetizationSettings'));
+const AdminLinkSubmissions = lazy(() => import('./Greenlight/AdminLinkSubmissions'));
+const AdminWishboard = lazy(() => import('./Greenlight/AdminWishboard'));
+const AdminOAuthApps = lazy(() => import('./AdminOAuthApps'));
+const AdminReleaseNotes = lazy(() => import('./AdminReleaseNotes'));
+const AdminWhatsNew = lazy(() => import('./AdminWhatsNew'));
+const AdminReferralSettings = lazy(() => import('./AdminReferralSettings'));
+const AdminReports = lazy(() => import('./AdminReports'));
+const AdminSharedLists = lazy(() => import('./AdminSharedLists'));
+const AdminTeam = lazy(() => import('./AdminTeam'));
+const AdminVipDonationSettings = lazy(() => import('./AdminVipDonationSettings'));
+const StreamingLinksManager = lazy(() => import('./StreamingLinksManager'));
+const VipInvoicesManager = lazy(() => import('./VipInvoicesManager'));
+const VipKeysManager = lazy(() => import('./VipKeysManager'));
+const AdminDecor = lazy(() => import('./adminDecor/AdminDecor'));
+const AdminDiagnostics = lazy(() => import('./admin/AdminDiagnostics'));
+const AdminSagasMaintenance = lazy(() => import('./admin/AdminSagasMaintenance'));
 import { AdminConfirmProvider } from './admin/AdminConfirmProvider';
-import AdminDashboardHome from './admin/AdminDashboardHome';
+const AdminDashboardHome = lazy(() => import('./admin/AdminDashboardHome'));
 import AdminShell from './admin/AdminShell';
 import {
   getAdminSections,
@@ -127,7 +127,9 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ role, identity = null }
         onNavigate={navigate}
       >
         <div key={activeSection} className="admin-section-content" aria-live="polite">
-          {content}
+          <Suspense fallback={<div className="admin-state admin-state--info" role="status" aria-busy="true"><p className="admin-state-title">{t('admin.loadingSection', 'Chargement de la section…')}</p></div>}>
+            {content}
+          </Suspense>
         </div>
       </AdminShell>
     </AdminConfirmProvider>

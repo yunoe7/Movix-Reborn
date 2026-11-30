@@ -3,7 +3,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { io, type Socket } from 'socket.io-client';
 import axios from 'axios';
 import { getTmdbLanguage } from '../i18n';
-import Hls from 'hls.js';
+import type Hls from 'hls.js';
 import {
   ArrowLeft, Check, Clock3, Copy, Crown, Film, Globe2, KeyRound, Loader2,
   LockKeyhole, MessageCircle, Pause, Play, Plus, RefreshCw, Send, Settings2,
@@ -1298,19 +1298,30 @@ const WatchPartyPage: React.FC = () => {
         setError('Le flux HLS n’a pas pu être chargé sur iPad. Vérifie la source ou réessaie.');
       }
     };
-    if (/\.m3u8(?:$|\?)/i.test(src) && !useNativeIpadHls && Hls.isSupported()) {
-      const hls = new Hls({ enableWorker: true });
-      hlsRef.current = hls;
-      hls.on(Hls.Events.ERROR, (_event, data) => {
-        if (data.fatal) setError('Le flux HLS n’a pas pu être chargé. Vérifie que le serveur du flux autorise les requêtes vidéo depuis le navigateur.');
+    let active = true;
+    if (/\.m3u8(?:$|\?)/i.test(src) && !useNativeIpadHls) {
+      void import('hls.js').then(({ default: HlsModule }) => {
+        if (!active) return;
+        if (!HlsModule.isSupported()) {
+          video.src = src;
+          return;
+        }
+        const hls = new HlsModule({ enableWorker: true });
+        hlsRef.current = hls;
+        hls.on(HlsModule.Events.ERROR, (_event, data) => {
+          if (data.fatal) setError('Le flux HLS n’a pas pu être chargé. Vérifie que le serveur du flux autorise les requêtes vidéo depuis le navigateur.');
+        });
+        hls.loadSource(src);
+        hls.attachMedia(video);
+      }).catch(() => {
+        if (active) setError('Le lecteur HLS n’a pas pu être chargé. Réessaie avec une autre source.');
       });
-      hls.loadSource(src);
-      hls.attachMedia(video);
     } else {
       if (useNativeIpadHls) video.addEventListener('error', handleNativeError);
       video.src = src;
     }
     return () => {
+      active = false;
       hlsRef.current?.destroy();
       hlsRef.current = null;
       video.removeEventListener('error', handleNativeError);
