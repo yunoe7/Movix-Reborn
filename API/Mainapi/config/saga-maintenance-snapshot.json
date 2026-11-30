@@ -1,0 +1,3638 @@
+{
+  "version": 1,
+  "startedAt": "2026-11-30T13:52:25.027Z",
+  "updatedAt": "2026-11-30T13:52:35.005Z",
+  "completedSlugs": [
+    "star-wars",
+    "wizarding-world",
+    "spider-man",
+    "marvel-cinematic-universe",
+    "x-men",
+    "batman",
+    "superman",
+    "justice-league",
+    "middle-earth",
+    "mission-impossible",
+    "jurassic-world",
+    "alien",
+    "predator",
+    "die-hard",
+    "transformers",
+    "rocky",
+    "james-bond",
+    "resident-evil",
+    "the-conjuring",
+    "saw",
+    "scream",
+    "halloween",
+    "shrek",
+    "puss-in-boots",
+    "toy-story",
+    "ice-age",
+    "cars",
+    "finding-nemo",
+    "monsters-inc",
+    "despicable-me",
+    "frozen",
+    "kung-fu-panda",
+    "how-to-train-your-dragon",
+    "hotel-transylvania",
+    "the-incredibles",
+    "terminator",
+    "naruto",
+    "one-piece",
+    "dragon-ball",
+    "demon-slayer",
+    "attack-on-titan",
+    "jujutsu-kaisen",
+    "my-hero-academia",
+    "bleach",
+    "pokemon",
+    "detective-conan",
+    "digimon",
+    "sword-art-online",
+    "evangelion",
+    "fate",
+    "sailor-moon",
+    "saint-seiya",
+    "jojos-bizarre-adventure",
+    "fullmetal-alchemist",
+    "inuyasha",
+    "tokyo-ghoul",
+    "spy-x-family",
+    "haikyu",
+    "blue-lock",
+    "black-clover",
+    "the-seven-deadly-sins",
+    "re-zero",
+    "narnia"
+  ],
+  "suggestions": [
+    {
+      "key": "movie:1731694",
+      "slug": "star-wars",
+      "title": "LEGO Star Wars: The Mandalorian",
+      "tmdbId": 1731694,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — similarité seulement : acteur, réalisateur, genre, studio ou titre ne prouvent pas l’appartenance",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1731694",
+      "lastCheckedAt": "2026-11-30T13:52:25.117Z",
+      "releaseDate": "2026-09-02",
+      "posterPath": "/x3HEvYXWOW6WHqsHmg2MUVy3SLm.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "tv:289219",
+      "slug": "star-wars",
+      "title": "Star Wars: Maul - Shadow Lord",
+      "tmdbId": 289219,
+      "mediaType": "tv",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — similarité seulement : acteur, réalisateur, genre, studio ou titre ne prouvent pas l’appartenance",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/tv/289219",
+      "lastCheckedAt": "2026-11-30T13:52:25.118Z",
+      "releaseDate": "2026-04-06",
+      "posterPath": "/fTfLd3s9yBNOzbFHD2aXvwEs93H.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "tv:138503",
+      "slug": "spider-man",
+      "title": "Your Friendly Neighborhood Spider-Man",
+      "tmdbId": 138503,
+      "mediaType": "tv",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — similarité seulement : acteur, réalisateur, genre, studio ou titre ne prouvent pas l’appartenance",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/tv/138503",
+      "lastCheckedAt": "2026-11-30T13:52:25.445Z",
+      "releaseDate": "2025-01-29",
+      "posterPath": "/kjcsNeqF52YUQ2rUBGLMHwLkxvR.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1293690",
+      "slug": "x-men",
+      "title": "Untitled X-Men Film",
+      "tmdbId": 1293690,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — similarité seulement : acteur, réalisateur, genre, studio ou titre ne prouvent pas l’appartenance",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1293690",
+      "lastCheckedAt": "2026-11-30T13:52:25.785Z",
+      "releaseDate": "2028-05-04",
+      "posterPath": "/jSn3jOzI91dOx4aVdfMrirWXH6R.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1828443",
+      "slug": "x-men",
+      "title": "X-Men: Mutant Genesis",
+      "tmdbId": 1828443,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — similarité seulement : acteur, réalisateur, genre, studio ou titre ne prouvent pas l’appartenance",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1828443",
+      "lastCheckedAt": "2026-11-30T13:52:25.785Z",
+      "releaseDate": "2026-11-27",
+      "posterPath": "/3eLU1qJaCcammaPVUEPwwX3NBA1.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "tv:138502",
+      "slug": "x-men",
+      "title": "X-Men '97",
+      "tmdbId": 138502,
+      "mediaType": "tv",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — similarité seulement : acteur, réalisateur, genre, studio ou titre ne prouvent pas l’appartenance",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/tv/138502",
+      "lastCheckedAt": "2026-11-30T13:52:25.785Z",
+      "releaseDate": "2024-03-20",
+      "posterPath": "/2HKBc5UiFw8JrruHq8S1Y7TnlW0.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1560520",
+      "slug": "batman",
+      "title": "Batman: Knightfall Part 1: Knightfall",
+      "tmdbId": 1560520,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — similarité seulement : acteur, réalisateur, genre, studio ou titre ne prouvent pas l’appartenance",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1560520",
+      "lastCheckedAt": "2026-11-30T13:52:25.958Z",
+      "releaseDate": "2026-08-25",
+      "posterPath": "/360qdtu2hLnqMu8SVHMywn420w1.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "tv:125909",
+      "slug": "batman",
+      "title": "Batman: Caped Crusader",
+      "tmdbId": 125909,
+      "mediaType": "tv",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — similarité seulement : acteur, réalisateur, genre, studio ou titre ne prouvent pas l’appartenance",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/tv/125909",
+      "lastCheckedAt": "2026-11-30T13:52:25.958Z",
+      "releaseDate": "2024-08-01",
+      "posterPath": "/zCHmmoqtLsIsou866osiWtIWmoA.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1714034",
+      "slug": "jurassic-world",
+      "title": "Untitled Jurassic World Rebirth Sequel",
+      "tmdbId": 1714034,
+      "mediaType": "movie",
+      "reason": "Pièce d’une collection TMDB curatée absente du catalogue — collection non curatée : piste insuffisante",
+      "relationType": "collection",
+      "source": "https://www.themoviedb.org/collection/328",
+      "lastCheckedAt": "2026-11-30T13:52:26.741Z",
+      "releaseDate": null,
+      "posterPath": null,
+      "confidence": 0.42,
+      "status": "review",
+      "evidenceKind": "collection",
+      "isPrimary": false,
+      "priority": "medium"
+    },
+    {
+      "key": "movie:36670",
+      "slug": "james-bond",
+      "title": "Never Say Never Again",
+      "tmdbId": 36670,
+      "mediaType": "movie",
+      "reason": "Pièce d’une collection TMDB curatée absente du catalogue — identité ou titre explicitement exclu de la saga",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/collection/645",
+      "lastCheckedAt": "2026-11-30T13:52:27.618Z",
+      "releaseDate": "1983-10-07",
+      "posterPath": "/zhoAL4o1STGgLbLxJ9r1ijfyHC9.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "exclusion",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1184696",
+      "slug": "james-bond",
+      "title": "Untitled James Bond Film",
+      "tmdbId": 1184696,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — similarité seulement : acteur, réalisateur, genre, studio ou titre ne prouvent pas l’appartenance",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1184696",
+      "lastCheckedAt": "2026-11-30T13:52:27.618Z",
+      "releaseDate": null,
+      "posterPath": "/8OMvscwPobsdsfcqrl6pQ3SuaBz.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1423191",
+      "slug": "resident-evil",
+      "title": "Resident Evil",
+      "tmdbId": 1423191,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — similarité seulement : acteur, réalisateur, genre, studio ou titre ne prouvent pas l’appartenance",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1423191",
+      "lastCheckedAt": "2026-11-30T13:52:27.759Z",
+      "releaseDate": "2026-09-16",
+      "posterPath": "/gAgWJhUSQWCgtKR8170nMkYlBda.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1206083",
+      "slug": "the-conjuring",
+      "title": "Conjuring Tapes",
+      "tmdbId": 1206083,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — similarité seulement : acteur, réalisateur, genre, studio ou titre ne prouvent pas l’appartenance",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1206083",
+      "lastCheckedAt": "2026-11-30T13:52:27.909Z",
+      "releaseDate": "2025-04-10",
+      "posterPath": "/puPN6uC5NpbAQW8dDovGkJ79arn.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1509671",
+      "slug": "saw",
+      "title": "Untitled Saw Film",
+      "tmdbId": 1509671,
+      "mediaType": "movie",
+      "reason": "Pièce d’une collection TMDB curatée absente du catalogue — collection non curatée : piste insuffisante",
+      "relationType": "collection",
+      "source": "https://www.themoviedb.org/collection/656",
+      "lastCheckedAt": "2026-11-30T13:52:28.059Z",
+      "releaseDate": null,
+      "posterPath": "/2Z3GBVCqVnR72ECx2bKO8cFNIes.jpg",
+      "confidence": 0.42,
+      "status": "review",
+      "evidenceKind": "collection",
+      "isPrimary": false,
+      "priority": "medium"
+    },
+    {
+      "key": "movie:1650066",
+      "slug": "scream",
+      "title": "Scream 8",
+      "tmdbId": 1650066,
+      "mediaType": "movie",
+      "reason": "Pièce d’une collection TMDB curatée absente du catalogue — collection non curatée : piste insuffisante",
+      "relationType": "collection",
+      "source": "https://www.themoviedb.org/collection/2602",
+      "lastCheckedAt": "2026-11-30T13:52:28.214Z",
+      "releaseDate": null,
+      "posterPath": "/hGF6V5wah3cd9HHKJNOt4fCjxeR.jpg",
+      "confidence": 0.42,
+      "status": "review",
+      "evidenceKind": "collection",
+      "isPrimary": false,
+      "priority": "medium"
+    },
+    {
+      "key": "movie:1159559",
+      "slug": "scream",
+      "title": "Scream 7",
+      "tmdbId": 1159559,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — similarité seulement : acteur, réalisateur, genre, studio ou titre ne prouvent pas l’appartenance",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1159559",
+      "lastCheckedAt": "2026-11-30T13:52:28.214Z",
+      "releaseDate": "2026-02-25",
+      "posterPath": "/jjyuk0edLiW8vOSnlfwWCCLpbh5.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1741617",
+      "slug": "halloween",
+      "title": "Hansel & Gretel's Halloween",
+      "tmdbId": 1741617,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — similarité seulement : acteur, réalisateur, genre, studio ou titre ne prouvent pas l’appartenance",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1741617",
+      "lastCheckedAt": "2026-11-30T13:52:28.372Z",
+      "releaseDate": "2026-08-01",
+      "posterPath": "/taNnBPN5FrJqYxsiJIqAL0KhqZ.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1698874",
+      "slug": "toy-story",
+      "title": "New Toy Story",
+      "tmdbId": 1698874,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — similarité seulement : acteur, réalisateur, genre, studio ou titre ne prouvent pas l’appartenance",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1698874",
+      "lastCheckedAt": "2026-11-30T13:52:28.859Z",
+      "releaseDate": "2026-06-12",
+      "posterPath": "/lY4GSWvOGquJMZEY0e20v7i7Om4.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1786400",
+      "slug": "cars",
+      "title": "Cars: Spooky Halloween Adventure",
+      "tmdbId": 1786400,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — similarité seulement : acteur, réalisateur, genre, studio ou titre ne prouvent pas l’appartenance",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1786400",
+      "lastCheckedAt": "2026-11-30T13:52:29.210Z",
+      "releaseDate": "2026-10-01",
+      "posterPath": "/n6rYvDmGAbXs0rRveyUEDbgtdBC.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:297762",
+      "slug": "cars",
+      "title": "Cars: Lightning Racers",
+      "tmdbId": 297762,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — similarité seulement : acteur, réalisateur, genre, studio ou titre ne prouvent pas l’appartenance",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/297762",
+      "lastCheckedAt": "2026-11-30T13:52:29.210Z",
+      "releaseDate": null,
+      "posterPath": "/3dywYRD4QJscAX5RwzqFqjE2Yf6.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "tv:249182",
+      "slug": "cars",
+      "title": "Shed & Buried: Classic Cars",
+      "tmdbId": 249182,
+      "mediaType": "tv",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — similarité seulement : acteur, réalisateur, genre, studio ou titre ne prouvent pas l’appartenance",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/tv/249182",
+      "lastCheckedAt": "2026-11-30T13:52:29.210Z",
+      "releaseDate": "2024-03-21",
+      "posterPath": "/jKi7jTvUxAlJCMJn8xOXsn71o1g.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1205983",
+      "slug": "frozen",
+      "title": "Frozen IV",
+      "tmdbId": 1205983,
+      "mediaType": "movie",
+      "reason": "Pièce d’une collection TMDB curatée absente du catalogue — collection non curatée : piste insuffisante",
+      "relationType": "collection",
+      "source": "https://www.themoviedb.org/collection/386382",
+      "lastCheckedAt": "2026-11-30T13:52:29.875Z",
+      "releaseDate": null,
+      "posterPath": "/38DqV8yrFbRCoSg1E9ZYehb8BL.jpg",
+      "confidence": 0.42,
+      "status": "review",
+      "evidenceKind": "collection",
+      "isPrimary": false,
+      "priority": "medium"
+    },
+    {
+      "key": "movie:1423433",
+      "slug": "frozen",
+      "title": "La Reine des neiges Ballet de l’Opéra National d’Ukraine au Théâtre des Champs Elysées",
+      "tmdbId": 1423433,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — similarité seulement : acteur, réalisateur, genre, studio ou titre ne prouvent pas l’appartenance",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1423433",
+      "lastCheckedAt": "2026-11-30T13:52:29.876Z",
+      "releaseDate": null,
+      "posterPath": "/cWX8GN9rCjBSPC6oeP6LvGmQiVy.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1327872",
+      "slug": "frozen",
+      "title": "Frozen: The Hit Broadway Musical",
+      "tmdbId": 1327872,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — anomalie temporelle ou recherche large, à vérifier manuellement",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1327872",
+      "lastCheckedAt": "2026-11-30T13:52:29.876Z",
+      "releaseDate": "2025-06-20",
+      "posterPath": "/qrRlxuVP6vOHYXPnL4u4FA1q9lq.jpg",
+      "confidence": 0.4,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "medium"
+    },
+    {
+      "key": "movie:1327821",
+      "slug": "the-incredibles",
+      "title": "Incredibles 3",
+      "tmdbId": 1327821,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — anomalie temporelle ou recherche large, à vérifier manuellement",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1327821",
+      "lastCheckedAt": "2026-11-30T13:52:30.563Z",
+      "releaseDate": "2028-06-14",
+      "posterPath": "/4pGPF8LuneSJKGnfgO70W3zHChF.jpg",
+      "confidence": 0.4,
+      "status": "review",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "medium"
+    },
+    {
+      "key": "tv:239287",
+      "slug": "terminator",
+      "title": "Terminator Zero",
+      "tmdbId": 239287,
+      "mediaType": "tv",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — similarité seulement : acteur, réalisateur, genre, studio ou titre ne prouvent pas l’appartenance",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/tv/239287",
+      "lastCheckedAt": "2026-11-30T13:52:30.714Z",
+      "releaseDate": "2024-08-29",
+      "posterPath": "/v4sbn6IsJGAIZNHjdB4CprvS7zo.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "tv:314460",
+      "slug": "terminator",
+      "title": "Terminator to Koi Shichattara",
+      "tmdbId": 314460,
+      "mediaType": "tv",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — similarité seulement : acteur, réalisateur, genre, studio ou titre ne prouvent pas l’appartenance",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/tv/314460",
+      "lastCheckedAt": "2026-11-30T13:52:30.714Z",
+      "releaseDate": "2026-04-04",
+      "posterPath": "/v03sj8TcfreEFaLomKqEOke8qb1.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:338867",
+      "slug": "naruto",
+      "title": "NARUTO×NINKU",
+      "tmdbId": 338867,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/338867",
+      "lastCheckedAt": "2026-11-30T13:52:30.895Z",
+      "releaseDate": null,
+      "posterPath": "/3vHipCgPqLTZ6apHex7yeTQkpGN.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1210043",
+      "slug": "naruto",
+      "title": "Naruto",
+      "tmdbId": 1210043,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1210043",
+      "lastCheckedAt": "2026-11-30T13:52:30.895Z",
+      "releaseDate": null,
+      "posterPath": null,
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "tv:318918",
+      "slug": "one-piece",
+      "title": "LEGO ONE PIECE",
+      "tmdbId": 318918,
+      "mediaType": "tv",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/tv/318918",
+      "lastCheckedAt": "2026-11-30T13:52:31.058Z",
+      "releaseDate": "2026-09-29",
+      "posterPath": "/hTUHZ337JzqPvRXBQ3lu0GBkOvz.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:241709",
+      "slug": "one-piece",
+      "title": "THE ONE PIECE",
+      "tmdbId": 241709,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/241709",
+      "lastCheckedAt": "2026-11-30T13:52:31.058Z",
+      "releaseDate": null,
+      "posterPath": "/tcBHXNxz62RaAiDRbkm6DEwiXbJ.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "tv:334601",
+      "slug": "one-piece",
+      "title": "One Piece Log: Fish-Man Island Saga",
+      "tmdbId": 334601,
+      "mediaType": "tv",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/tv/334601",
+      "lastCheckedAt": "2026-11-30T13:52:31.058Z",
+      "releaseDate": "2024-11-03",
+      "posterPath": "/5pdBg9PvI4NX78i1ZvRKdciPIJC.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "tv:287202",
+      "slug": "one-piece",
+      "title": "One Piece in Love",
+      "tmdbId": 287202,
+      "mediaType": "tv",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/tv/287202",
+      "lastCheckedAt": "2026-11-30T13:52:31.058Z",
+      "releaseDate": "2025-04-01",
+      "posterPath": "/7dl79wHu9ab1JK7WSUtbUHegBEX.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "tv:316804",
+      "slug": "one-piece",
+      "title": "ONE PIECE BONUS CONTENT",
+      "tmdbId": 316804,
+      "mediaType": "tv",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/tv/316804",
+      "lastCheckedAt": "2026-11-30T13:52:31.058Z",
+      "releaseDate": "2026-03-17",
+      "posterPath": "/vsa5qAIgtSHPgXdf32RRjyyphkg.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1659389",
+      "slug": "one-piece",
+      "title": "One Piece Heroines",
+      "tmdbId": 1659389,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1659389",
+      "lastCheckedAt": "2026-11-30T13:52:31.058Z",
+      "releaseDate": "2026-07-05",
+      "posterPath": "/mrONQ5gkWIVSf3hp5n6w7qoK2oN.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "tv:312359",
+      "slug": "dragon-ball",
+      "title": "Dragon Ball Super: Beerus",
+      "tmdbId": 312359,
+      "mediaType": "tv",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/tv/312359",
+      "lastCheckedAt": "2026-11-30T13:52:31.225Z",
+      "releaseDate": "2026-10-11",
+      "posterPath": "/AojgldgsOlzZV8ahyOzaiAjJWvV.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1338799",
+      "slug": "jujutsu-kaisen",
+      "title": "JUJUTSU KAISEN: Hidden Inventory / Premature Death - The Movie",
+      "tmdbId": 1338799,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1338799",
+      "lastCheckedAt": "2026-11-30T13:52:31.715Z",
+      "releaseDate": "2025-05-30",
+      "posterPath": "/kZkyr1sRzarENrxjtltPvmHRrTk.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1710992",
+      "slug": "jujutsu-kaisen",
+      "title": "If Saitama Was in Jujutsu Kaisen",
+      "tmdbId": 1710992,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1710992",
+      "lastCheckedAt": "2026-11-30T13:52:31.715Z",
+      "releaseDate": null,
+      "posterPath": "/45BPuyWqtn9gbeJzOowx8CuJLEg.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1540428",
+      "slug": "jujutsu-kaisen",
+      "title": "Jujutsu Kaisen: The Stage -Hidden Inventory / Premature Death-",
+      "tmdbId": 1540428,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1540428",
+      "lastCheckedAt": "2026-11-30T13:52:31.715Z",
+      "releaseDate": "2026-02-18",
+      "posterPath": "/yUpayOdtt2kN337BR5bT6Pw74WB.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1501494",
+      "slug": "jujutsu-kaisen",
+      "title": "Jujutsu Kaisen 0: The Stage - WITH LIVE BAND",
+      "tmdbId": 1501494,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1501494",
+      "lastCheckedAt": "2026-11-30T13:52:31.715Z",
+      "releaseDate": "2025-06-18",
+      "posterPath": "/6CkdnNL2nZYLKMYKdVWpRlQcK6Y.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1540410",
+      "slug": "jujutsu-kaisen",
+      "title": "Jujutsu Kaisen: The Stage -Kyoto Sister School Exchange Event, The Origin of Blind Obedience-",
+      "tmdbId": 1540410,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1540410",
+      "lastCheckedAt": "2026-11-30T13:52:31.715Z",
+      "releaseDate": "2024-06-19",
+      "posterPath": "/wsVx7tGuITpoG2dabkWopa1zZSz.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "tv:280110",
+      "slug": "my-hero-academia",
+      "title": "My Hero Academia: Vigilantes",
+      "tmdbId": 280110,
+      "mediaType": "tv",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/tv/280110",
+      "lastCheckedAt": "2026-11-30T13:52:31.890Z",
+      "releaseDate": "2025-04-07",
+      "posterPath": "/iv0cXt6uJGlTryWZNQMGyum4Pme.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:724334",
+      "slug": "my-hero-academia",
+      "title": "My Hero Academia",
+      "tmdbId": 724334,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/724334",
+      "lastCheckedAt": "2026-11-30T13:52:31.890Z",
+      "releaseDate": null,
+      "posterPath": null,
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1827091",
+      "slug": "my-hero-academia",
+      "title": "My Hero Academia: Save! Rescue Training!",
+      "tmdbId": 1827091,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1827091",
+      "lastCheckedAt": "2026-11-30T13:52:31.890Z",
+      "releaseDate": null,
+      "posterPath": null,
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "tv:340080",
+      "slug": "bleach",
+      "title": "Beyond the Bleachers",
+      "tmdbId": 340080,
+      "mediaType": "tv",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/tv/340080",
+      "lastCheckedAt": "2026-11-30T13:52:32.038Z",
+      "releaseDate": "2025-09-03",
+      "posterPath": "/4ZjpseyDoeBvNBix7sKIQ316Zwt.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1591253",
+      "slug": "bleach",
+      "title": "BLEACH",
+      "tmdbId": 1591253,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1591253",
+      "lastCheckedAt": "2026-11-30T13:52:32.038Z",
+      "releaseDate": null,
+      "posterPath": "/lfYoD7AT1FOBlk6o34khBhxXgN9.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:340549",
+      "slug": "sword-art-online",
+      "title": "Sword Art Online: Sword Art Offline",
+      "tmdbId": 340549,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/340549",
+      "lastCheckedAt": "2026-11-30T13:52:32.663Z",
+      "releaseDate": null,
+      "posterPath": null,
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:343055",
+      "slug": "sword-art-online",
+      "title": "Sword Art Online II",
+      "tmdbId": 343055,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/343055",
+      "lastCheckedAt": "2026-11-30T13:52:32.663Z",
+      "releaseDate": null,
+      "posterPath": "/53D7AWDuSA7vmzAy5ELAirDUSD2.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1654328",
+      "slug": "sword-art-online",
+      "title": "Sword Art Online the Movie: Integral Domain",
+      "tmdbId": 1654328,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1654328",
+      "lastCheckedAt": "2026-11-30T13:52:32.663Z",
+      "releaseDate": null,
+      "posterPath": "/tDITSwW9Z3eNsLLFLYIYtYCJHqe.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1654313",
+      "slug": "sword-art-online",
+      "title": "Unanswered//butterfly",
+      "tmdbId": 1654313,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1654313",
+      "lastCheckedAt": "2026-11-30T13:52:32.663Z",
+      "releaseDate": "2026-05-09",
+      "posterPath": "/5DVeBaDAdLCHlLg1nn4sjhUwgcg.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:54270",
+      "slug": "evangelion",
+      "title": "Revival of Evangelion",
+      "tmdbId": 54270,
+      "mediaType": "movie",
+      "reason": "Pièce d’une collection TMDB curatée absente du catalogue — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/collection/96850",
+      "lastCheckedAt": "2026-11-30T13:52:32.817Z",
+      "releaseDate": "1998-03-07",
+      "posterPath": "/rJjYlOpKuVYHLU53PkraTmYFS57.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:857862",
+      "slug": "evangelion",
+      "title": "EVANGELION: DEATH (TRUE)²",
+      "tmdbId": 857862,
+      "mediaType": "movie",
+      "reason": "Pièce d’une collection TMDB curatée absente du catalogue — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/collection/96850",
+      "lastCheckedAt": "2026-11-30T13:52:32.817Z",
+      "releaseDate": "1998-03-07",
+      "posterPath": "/AehyZFGm68ep76b81IbLJ1EJ5ot.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "tv:229858",
+      "slug": "fate",
+      "title": "Fate/strange Fake",
+      "tmdbId": 229858,
+      "mediaType": "tv",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/tv/229858",
+      "lastCheckedAt": "2026-11-30T13:52:32.974Z",
+      "releaseDate": "2024-12-31",
+      "posterPath": "/2r5MEaLYl5lZxzgfSmrDybipngl.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "tv:306118",
+      "slug": "fate",
+      "title": "Arafta (Bound By Fate)",
+      "tmdbId": 306118,
+      "mediaType": "tv",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/tv/306118",
+      "lastCheckedAt": "2026-11-30T13:52:32.975Z",
+      "releaseDate": "2025-11-21",
+      "posterPath": "/4yYZoYgeNshoS2aODwUvCXIa8yn.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1286659",
+      "slug": "fate",
+      "title": "Fate",
+      "tmdbId": 1286659,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1286659",
+      "lastCheckedAt": "2026-11-30T13:52:32.975Z",
+      "releaseDate": "2027-02-14",
+      "posterPath": "/aTBpBPE1wJGa47G4QExw5gvIGbu.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1096749",
+      "slug": "sailor-moon",
+      "title": "Sailor Moon Memorial",
+      "tmdbId": 1096749,
+      "mediaType": "movie",
+      "reason": "Pièce d’une collection TMDB curatée absente du catalogue — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/collection/1096766",
+      "lastCheckedAt": "2026-11-30T13:52:33.142Z",
+      "releaseDate": "1998-08-07",
+      "posterPath": "/dM6vafn1oHKeRGX92kArx7hi4yO.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1096759",
+      "slug": "sailor-moon",
+      "title": "Sailor Moon Sailor Stars Memorial",
+      "tmdbId": 1096759,
+      "mediaType": "movie",
+      "reason": "Pièce d’une collection TMDB curatée absente du catalogue — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/collection/1096766",
+      "lastCheckedAt": "2026-11-30T13:52:33.142Z",
+      "releaseDate": "1999-05-21",
+      "posterPath": "/1MvBQhZt7Usl37Ss0Lfcz3PqCRR.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1096753",
+      "slug": "sailor-moon",
+      "title": "Sailor Moon R Memorial",
+      "tmdbId": 1096753,
+      "mediaType": "movie",
+      "reason": "Pièce d’une collection TMDB curatée absente du catalogue — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/collection/1096766",
+      "lastCheckedAt": "2026-11-30T13:52:33.142Z",
+      "releaseDate": "1998-10-21",
+      "posterPath": "/2gSP3M72o8NnElCCOBbAWVZAOGC.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1096754",
+      "slug": "sailor-moon",
+      "title": "Sailor Moon S Memorial",
+      "tmdbId": 1096754,
+      "mediaType": "movie",
+      "reason": "Pièce d’une collection TMDB curatée absente du catalogue — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/collection/1096766",
+      "lastCheckedAt": "2026-11-30T13:52:33.142Z",
+      "releaseDate": "1999-01-21",
+      "posterPath": "/onPxYC1Ehvsf2sDSiUFLLNPjIlw.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1096757",
+      "slug": "sailor-moon",
+      "title": "Sailor Moon SuperS Memorial",
+      "tmdbId": 1096757,
+      "mediaType": "movie",
+      "reason": "Pièce d’une collection TMDB curatée absente du catalogue — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/collection/1096766",
+      "lastCheckedAt": "2026-11-30T13:52:33.142Z",
+      "releaseDate": "1999-03-21",
+      "posterPath": "/nSBqJCHEUaNboaJADrHbnYmW6wC.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "tv:254885",
+      "slug": "sailor-moon",
+      "title": "Sailor Moon Musical: 2024 Nogizaka 46 Musical – 5th generation",
+      "tmdbId": 254885,
+      "mediaType": "tv",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/tv/254885",
+      "lastCheckedAt": "2026-11-30T13:52:33.142Z",
+      "releaseDate": "2024-06-29",
+      "posterPath": "/q3svRBJG2OQiQuWuMgXqUOWcsAW.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1156414",
+      "slug": "jojos-bizarre-adventure",
+      "title": "JoJo's Bizarre Adventure: Phantom Blood",
+      "tmdbId": 1156414,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1156414",
+      "lastCheckedAt": "2026-11-30T13:52:33.441Z",
+      "releaseDate": "2024-12-31",
+      "posterPath": "/vdy5pEm5sCZLG0SM7hsp16zm4ww.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1412074",
+      "slug": "fullmetal-alchemist",
+      "title": "Fullmetal Alchemist 15th Anniversary Special Edition",
+      "tmdbId": 1412074,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1412074",
+      "lastCheckedAt": "2026-11-30T13:52:33.591Z",
+      "releaseDate": "2024-10-25",
+      "posterPath": "/bEgXvq7dxI5QCMwutzpxteiLBgo.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1509943",
+      "slug": "tokyo-ghoul",
+      "title": "Sink Your Teeth: A Tokyo Ghoul Celebration",
+      "tmdbId": 1509943,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1509943",
+      "lastCheckedAt": "2026-11-30T13:52:33.913Z",
+      "releaseDate": "2025-07-21",
+      "posterPath": "/zsaEUadN4DuNwSGZiL8gNwHiL5n.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1821122",
+      "slug": "spy-x-family",
+      "title": "Spy x Family Movie 2",
+      "tmdbId": 1821122,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1821122",
+      "lastCheckedAt": "2026-11-30T13:52:34.063Z",
+      "releaseDate": null,
+      "posterPath": null,
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1536342",
+      "slug": "haikyu",
+      "title": "Gekidan Haikyu!! - Encounter",
+      "tmdbId": 1536342,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1536342",
+      "lastCheckedAt": "2026-11-30T13:52:34.211Z",
+      "releaseDate": null,
+      "posterPath": "/5yDPQ58yUA1RglsENdhC6wSwMwH.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1753529",
+      "slug": "haikyu",
+      "title": "HAIKYU!!: Where Monsters Go",
+      "tmdbId": 1753529,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1753529",
+      "lastCheckedAt": "2026-11-30T13:52:34.211Z",
+      "releaseDate": null,
+      "posterPath": "/ofdx4ZxK9C48GxJ9iiv03uQLRr2.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1012199",
+      "slug": "haikyu",
+      "title": "HAIKYU!! VS The Little Giant",
+      "tmdbId": 1012199,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1012199",
+      "lastCheckedAt": "2026-11-30T13:52:34.211Z",
+      "releaseDate": null,
+      "posterPath": "/9Beddr2h0cOZ0Thm1uhMryqg6XQ.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1623376",
+      "slug": "blue-lock",
+      "title": "Blue Lock",
+      "tmdbId": 1623376,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1623376",
+      "lastCheckedAt": "2026-11-30T13:52:34.377Z",
+      "releaseDate": "2026-08-07",
+      "posterPath": "/nmYfihKTVUKQnHfnKE46uYMPEul.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1319451",
+      "slug": "blue-lock",
+      "title": "BLUE LOCK - 2ND STAGE",
+      "tmdbId": 1319451,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1319451",
+      "lastCheckedAt": "2026-11-30T13:52:34.377Z",
+      "releaseDate": "2024-06-26",
+      "posterPath": "/rjM92TVE1ci59ZRQpGq72gvBEBR.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1319456",
+      "slug": "blue-lock",
+      "title": "BLUE LOCK - 3RD STAGE",
+      "tmdbId": 1319456,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — identité ou titre explicitement exclu de la saga",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1319456",
+      "lastCheckedAt": "2026-11-30T13:52:34.378Z",
+      "releaseDate": null,
+      "posterPath": "/1VxyHyj9pnM3GOEhxslP16wGCdP.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "exclusion",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1426169",
+      "slug": "blue-lock",
+      "title": "Lock Up: Distorted Blue Haze",
+      "tmdbId": 1426169,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1426169",
+      "lastCheckedAt": "2026-11-30T13:52:34.378Z",
+      "releaseDate": "2025-05-25",
+      "posterPath": "/gEylO0H9kYTetrvhADZlYrQU5T0.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1324260",
+      "slug": "blue-lock",
+      "title": "(Fans) Blue Lock Set C",
+      "tmdbId": 1324260,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1324260",
+      "lastCheckedAt": "2026-11-30T13:52:34.378Z",
+      "releaseDate": null,
+      "posterPath": "/oHgbtzXshZnwc02wEfhN9w9FWHT.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1324261",
+      "slug": "blue-lock",
+      "title": "(EVENT) BLUE LOCK JAPAN IMPORT SET B",
+      "tmdbId": 1324261,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1324261",
+      "lastCheckedAt": "2026-11-30T13:52:34.378Z",
+      "releaseDate": null,
+      "posterPath": "/bXlzgopS4ptlKhmKXGmS18RZSR4.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "movie:1405206",
+      "slug": "re-zero",
+      "title": "Aldnoah.Zero (Re+)",
+      "tmdbId": 1405206,
+      "mediaType": "movie",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/movie/1405206",
+      "lastCheckedAt": "2026-11-30T13:52:34.829Z",
+      "releaseDate": "2025-02-28",
+      "posterPath": "/kD5c6wRX0RhSXMiJg2WiM2jwPXy.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    },
+    {
+      "key": "tv:251439",
+      "slug": "re-zero",
+      "title": "I Am the Queen",
+      "tmdbId": 251439,
+      "mediaType": "tv",
+      "reason": "Nouvelle sortie détectée par recherche TMDB — animation occidentale dans une saga anime",
+      "relationType": "review",
+      "source": "https://www.themoviedb.org/tv/251439",
+      "lastCheckedAt": "2026-11-30T13:52:34.829Z",
+      "releaseDate": "2024-04-07",
+      "posterPath": "/2XEvEp7UFNvbvrJgr6nSueKocPx.jpg",
+      "confidence": 0,
+      "status": "rejected",
+      "evidenceKind": "heuristic",
+      "isPrimary": false,
+      "priority": "low"
+    }
+  ],
+  "mediaIssues": [],
+  "missingWorks": [
+    {
+      "key": "movie:1714034",
+      "slug": "jurassic-world",
+      "title": "Untitled Jurassic World Rebirth Sequel",
+      "mediaType": "movie",
+      "reason": "Pièce d’une collection TMDB curatée absente du catalogue affiché",
+      "source": "https://www.themoviedb.org/collection/328",
+      "relationType": "collection",
+      "evidenceKind": "collection",
+      "priority": "low",
+      "status": "review",
+      "isPrimary": false,
+      "lastCheckedAt": "2026-11-30T13:52:17.771Z"
+    },
+    {
+      "key": "movie:1184696",
+      "slug": "james-bond",
+      "title": "Untitled James Bond Film",
+      "mediaType": "movie",
+      "reason": "Pièce d’une collection TMDB curatée absente du catalogue affiché",
+      "source": "https://www.themoviedb.org/collection/645",
+      "relationType": "collection",
+      "evidenceKind": "collection",
+      "priority": "low",
+      "status": "review",
+      "isPrimary": false,
+      "lastCheckedAt": "2026-11-30T13:52:17.882Z"
+    },
+    {
+      "key": "movie:1509671",
+      "slug": "saw",
+      "title": "Untitled Saw Film",
+      "mediaType": "movie",
+      "reason": "Pièce d’une collection TMDB curatée absente du catalogue affiché",
+      "source": "https://www.themoviedb.org/collection/656",
+      "relationType": "collection",
+      "evidenceKind": "collection",
+      "priority": "low",
+      "status": "review",
+      "isPrimary": false,
+      "lastCheckedAt": "2026-11-30T13:52:17.976Z"
+    },
+    {
+      "key": "movie:1650066",
+      "slug": "scream",
+      "title": "Scream 8",
+      "mediaType": "movie",
+      "reason": "Pièce d’une collection TMDB curatée absente du catalogue affiché",
+      "source": "https://www.themoviedb.org/collection/2602",
+      "relationType": "collection",
+      "evidenceKind": "collection",
+      "priority": "low",
+      "status": "review",
+      "isPrimary": false,
+      "lastCheckedAt": "2026-11-30T13:52:18.087Z"
+    },
+    {
+      "key": "movie:1205983",
+      "slug": "frozen",
+      "title": "Frozen IV",
+      "mediaType": "movie",
+      "reason": "Pièce d’une collection TMDB curatée absente du catalogue affiché",
+      "source": "https://www.themoviedb.org/collection/386382",
+      "relationType": "collection",
+      "evidenceKind": "collection",
+      "priority": "low",
+      "status": "review",
+      "isPrimary": false,
+      "lastCheckedAt": "2026-11-30T13:52:18.178Z"
+    },
+    {
+      "key": "movie:54270",
+      "slug": "evangelion",
+      "title": "Revival of Evangelion",
+      "mediaType": "movie",
+      "reason": "Pièce d’une collection TMDB curatée absente du catalogue affiché",
+      "source": "https://www.themoviedb.org/collection/96850",
+      "relationType": "collection",
+      "evidenceKind": "collection",
+      "priority": "medium",
+      "status": "confirmed",
+      "isPrimary": false,
+      "lastCheckedAt": "2026-11-30T13:52:18.271Z"
+    },
+    {
+      "key": "movie:857862",
+      "slug": "evangelion",
+      "title": "EVANGELION: DEATH (TRUE)²",
+      "mediaType": "movie",
+      "reason": "Pièce d’une collection TMDB curatée absente du catalogue affiché",
+      "source": "https://www.themoviedb.org/collection/96850",
+      "relationType": "collection",
+      "evidenceKind": "collection",
+      "priority": "medium",
+      "status": "confirmed",
+      "isPrimary": false,
+      "lastCheckedAt": "2026-11-30T13:52:18.357Z"
+    },
+    {
+      "key": "movie:1096749",
+      "slug": "sailor-moon",
+      "title": "Sailor Moon Memorial",
+      "mediaType": "movie",
+      "reason": "Pièce d’une collection TMDB curatée absente du catalogue affiché",
+      "source": "https://www.themoviedb.org/collection/263101",
+      "relationType": "collection",
+      "evidenceKind": "collection",
+      "priority": "medium",
+      "status": "confirmed",
+      "isPrimary": false,
+      "lastCheckedAt": "2026-11-30T13:52:18.449Z"
+    },
+    {
+      "key": "movie:1096759",
+      "slug": "sailor-moon",
+      "title": "Sailor Moon Sailor Stars Memorial",
+      "mediaType": "movie",
+      "reason": "Pièce d’une collection TMDB curatée absente du catalogue affiché",
+      "source": "https://www.themoviedb.org/collection/263101",
+      "relationType": "collection",
+      "evidenceKind": "collection",
+      "priority": "medium",
+      "status": "confirmed",
+      "isPrimary": false,
+      "lastCheckedAt": "2026-11-30T13:52:18.802Z"
+    },
+    {
+      "key": "movie:1096753",
+      "slug": "sailor-moon",
+      "title": "Sailor Moon R Memorial",
+      "mediaType": "movie",
+      "reason": "Pièce d’une collection TMDB curatée absente du catalogue affiché",
+      "source": "https://www.themoviedb.org/collection/263101",
+      "relationType": "collection",
+      "evidenceKind": "collection",
+      "priority": "medium",
+      "status": "confirmed",
+      "isPrimary": false,
+      "lastCheckedAt": "2026-11-30T13:52:18.534Z"
+    },
+    {
+      "key": "movie:1096754",
+      "slug": "sailor-moon",
+      "title": "Sailor Moon S Memorial",
+      "mediaType": "movie",
+      "reason": "Pièce d’une collection TMDB curatée absente du catalogue affiché",
+      "source": "https://www.themoviedb.org/collection/263101",
+      "relationType": "collection",
+      "evidenceKind": "collection",
+      "priority": "medium",
+      "status": "confirmed",
+      "isPrimary": false,
+      "lastCheckedAt": "2026-11-30T13:52:18.627Z"
+    },
+    {
+      "key": "movie:1096757",
+      "slug": "sailor-moon",
+      "title": "Sailor Moon SuperS Memorial",
+      "mediaType": "movie",
+      "reason": "Pièce d’une collection TMDB curatée absente du catalogue affiché",
+      "source": "https://www.themoviedb.org/collection/263101",
+      "relationType": "collection",
+      "evidenceKind": "collection",
+      "priority": "medium",
+      "status": "confirmed",
+      "isPrimary": false,
+      "lastCheckedAt": "2026-11-30T13:52:18.709Z"
+    }
+  ],
+  "history": [
+    {
+      "at": "2026-11-30T13:08:59.234Z",
+      "message": "Rapport initialisé",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:08:59.318Z",
+      "slug": "star-wars",
+      "message": "2 suggestions, 0 manquantes, 1 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:08:59.480Z",
+      "slug": "wizarding-world",
+      "message": "0 suggestions, 0 manquantes, 1 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:08:59.619Z",
+      "slug": "spider-man",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:08:59.774Z",
+      "slug": "marvel-cinematic-universe",
+      "message": "0 suggestions, 0 manquantes, 1 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:08:59.913Z",
+      "slug": "x-men",
+      "message": "3 suggestions, 0 manquantes, 1 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:00.069Z",
+      "slug": "batman",
+      "message": "2 suggestions, 0 manquantes, 1 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:00.206Z",
+      "slug": "superman",
+      "message": "0 suggestions, 0 manquantes, 1 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:00.361Z",
+      "slug": "justice-league",
+      "message": "0 suggestions, 0 manquantes, 1 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:00.507Z",
+      "slug": "middle-earth",
+      "message": "0 suggestions, 0 manquantes, 1 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:00.654Z",
+      "slug": "mission-impossible",
+      "message": "0 suggestions, 0 manquantes, 1 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:00.802Z",
+      "slug": "jurassic-world",
+      "message": "1 suggestions, 1 manquantes, 1 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:00.950Z",
+      "slug": "alien",
+      "message": "0 suggestions, 0 manquantes, 1 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:01.087Z",
+      "slug": "predator",
+      "message": "0 suggestions, 0 manquantes, 1 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:01.235Z",
+      "slug": "die-hard",
+      "message": "0 suggestions, 0 manquantes, 1 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:01.372Z",
+      "slug": "transformers",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:01.517Z",
+      "slug": "rocky",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:01.662Z",
+      "slug": "james-bond",
+      "message": "3 suggestions, 1 manquantes, 1 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:01.810Z",
+      "slug": "resident-evil",
+      "message": "1 suggestions, 0 manquantes, 1 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:01.968Z",
+      "slug": "the-conjuring",
+      "message": "1 suggestions, 0 manquantes, 1 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:02.103Z",
+      "slug": "saw",
+      "message": "1 suggestions, 1 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:02.269Z",
+      "slug": "scream",
+      "message": "2 suggestions, 1 manquantes, 1 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:02.421Z",
+      "slug": "halloween",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:02.597Z",
+      "slug": "shrek",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:02.748Z",
+      "slug": "puss-in-boots",
+      "message": "0 suggestions, 0 manquantes, 1 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:02.917Z",
+      "slug": "toy-story",
+      "message": "1 suggestions, 0 manquantes, 1 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:03.069Z",
+      "slug": "ice-age",
+      "message": "0 suggestions, 0 manquantes, 1 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:03.239Z",
+      "slug": "cars",
+      "message": "3 suggestions, 0 manquantes, 1 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:03.390Z",
+      "slug": "finding-nemo",
+      "message": "0 suggestions, 0 manquantes, 1 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:03.560Z",
+      "slug": "monsters-inc",
+      "message": "0 suggestions, 0 manquantes, 1 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:03.712Z",
+      "slug": "despicable-me",
+      "message": "0 suggestions, 0 manquantes, 1 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:03.881Z",
+      "slug": "frozen",
+      "message": "3 suggestions, 1 manquantes, 1 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:04.030Z",
+      "slug": "kung-fu-panda",
+      "message": "0 suggestions, 0 manquantes, 1 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:04.203Z",
+      "slug": "how-to-train-your-dragon",
+      "message": "0 suggestions, 0 manquantes, 1 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:04.355Z",
+      "slug": "hotel-transylvania",
+      "message": "0 suggestions, 0 manquantes, 1 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:04.525Z",
+      "slug": "the-incredibles",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:04.675Z",
+      "slug": "terminator",
+      "message": "2 suggestions, 0 manquantes, 1 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:04.840Z",
+      "slug": "naruto",
+      "message": "2 suggestions, 0 manquantes, 14 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:05.006Z",
+      "slug": "one-piece",
+      "message": "6 suggestions, 0 manquantes, 9 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:05.191Z",
+      "slug": "dragon-ball",
+      "message": "1 suggestions, 0 manquantes, 27 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:05.345Z",
+      "slug": "demon-slayer",
+      "message": "0 suggestions, 0 manquantes, 4 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:05.508Z",
+      "slug": "attack-on-titan",
+      "message": "0 suggestions, 0 manquantes, 6 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:05.655Z",
+      "slug": "jujutsu-kaisen",
+      "message": "5 suggestions, 0 manquantes, 2 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:05.819Z",
+      "slug": "my-hero-academia",
+      "message": "3 suggestions, 0 manquantes, 5 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:05.965Z",
+      "slug": "bleach",
+      "message": "2 suggestions, 0 manquantes, 4 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:06.133Z",
+      "slug": "pokemon",
+      "message": "0 suggestions, 0 manquantes, 26 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:06.279Z",
+      "slug": "detective-conan",
+      "message": "0 suggestions, 0 manquantes, 31 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:06.445Z",
+      "slug": "digimon",
+      "message": "0 suggestions, 0 manquantes, 2 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:06.589Z",
+      "slug": "sword-art-online",
+      "message": "4 suggestions, 0 manquantes, 3 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:06.757Z",
+      "slug": "evangelion",
+      "message": "2 suggestions, 2 manquantes, 4 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:06.904Z",
+      "slug": "fate",
+      "message": "3 suggestions, 0 manquantes, 3 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:07.073Z",
+      "slug": "sailor-moon",
+      "message": "6 suggestions, 5 manquantes, 6 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:07.220Z",
+      "slug": "saint-seiya",
+      "message": "0 suggestions, 0 manquantes, 13 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:07.392Z",
+      "slug": "jojos-bizarre-adventure",
+      "message": "1 suggestions, 0 manquantes, 2 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:07.538Z",
+      "slug": "fullmetal-alchemist",
+      "message": "1 suggestions, 0 manquantes, 2 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:07.704Z",
+      "slug": "inuyasha",
+      "message": "0 suggestions, 0 manquantes, 2 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:07.851Z",
+      "slug": "tokyo-ghoul",
+      "message": "1 suggestions, 0 manquantes, 2 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:08.019Z",
+      "slug": "spy-x-family",
+      "message": "1 suggestions, 0 manquantes, 1 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:08.164Z",
+      "slug": "haikyu",
+      "message": "3 suggestions, 0 manquantes, 2 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:08.329Z",
+      "slug": "blue-lock",
+      "message": "6 suggestions, 0 manquantes, 2 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:08.476Z",
+      "slug": "black-clover",
+      "message": "0 suggestions, 0 manquantes, 1 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:08.647Z",
+      "slug": "the-seven-deadly-sins",
+      "message": "0 suggestions, 0 manquantes, 1 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:08.795Z",
+      "slug": "re-zero",
+      "message": "2 suggestions, 0 manquantes, 1 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:09:08.965Z",
+      "slug": "narnia",
+      "message": "0 suggestions, 0 manquantes, 1 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:23.054Z",
+      "message": "Rapport initialisé",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:23.235Z",
+      "slug": "star-wars",
+      "message": "2 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:23.442Z",
+      "slug": "wizarding-world",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:23.620Z",
+      "slug": "spider-man",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:23.822Z",
+      "slug": "marvel-cinematic-universe",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:23.997Z",
+      "slug": "x-men",
+      "message": "3 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:24.201Z",
+      "slug": "batman",
+      "message": "2 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:24.374Z",
+      "slug": "superman",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:24.577Z",
+      "slug": "justice-league",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:24.755Z",
+      "slug": "middle-earth",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:24.950Z",
+      "slug": "mission-impossible",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:25.128Z",
+      "slug": "jurassic-world",
+      "message": "1 suggestions, 1 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:25.313Z",
+      "slug": "alien",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:25.485Z",
+      "slug": "predator",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:25.997Z",
+      "slug": "die-hard",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:26.198Z",
+      "slug": "transformers",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:26.395Z",
+      "slug": "rocky",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:26.605Z",
+      "slug": "james-bond",
+      "message": "3 suggestions, 1 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:26.792Z",
+      "slug": "resident-evil",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:27.021Z",
+      "slug": "the-conjuring",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:27.211Z",
+      "slug": "saw",
+      "message": "1 suggestions, 1 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:27.430Z",
+      "slug": "scream",
+      "message": "2 suggestions, 1 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:27.621Z",
+      "slug": "halloween",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:28.109Z",
+      "slug": "shrek",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:28.303Z",
+      "slug": "puss-in-boots",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:28.507Z",
+      "slug": "toy-story",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:28.692Z",
+      "slug": "ice-age",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:28.900Z",
+      "slug": "cars",
+      "message": "3 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:29.098Z",
+      "slug": "finding-nemo",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:29.812Z",
+      "slug": "monsters-inc",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:30.006Z",
+      "slug": "despicable-me",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:30.470Z",
+      "slug": "frozen",
+      "message": "3 suggestions, 1 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:30.671Z",
+      "slug": "kung-fu-panda",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:30.853Z",
+      "slug": "how-to-train-your-dragon",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:31.340Z",
+      "slug": "hotel-transylvania",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:31.522Z",
+      "slug": "the-incredibles",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:31.725Z",
+      "slug": "terminator",
+      "message": "2 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:31.905Z",
+      "slug": "naruto",
+      "message": "2 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:32.103Z",
+      "slug": "one-piece",
+      "message": "6 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:32.287Z",
+      "slug": "dragon-ball",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:32.486Z",
+      "slug": "demon-slayer",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:32.662Z",
+      "slug": "attack-on-titan",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:32.858Z",
+      "slug": "jujutsu-kaisen",
+      "message": "5 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:33.033Z",
+      "slug": "my-hero-academia",
+      "message": "3 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:33.229Z",
+      "slug": "bleach",
+      "message": "2 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:33.406Z",
+      "slug": "pokemon",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:33.607Z",
+      "slug": "detective-conan",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:33.786Z",
+      "slug": "digimon",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:33.987Z",
+      "slug": "sword-art-online",
+      "message": "4 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:34.166Z",
+      "slug": "evangelion",
+      "message": "2 suggestions, 2 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:34.362Z",
+      "slug": "fate",
+      "message": "3 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:34.536Z",
+      "slug": "sailor-moon",
+      "message": "6 suggestions, 5 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:34.732Z",
+      "slug": "saint-seiya",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:34.911Z",
+      "slug": "jojos-bizarre-adventure",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:35.107Z",
+      "slug": "fullmetal-alchemist",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:35.285Z",
+      "slug": "inuyasha",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:35.487Z",
+      "slug": "tokyo-ghoul",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:35.631Z",
+      "slug": "spy-x-family",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:35.831Z",
+      "slug": "haikyu",
+      "message": "3 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:36.015Z",
+      "slug": "blue-lock",
+      "message": "6 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:36.218Z",
+      "slug": "black-clover",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:36.401Z",
+      "slug": "the-seven-deadly-sins",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:36.605Z",
+      "slug": "re-zero",
+      "message": "2 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:46:37.071Z",
+      "slug": "narnia",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:02.378Z",
+      "message": "Rapport initialisé",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:02.464Z",
+      "slug": "star-wars",
+      "message": "2 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:02.624Z",
+      "slug": "wizarding-world",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:02.760Z",
+      "slug": "spider-man",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:02.916Z",
+      "slug": "marvel-cinematic-universe",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:03.052Z",
+      "slug": "x-men",
+      "message": "3 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:03.208Z",
+      "slug": "batman",
+      "message": "2 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:03.348Z",
+      "slug": "superman",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:03.515Z",
+      "slug": "justice-league",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:03.665Z",
+      "slug": "middle-earth",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:03.818Z",
+      "slug": "mission-impossible",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:03.968Z",
+      "slug": "jurassic-world",
+      "message": "1 suggestions, 1 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:04.133Z",
+      "slug": "alien",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:04.285Z",
+      "slug": "predator",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:04.437Z",
+      "slug": "die-hard",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:04.576Z",
+      "slug": "transformers",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:04.734Z",
+      "slug": "rocky",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:04.879Z",
+      "slug": "james-bond",
+      "message": "3 suggestions, 1 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:05.030Z",
+      "slug": "resident-evil",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:05.193Z",
+      "slug": "the-conjuring",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:05.342Z",
+      "slug": "saw",
+      "message": "1 suggestions, 1 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:05.506Z",
+      "slug": "scream",
+      "message": "2 suggestions, 1 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:05.674Z",
+      "slug": "halloween",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:05.832Z",
+      "slug": "shrek",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:06.014Z",
+      "slug": "puss-in-boots",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:06.184Z",
+      "slug": "toy-story",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:06.348Z",
+      "slug": "ice-age",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:06.533Z",
+      "slug": "cars",
+      "message": "3 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:06.690Z",
+      "slug": "finding-nemo",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:06.854Z",
+      "slug": "monsters-inc",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:07.018Z",
+      "slug": "despicable-me",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:07.196Z",
+      "slug": "frozen",
+      "message": "3 suggestions, 1 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:07.355Z",
+      "slug": "kung-fu-panda",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:07.534Z",
+      "slug": "how-to-train-your-dragon",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:07.689Z",
+      "slug": "hotel-transylvania",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:07.865Z",
+      "slug": "the-incredibles",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:08.021Z",
+      "slug": "terminator",
+      "message": "2 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:08.194Z",
+      "slug": "naruto",
+      "message": "2 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:08.342Z",
+      "slug": "one-piece",
+      "message": "6 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:08.509Z",
+      "slug": "dragon-ball",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:08.655Z",
+      "slug": "demon-slayer",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:08.819Z",
+      "slug": "attack-on-titan",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:08.963Z",
+      "slug": "jujutsu-kaisen",
+      "message": "5 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:09.144Z",
+      "slug": "my-hero-academia",
+      "message": "3 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:09.295Z",
+      "slug": "bleach",
+      "message": "2 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:09.463Z",
+      "slug": "pokemon",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:09.607Z",
+      "slug": "detective-conan",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:09.772Z",
+      "slug": "digimon",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:09.917Z",
+      "slug": "sword-art-online",
+      "message": "4 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:10.084Z",
+      "slug": "evangelion",
+      "message": "2 suggestions, 2 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:10.235Z",
+      "slug": "fate",
+      "message": "3 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:10.402Z",
+      "slug": "sailor-moon",
+      "message": "6 suggestions, 5 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:10.552Z",
+      "slug": "saint-seiya",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:10.715Z",
+      "slug": "jojos-bizarre-adventure",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:10.860Z",
+      "slug": "fullmetal-alchemist",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:11.026Z",
+      "slug": "inuyasha",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:11.175Z",
+      "slug": "tokyo-ghoul",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:11.338Z",
+      "slug": "spy-x-family",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:11.488Z",
+      "slug": "haikyu",
+      "message": "3 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:11.653Z",
+      "slug": "blue-lock",
+      "message": "6 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:11.798Z",
+      "slug": "black-clover",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:11.963Z",
+      "slug": "the-seven-deadly-sins",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:12.106Z",
+      "slug": "re-zero",
+      "message": "2 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:47:12.277Z",
+      "slug": "narnia",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:03.479Z",
+      "message": "Rapport initialisé",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:03.565Z",
+      "slug": "star-wars",
+      "message": "2 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:03.728Z",
+      "slug": "wizarding-world",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:03.887Z",
+      "slug": "spider-man",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:04.045Z",
+      "slug": "marvel-cinematic-universe",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:04.181Z",
+      "slug": "x-men",
+      "message": "3 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:04.338Z",
+      "slug": "batman",
+      "message": "2 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:04.475Z",
+      "slug": "superman",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:04.629Z",
+      "slug": "justice-league",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:04.774Z",
+      "slug": "middle-earth",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:04.922Z",
+      "slug": "mission-impossible",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:05.069Z",
+      "slug": "jurassic-world",
+      "message": "1 suggestions, 1 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:05.215Z",
+      "slug": "alien",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:05.351Z",
+      "slug": "predator",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:05.500Z",
+      "slug": "die-hard",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:05.639Z",
+      "slug": "transformers",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:05.780Z",
+      "slug": "rocky",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:05.943Z",
+      "slug": "james-bond",
+      "message": "3 suggestions, 1 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:06.079Z",
+      "slug": "resident-evil",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:06.225Z",
+      "slug": "the-conjuring",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:06.361Z",
+      "slug": "saw",
+      "message": "1 suggestions, 1 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:06.516Z",
+      "slug": "scream",
+      "message": "2 suggestions, 1 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:06.676Z",
+      "slug": "halloween",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:06.837Z",
+      "slug": "shrek",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:07.013Z",
+      "slug": "puss-in-boots",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:07.165Z",
+      "slug": "toy-story",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:07.342Z",
+      "slug": "ice-age",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:07.494Z",
+      "slug": "cars",
+      "message": "3 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:07.675Z",
+      "slug": "finding-nemo",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:07.826Z",
+      "slug": "monsters-inc",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:08.001Z",
+      "slug": "despicable-me",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:08.148Z",
+      "slug": "frozen",
+      "message": "3 suggestions, 1 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:08.317Z",
+      "slug": "kung-fu-panda",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:08.471Z",
+      "slug": "how-to-train-your-dragon",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:08.647Z",
+      "slug": "hotel-transylvania",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:08.797Z",
+      "slug": "the-incredibles",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:08.967Z",
+      "slug": "terminator",
+      "message": "2 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:09.121Z",
+      "slug": "naruto",
+      "message": "2 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:09.287Z",
+      "slug": "one-piece",
+      "message": "6 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:09.432Z",
+      "slug": "dragon-ball",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:09.595Z",
+      "slug": "demon-slayer",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:09.745Z",
+      "slug": "attack-on-titan",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:09.917Z",
+      "slug": "jujutsu-kaisen",
+      "message": "5 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:10.063Z",
+      "slug": "my-hero-academia",
+      "message": "3 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:10.234Z",
+      "slug": "bleach",
+      "message": "2 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:10.385Z",
+      "slug": "pokemon",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:10.552Z",
+      "slug": "detective-conan",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:10.705Z",
+      "slug": "digimon",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:10.851Z",
+      "slug": "sword-art-online",
+      "message": "4 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:11.023Z",
+      "slug": "evangelion",
+      "message": "2 suggestions, 2 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:11.167Z",
+      "slug": "fate",
+      "message": "3 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:11.334Z",
+      "slug": "sailor-moon",
+      "message": "6 suggestions, 5 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:11.479Z",
+      "slug": "saint-seiya",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:11.652Z",
+      "slug": "jojos-bizarre-adventure",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:11.797Z",
+      "slug": "fullmetal-alchemist",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:11.961Z",
+      "slug": "inuyasha",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:12.112Z",
+      "slug": "tokyo-ghoul",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:12.273Z",
+      "slug": "spy-x-family",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:12.421Z",
+      "slug": "haikyu",
+      "message": "3 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:12.587Z",
+      "slug": "blue-lock",
+      "message": "6 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:12.732Z",
+      "slug": "black-clover",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:12.904Z",
+      "slug": "the-seven-deadly-sins",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:13.056Z",
+      "slug": "re-zero",
+      "message": "2 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:13.227Z",
+      "slug": "narnia",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:17.771Z",
+      "slug": "jurassic-world",
+      "kind": "validation",
+      "message": "Décision review enregistrée par quality-review pour movie:1714034 [missingWorks] — Relation de suite confirmée mais titre/date définitifs absents : publication différée. Sources : TMDB collection 328, Deadline 2026-08."
+    },
+    {
+      "at": "2026-11-30T13:52:17.882Z",
+      "slug": "james-bond",
+      "kind": "validation",
+      "message": "Décision review enregistrée par quality-review pour movie:1184696 [missingWorks] — Bond 26 annoncé par Amazon MGM, mais fiche placeholder sans date : publication différée. Sources : TMDB 1184696, aboutamazon.com."
+    },
+    {
+      "at": "2026-11-30T13:52:17.976Z",
+      "slug": "saw",
+      "kind": "validation",
+      "message": "Décision review enregistrée par quality-review pour movie:1509671 [missingWorks] — Nouveau film Saw annoncé par Lionsgate, mais titre générique et date absents : publication différée. Sources : TMDB collection 656, Deadline 2026-09."
+    },
+    {
+      "at": "2026-11-30T13:52:18.087Z",
+      "slug": "scream",
+      "kind": "validation",
+      "message": "Décision review enregistrée par quality-review pour movie:1650066 [missingWorks] — Scream 8 développé par Spyglass, mais date TMDB absente : publication différée. Sources : TMDB collection 2602, Deadline 2026-03."
+    },
+    {
+      "at": "2026-11-30T13:52:18.178Z",
+      "slug": "frozen",
+      "kind": "validation",
+      "message": "Décision review enregistrée par quality-review pour movie:1205983 [missingWorks] — Frozen IV confirmé par Disney, mais date TMDB absente : publication différée. Sources : TMDB collection 386382, Disney Q4 FY23."
+    },
+    {
+      "at": "2026-11-30T13:52:18.271Z",
+      "slug": "evangelion",
+      "kind": "validation",
+      "message": "Décision confirmed enregistrée par quality-review pour movie:54270 [missingWorks] — Remontage 1998 DEATH(TRUE)²/Air de la collection TMDB 96850, ja et genre animation : relation confirmée. Ajout manuel ultérieur."
+    },
+    {
+      "at": "2026-11-30T13:52:18.357Z",
+      "slug": "evangelion",
+      "kind": "validation",
+      "message": "Décision confirmed enregistrée par quality-review pour movie:857862 [missingWorks] — EVANGELION:DEATH(TRUE)², intégré à Revival of Evangelion, même collection vérifiée : relation confirmée. Ajout manuel ultérieur."
+    },
+    {
+      "at": "2026-11-30T13:52:18.449Z",
+      "slug": "sailor-moon",
+      "kind": "validation",
+      "message": "Décision confirmed enregistrée par quality-review pour movie:1096749 [missingWorks] — Récap saison 1 (1998-08-07) de la collection TMDB 1096766 : relation confirmée. Ajout manuel ultérieur."
+    },
+    {
+      "at": "2026-11-30T13:52:18.534Z",
+      "slug": "sailor-moon",
+      "kind": "validation",
+      "message": "Décision confirmed enregistrée par quality-review pour movie:1096753 [missingWorks] — Récap saison 2 (1998-10-21) de la collection TMDB 1096766 : relation confirmée. Ajout manuel ultérieur."
+    },
+    {
+      "at": "2026-11-30T13:52:18.627Z",
+      "slug": "sailor-moon",
+      "kind": "validation",
+      "message": "Décision confirmed enregistrée par quality-review pour movie:1096754 [missingWorks] — Récap saison 3 (1999-01-21) de la collection TMDB 1096766 : relation confirmée. Ajout manuel ultérieur."
+    },
+    {
+      "at": "2026-11-30T13:52:18.709Z",
+      "slug": "sailor-moon",
+      "kind": "validation",
+      "message": "Décision confirmed enregistrée par quality-review pour movie:1096757 [missingWorks] — Récap saison 4 (1999-03-21) de la collection TMDB 1096766 : relation confirmée. Ajout manuel ultérieur."
+    },
+    {
+      "at": "2026-11-30T13:52:18.802Z",
+      "slug": "sailor-moon",
+      "kind": "validation",
+      "message": "Décision confirmed enregistrée par quality-review pour movie:1096759 [missingWorks] — Récap saison 5 (1999-05-21) de la collection TMDB 1096766 : relation confirmée. Ajout manuel ultérieur."
+    },
+    {
+      "at": "2026-11-30T13:52:18.884Z",
+      "slug": "jurassic-world",
+      "kind": "validation",
+      "message": "Décision review enregistrée par quality-review pour movie:1714034 [suggestions] — Conserver review : 1714034 est une suite réelle de Rebirth, distincte de 1234821 ; aucune fusion."
+    },
+    {
+      "at": "2026-11-30T13:52:18.975Z",
+      "slug": "saw",
+      "kind": "validation",
+      "message": "Décision review enregistrée par quality-review pour movie:1509671 [suggestions] — Conserver review : 1509671 est Saw XI annoncé par Lionsgate, distinct de Saw X (951491)."
+    },
+    {
+      "at": "2026-11-30T13:52:19.058Z",
+      "slug": "scream",
+      "kind": "validation",
+      "message": "Décision review enregistrée par quality-review pour movie:1650066 [suggestions] — Conserver review : 1650066 est Scream 8, distinct de Scream 7 (1159559)."
+    },
+    {
+      "at": "2026-11-30T13:52:19.150Z",
+      "slug": "frozen",
+      "kind": "validation",
+      "message": "Décision review enregistrée par quality-review pour movie:1205983 [suggestions] — Conserver review : 1205983 est Frozen IV, distinct de Frozen III (1024604) et de la captation 1327872."
+    },
+    {
+      "at": "2026-11-30T13:52:19.234Z",
+      "slug": "frozen",
+      "kind": "validation",
+      "message": "Décision rejected enregistrée par quality-review pour movie:1327872 [suggestions] — Rejeter : captation du Broadway Musical, hors canon des films d’animation. Source Disney+ entity-ad67768d."
+    },
+    {
+      "at": "2026-11-30T13:52:19.327Z",
+      "slug": "the-incredibles",
+      "kind": "validation",
+      "message": "Décision review enregistrée par quality-review pour movie:1327821 [suggestions] — Conserver review : Incredibles 3 officiel Pixar ; corriger la date TMDB 2028-06-14 vers 2028-06-16 avant intégration."
+    },
+    {
+      "at": "2026-11-30T13:52:25.027Z",
+      "message": "Rapport initialisé",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:25.119Z",
+      "slug": "star-wars",
+      "message": "2 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:25.296Z",
+      "slug": "wizarding-world",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:25.446Z",
+      "slug": "spider-man",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:25.608Z",
+      "slug": "marvel-cinematic-universe",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:25.786Z",
+      "slug": "x-men",
+      "message": "3 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:25.958Z",
+      "slug": "batman",
+      "message": "2 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:26.105Z",
+      "slug": "superman",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:26.270Z",
+      "slug": "justice-league",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:26.442Z",
+      "slug": "middle-earth",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:26.591Z",
+      "slug": "mission-impossible",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:26.742Z",
+      "slug": "jurassic-world",
+      "message": "1 suggestions, 1 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:26.889Z",
+      "slug": "alien",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:27.024Z",
+      "slug": "predator",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:27.169Z",
+      "slug": "die-hard",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:27.314Z",
+      "slug": "transformers",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:27.457Z",
+      "slug": "rocky",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:27.620Z",
+      "slug": "james-bond",
+      "message": "3 suggestions, 1 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:27.759Z",
+      "slug": "resident-evil",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:27.909Z",
+      "slug": "the-conjuring",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:28.059Z",
+      "slug": "saw",
+      "message": "1 suggestions, 1 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:28.214Z",
+      "slug": "scream",
+      "message": "2 suggestions, 1 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:28.372Z",
+      "slug": "halloween",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:28.550Z",
+      "slug": "shrek",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:28.702Z",
+      "slug": "puss-in-boots",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:28.860Z",
+      "slug": "toy-story",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:29.023Z",
+      "slug": "ice-age",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:29.211Z",
+      "slug": "cars",
+      "message": "3 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:29.369Z",
+      "slug": "finding-nemo",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:29.528Z",
+      "slug": "monsters-inc",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:29.690Z",
+      "slug": "despicable-me",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:29.876Z",
+      "slug": "frozen",
+      "message": "3 suggestions, 1 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:30.051Z",
+      "slug": "kung-fu-panda",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:30.217Z",
+      "slug": "how-to-train-your-dragon",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:30.384Z",
+      "slug": "hotel-transylvania",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:30.563Z",
+      "slug": "the-incredibles",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:30.715Z",
+      "slug": "terminator",
+      "message": "2 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:30.895Z",
+      "slug": "naruto",
+      "message": "2 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:31.059Z",
+      "slug": "one-piece",
+      "message": "6 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:31.226Z",
+      "slug": "dragon-ball",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:31.373Z",
+      "slug": "demon-slayer",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:31.527Z",
+      "slug": "attack-on-titan",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:31.716Z",
+      "slug": "jujutsu-kaisen",
+      "message": "5 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:31.890Z",
+      "slug": "my-hero-academia",
+      "message": "3 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:32.039Z",
+      "slug": "bleach",
+      "message": "2 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:32.191Z",
+      "slug": "pokemon",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:32.340Z",
+      "slug": "detective-conan",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:32.516Z",
+      "slug": "digimon",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:32.663Z",
+      "slug": "sword-art-online",
+      "message": "4 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:32.818Z",
+      "slug": "evangelion",
+      "message": "2 suggestions, 2 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:32.975Z",
+      "slug": "fate",
+      "message": "3 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:33.142Z",
+      "slug": "sailor-moon",
+      "message": "6 suggestions, 5 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:33.292Z",
+      "slug": "saint-seiya",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:33.441Z",
+      "slug": "jojos-bizarre-adventure",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:33.592Z",
+      "slug": "fullmetal-alchemist",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:33.760Z",
+      "slug": "inuyasha",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:33.913Z",
+      "slug": "tokyo-ghoul",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:34.063Z",
+      "slug": "spy-x-family",
+      "message": "1 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:34.211Z",
+      "slug": "haikyu",
+      "message": "3 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:34.378Z",
+      "slug": "blue-lock",
+      "message": "6 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:34.530Z",
+      "slug": "black-clover",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:34.678Z",
+      "slug": "the-seven-deadly-sins",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:34.829Z",
+      "slug": "re-zero",
+      "message": "2 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    },
+    {
+      "at": "2026-11-30T13:52:35.005Z",
+      "slug": "narnia",
+      "message": "0 suggestions, 0 manquantes, 0 anomalies média",
+      "kind": "scan"
+    }
+  ],
+  "caches": {},
+  "errors": []
+}

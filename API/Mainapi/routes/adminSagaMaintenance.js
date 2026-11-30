@@ -1,36 +1,13 @@
 'use strict';
 const express = require('express');
-const fs = require('node:fs/promises');
-const path = require('node:path');
 const { isAdmin } = require('../middleware/auth');
 const { applyMaintenanceDecision, validateMaintenanceDecision } = require('../services/sagaMaintenanceDecisions');
+const { createSnapshotStore } = require('../services/sagaMaintenanceSnapshotStore');
 
 const router = express.Router();
 router.use(isAdmin);
 
-const DEFAULT_SNAPSHOT_PATH = path.resolve(
-  __dirname,
-  '../../../docs/saga-universe/audit/saga-maintenance-snapshot.json',
-);
-const SNAPSHOT_PATH = process.env.SAGA_MAINTENANCE_SNAPSHOT_PATH || DEFAULT_SNAPSHOT_PATH;
-
-const readSnapshot = async () => {
-  const raw = await fs.readFile(SNAPSHOT_PATH, 'utf8');
-  const snapshot = JSON.parse(raw);
-  if (!snapshot || snapshot.version !== 1 || !Array.isArray(snapshot.suggestions)
-    || !Array.isArray(snapshot.missingWorks) || !Array.isArray(snapshot.history)) {
-    const error = new Error('Rapport de maintenance invalide');
-    error.code = 'INVALID_SNAPSHOT';
-    throw error;
-  }
-  return snapshot;
-};
-
-const writeSnapshot = async (snapshot) => {
-  const temporary = `${SNAPSHOT_PATH}.${process.pid}.${Date.now()}.tmp`;
-  await fs.writeFile(temporary, `${JSON.stringify(snapshot, null, 2)}\n`, 'utf8');
-  await fs.rename(temporary, SNAPSHOT_PATH);
-};
+const snapshotStore = createSnapshotStore({});
 
 let writeQueue = Promise.resolve();
 const serialized = (task) => {
@@ -52,11 +29,11 @@ const actorFor = (req) => {
 router.get('/maintenance', async (_req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
-    const snapshot = await readSnapshot();
+    const snapshot = await snapshotStore.read();
     return res.json({
       success: true,
       snapshot,
-      generatedAt: (await fs.stat(SNAPSHOT_PATH)).mtime.toISOString(),
+      generatedAt: await snapshotStore.generatedAt(snapshot),
     });
   } catch (error) {
     if (error && error.code === 'ENOENT') {
@@ -83,18 +60,22 @@ router.post('/maintenance/decision', async (req, res) => {
     actor: actorFor(req),
   };
   try {
-    const snapshot = await readSnapshot();
+    const snapshot = await snapshotStore.read();
     const errors = validateMaintenanceDecision(snapshot, decision);
     if (errors.length) {
       return res.status(400).json({ success: false, error: errors.join(' ; ') });
     }
     const updated = await serialized(async () => {
-      const current = await readSnapshot();
+      const current = await snapshotStore.read();
       const next = applyMaintenanceDecision(current, decision);
-      await writeSnapshot(next);
+      await snapshotStore.write(next);
       return next;
     });
-    return res.json({ success: true, snapshot: updated, generatedAt: (await fs.stat(SNAPSHOT_PATH)).mtime.toISOString() });
+    return res.json({
+      success: true,
+      snapshot: updated,
+      generatedAt: await snapshotStore.generatedAt(updated),
+    });
   } catch (error) {
     if (error && error.code === 'ENOENT') {
       return res.status(404).json({ success: false, error: 'Aucun rapport de maintenance disponible' });
