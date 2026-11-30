@@ -53,10 +53,33 @@ const snapshotFixture = () => ({
   caches: {},
 });
 
-async function loadRouter({ admin = true, snapshot = snapshotFixture() } = {}) {
+async function loadRouter({ admin = true, snapshot = snapshotFixture(), missingSnapshot = false } = {}) {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'saga-admin-'));
   const snapshotPath = path.join(dir, 'snapshot.json');
-  await fs.writeFile(snapshotPath, JSON.stringify(snapshot, null, 2));
+  if (!missingSnapshot) await fs.writeFile(snapshotPath, JSON.stringify(snapshot, null, 2));
+  const snapshotStore = {
+    async read() {
+      if (missingSnapshot) {
+        const error = new Error('Snapshot absent');
+        error.code = 'ENOENT';
+        throw error;
+      }
+      return JSON.parse(await fs.readFile(snapshotPath, 'utf8'));
+    },
+    async write(next) {
+      const temporary = `${snapshotPath}.${process.pid}.tmp`;
+      await fs.writeFile(temporary, `${JSON.stringify(next, null, 2)}\n`, 'utf8');
+      await fs.rename(temporary, snapshotPath);
+    },
+    async generatedAt() {
+      if (missingSnapshot) {
+        const error = new Error('Snapshot absent');
+        error.code = 'ENOENT';
+        throw error;
+      }
+      return (await fs.stat(snapshotPath)).mtime.toISOString();
+    },
+  };
   const state = { adminChecks: 0 };
   const isAdmin = (req, res, next) => {
     state.adminChecks += 1;
@@ -70,6 +93,7 @@ async function loadRouter({ admin = true, snapshot = snapshotFixture() } = {}) {
     'node:path': path,
     '../middleware/auth': { isAdmin },
     '../services/sagaMaintenanceDecisions': decisionModule,
+    '../services/sagaMaintenanceSnapshotStore': { createSnapshotStore: () => snapshotStore },
   };
   const filename = path.resolve(__dirname, '../adminSagaMaintenance.js');
   const sandboxModule = { exports: {} };
@@ -191,4 +215,34 @@ test('une décision invalide est refusée sans écrire le snapshot', async () =>
   await callStack([middleware, ...findRoute(router, 'post', '/maintenance/decision').route.stack], req, res);
   assert.equal(res.statusCode, 400);
   assert.equal(await fs.readFile(snapshotPath, 'utf8'), before);
+});
+
+test('un administrateur lit le dernier rapport sans publication', async () => {
+  const { router } = await loadRouter();
+  const req = { method: 'GET', body: {}, headers: {}, get: () => '' };
+  const res = makeRes();
+  const middleware = router.stack.find((entry) => !entry.route);
+  await callStack([middleware, ...findRoute(router, 'get', '/maintenance').route.stack], req, res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.payload.success, true);
+  assert.equal(res.payload.snapshot.version, 1);
+  assert.ok(res.payload.generatedAt);
+});
+
+test('un snapshot absent produit 404 avec un corps JSON explicite', async () => {
+  const { router } = await loadRouter({ missingSnapshot: true });
+  for (const [method, routePath] of [['get', '/maintenance'], ['post', '/maintenance/decision']]) {
+    const req = { method: method.toUpperCase(), body: {}, headers: {}, get: () => '' };
+    const res = makeRes();
+    const middleware = router.stack.find((entry) => !entry.route);
+    await callStack([middleware, ...findRoute(router, method, routePath).route.stack], req, res);
+    assert.equal(res.statusCode, 404);
+    assert.equal(res.payload.success, false);
+    assert.equal(res.payload.error, 'Aucun rapport de maintenance disponible');
+  }
+});
+
+test('le routeur de maintenance reste monté dans la Main API', () => {
+  const source = fsSync.readFileSync(path.resolve(__dirname, '../../app.js'), 'utf8');
+  assert.match(source, /app\.use\(['"]\/api\/admin\/sagas['"]\s*,\s*require\(['"]\.\/routes\/adminSagaMaintenance['"]\)\)/);
 });
