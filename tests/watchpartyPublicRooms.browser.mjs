@@ -175,7 +175,7 @@ async function createRoom(page, { name, isPublic }) {
     throw error;
   }
   await dialog.getByRole('button', { name: /Fight Club/ }).first().click();
-  if (isPublic) await dialog.locator('input[type="checkbox"]').check();
+  await dialog.locator('input[type="checkbox"]').setChecked(isPublic);
   await dialog.getByRole('button', { name: 'Créer la salle' }).click();
   await page.waitForURL(/\/watchparty\/room\/[^/]+$/, { timeout: 15_000 });
   return page.url();
@@ -196,6 +196,12 @@ before(async () => {
   };
   if (process.env.WATCHPARTY_E2E_SKIP_BUILD === '1') {
     buildStatus = 'reused';
+    const watchPartyBundles = fs.readdirSync(path.join(repo, 'dist', 'assets'))
+      .filter((name) => name.endsWith('.js'))
+      .map((name) => fs.readFileSync(path.join(repo, 'dist', 'assets', name), 'utf8'));
+    if (!watchPartyBundles.some((bundle) => bundle.includes(apiOrigin))) {
+      throw new Error(`Le dist réutilisé ne cible pas WATCHPARTY_E2E_API_PORT (${apiOrigin}); relance sans WATCHPARTY_E2E_SKIP_BUILD=1.`);
+    }
   } else {
     const buildLog = fs.openSync(buildLogPath, 'w');
     const build = spawnSync(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['run', 'build'], {
@@ -213,6 +219,7 @@ before(async () => {
   }
 
   staticServer = await startStaticServer(path.join(repo, 'dist'), sitePort);
+  const cacheDir = fs.mkdtempSync(path.join(artifactDir, 'server-cache-'));
   const apiLog = fs.openSync(apiLogPath, 'w');
   apiChild = spawn(process.execPath, [serverFile], {
     cwd: repo,
@@ -222,6 +229,7 @@ before(async () => {
       WATCHPARTY_REST_CORS_ORIGIN: siteOrigin,
       WATCHPARTY_SOCKET_CORS_ORIGIN: siteOrigin,
       WATCHPARTY_CORS_CREDENTIALS: 'true',
+      WATCHPARTY_CACHE_DIR: cacheDir,
     },
     stdio: ['ignore', apiLog, apiLog]
   });
@@ -246,6 +254,7 @@ after(async () => {
       siteOrigin,
       tmdbStub: TMDB_RESULT.results[0],
       rooms: [PUBLIC_ROOM, PRIVATE_ROOM],
+      serverCache: 'isolated temporary directory',
       build: buildStatus
     },
     expected: [
