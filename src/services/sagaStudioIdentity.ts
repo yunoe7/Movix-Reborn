@@ -1,5 +1,5 @@
 // Identité visuelle des studios/univers affichés dans le filtre Sagas.
-// Chaque logo est un fichier local vérifié, associé explicitement à une seule
+// Chaque logo est une ressource locale ou distante vérifiée, associée explicitement à une seule
 // marque. Les marques sans logo officiel vérifié n'ont aucune image : l'interface
 // affiche un repère neutre, jamais un monogramme présenté comme un logo.
 import { getPublishedStudioIdentities, STUDIO_IDENTITIES, type StudioIdentity } from './studioIdentity.ts';
