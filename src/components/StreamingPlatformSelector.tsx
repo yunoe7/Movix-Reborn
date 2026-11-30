@@ -14,21 +14,31 @@ type StreamingPlatformSelectorProps = {
   className?: string;
 };
 
-// Chaque logo garde ses proportions natives ; ces bornes évitent qu'un tracé
-// très large ou très haut colonise toute la tuile et déséquilibre la rangée.
-const logoBounds: Record<string, React.CSSProperties> = {
-  netflix: { maxWidth: '78%', maxHeight: '92%' },
-  'prime-video': { maxWidth: '92%', maxHeight: '60%' },
-  'paramount-plus': { maxWidth: '94%', maxHeight: '52%' },
-  'disney-plus': { maxWidth: '86%', maxHeight: '68%' },
-  'hbo-max': { maxWidth: '86%', maxHeight: '86%' },
-  'marvel-studios': { maxWidth: '92%', maxHeight: '64%' },
-  'apple-tv-plus': { maxWidth: '92%', maxHeight: '58%' },
-  'warner-bros': { maxWidth: '82%', maxHeight: '84%' },
-  'dc-comics': { maxWidth: '80%', maxHeight: '80%' },
+// Dimensions optiques par fournisseur : les wordmarks horizontaux et les
+// symboles carrés/verticaux occupent une surface visuelle cohérente sans être étirés.
+const logoFallbacks: Record<number, string> = {
+  8: '/platforms/logos/netflix.svg',
+  119: '/platforms/logos/prime-video.svg',
+  531: '/platforms/logos/paramount-plus.svg',
+  337: '/platforms/logos/disney-plus.svg',
+  1899: '/platforms/logos/hbo-max.svg',
+  338: '/platforms/logos/marvel-studios.svg',
+  350: '/platforms/logos/apple-tv-plus.svg',
+  355: '/platforms/logos/warner-bros.svg',
+  356: '/platforms/logos/dc-comics.svg',
 };
 
-const logoKey = (logo: string) => logo.split('/').pop()?.replace(/\.svg$/i, '') || '';
+const logoBounds: Record<number, React.CSSProperties> = {
+  8: { maxWidth: '43%', maxHeight: '88%' }, // Netflix : N vertical
+  119: { maxWidth: '92%', maxHeight: '54%' }, // Prime Video : wordmark
+  531: { maxWidth: '94%', maxHeight: '58%' }, // Paramount+ : wordmark
+  337: { maxWidth: '88%', maxHeight: '62%' }, // Disney+ : wordmark et arc
+  1899: { maxWidth: '90%', maxHeight: '62%' }, // HBO Max : wordmark
+  338: { maxWidth: '91%', maxHeight: '62%' }, // Marvel : wordmark
+  350: { maxWidth: '78%', maxHeight: '78%' }, // Apple TV : symbole carré
+  355: { maxWidth: '78%', maxHeight: '78%' }, // Warner Bros : écusson
+  356: { maxWidth: '78%', maxHeight: '78%' }, // DC : symbole carré
+};
 
 export default function StreamingPlatformSelector({
   platforms,
@@ -85,11 +95,18 @@ export default function StreamingPlatformSelector({
               data-testid="platform-logo"
               data-platform-id={platform.id}
               src={platform.logo}
+              onError={(event) => {
+                const fallback = logoFallbacks[platform.id];
+                if (fallback && event.currentTarget.src !== new URL(fallback, window.location.origin).href) {
+                  event.currentTarget.onerror = null;
+                  event.currentTarget.src = fallback;
+                }
+              }}
               alt={platform.name}
               draggable={false}
               decoding="async"
               className="block w-full h-full object-contain select-none"
-              style={logoBounds[logoKey(platform.logo)]}
+              style={logoBounds[platform.id]}
             />
           </button>
         );
