@@ -1195,13 +1195,13 @@ const Home: React.FC = () => {
 
   const platformsItems = useMemo(() => [
     { id: 8, name: "Netflix", logo: 'https://cdn.brandfetch.io/ideQwN5lBE/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ', alt: "Netflix", route: "/provider/8", label: t('home.filmsAndSeries', { count: 2817 }) },
-    { id: 119, name: "Prime Video", logo: 'https://cdn.brandfetch.io/idXRXV6qi8/w/150/h/47/theme/dark/logo.png?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ', alt: "Prime Video", route: "/provider/119", label: t('home.filmsAndSeries', { count: 2799 }) },
-    { id: 531, name: "Paramount+", logo: 'https://cdn.brandfetch.io/idU9biO3N_/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ', alt: "Paramount+", route: "/provider/531", label: t('home.filmsAndSeries', { count: 502 }) },
-    { id: 337, name: "Disney+", logo: 'https://cdn.brandfetch.io/idhQlYRiX2/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ', alt: "Disney+", route: "/provider/337", label: t('home.filmsAndSeries', { count: 1152 }) },
-    { id: 1899, name: "HBO Max", logo: 'https://cdn.brandfetch.io/idKKo6p4ks/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ', alt: "HBO Max", route: "/provider/1899", label: t('home.filmsAndSeries', { count: 2047 }) },
+    { id: 119, name: "Prime Video", logo: '/platforms/logos/prime-video.svg', alt: "Prime Video", route: "/provider/119", label: t('home.filmsAndSeries', { count: 2799 }) },
+    { id: 531, name: "Paramount+", logo: '/platforms/logos/paramount-plus.svg', alt: "Paramount+", route: "/provider/531", label: t('home.filmsAndSeries', { count: 502 }) },
+    { id: 337, name: "Disney+", logo: '/platforms/logos/disney-plus.svg', alt: "Disney+", route: "/provider/337", label: t('home.filmsAndSeries', { count: 1152 }) },
+    { id: 1899, name: "HBO Max", logo: '/platforms/logos/hbo-max.svg', alt: "HBO Max", route: "/provider/1899", label: t('home.filmsAndSeries', { count: 2047 }) },
     { id: 338, name: "Marvel Studios", logo: 'https://cdn.brandfetch.io/idaI8wwJGu/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ', alt: "Marvel Studios", route: "/provider/338", label: t('home.filmsAndSeries', { count: 65 }) },
     { id: 350, name: "Apple TV+", logo: 'https://cdn.brandfetch.io/idisaNe1Jv/w/400/h/400/theme/dark/icon.png?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ', alt: "Apple TV+", route: "/provider/350", label: t('home.filmsAndSeries', { count: 138 }) },
-    { id: 355, name: "Warner Bros", logo: 'https://cdn.brandfetch.io/idTzC5o569/theme/dark/logo.svg?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ', alt: "Warner Bros", route: "/provider/355", label: t('home.filmsAndSeries', { count: 645 }) },
+    { id: 355, name: "Warner Bros", logo: '/platforms/logos/warner-bros.svg', alt: "Warner Bros", route: "/provider/355", label: t('home.filmsAndSeries', { count: 645 }) },
     { id: 356, name: "DC Comics", logo: 'https://cdn.brandfetch.io/idnLU4lJS1/w/313/h/313/theme/dark/logo.png?c=1bxk4v5egkju9n656rawbe0qyveDfM7wyIJ', alt: "DC Comics", route: "/provider/356", label: t('home.filmsAndSeries', { count: 98 }) },
   ], [t]);
 
