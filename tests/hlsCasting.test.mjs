@@ -57,9 +57,22 @@ test('Cast envoie le master contenant la piste française séparée, pas la vari
   const parseM3u8Manifest = sourceFunction(cast, 'parseM3u8Manifest', { fetch, parseStreamInfo, URL, console: silentConsole });
   const selectBestStream = sourceFunction(cast, 'selectBestStream');
   const preferFrenchAudioVariant = sourceFunction(cast, 'preferFrenchAudioVariant', { fetch, console: silentConsole });
+  const normalizeUqloadEmbedUrl = sourceFunction(player, 'normalizeUqloadEmbedUrl', {
+    URL,
+    window: { location: { origin: 'https://movix.test' } },
+    UQLOAD_EMBED_HOSTNAME: /^(?:www\.)?uqload\.[a-z0-9-]+$/i,
+  });
+  const isMP4Source = sourceFunction(player, 'isMP4Source', {
+    normalizeUqloadEmbedUrl,
+    PROXIES_EMBED_API: 'https://proxy.test',
+  });
   const buildSource = sourceFunction(player, 'buildCurrentCastSource', {
     useCallback: fn => fn, src: masterUrl, parseM3u8Manifest, selectBestStream, preferFrenchAudioVariant,
-    resolveCastContentType: () => 'application/vnd.apple.mpegurl', isSelectedKisskhMp4: false,
+    resolveCastContentType: (_src, isMp4) => {
+      assert.equal(isMp4, false, 'un master HLS ne doit pas être classé comme un fichier MP4');
+      return 'application/vnd.apple.mpegurl';
+    },
+    isSelectedKisskhMp4: false, isMP4Source,
     title: 'Test', tvShow: undefined, poster: undefined,
     videoRef: { current: { currentTime: 42 } }, buildCurrentCastTracks: async () => [],
   });
