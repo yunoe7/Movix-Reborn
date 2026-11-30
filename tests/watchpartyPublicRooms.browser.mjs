@@ -8,6 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { io } from 'socket.io-client';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -47,6 +48,12 @@ let pageErrors = [];
 let routedRequests = [];
 let buildStatus = 'not-run';
 let observed = [];
+let clientIpCounter = 0;
+
+function nextClientIp() {
+  clientIpCounter += 1;
+  return `10.250.${Math.floor(clientIpCounter / 250)}.${clientIpCounter % 250 + 1}`;
+}
 
 function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -129,10 +136,11 @@ async function stubExternalRequests(context) {
   await context.route('https://www.gstatic.com/**', (route) => route.abort());
 }
 
-async function newTestPage() {
+async function newTestPage(browserContextOptions = {}) {
   const context = await browser.newContext({
     serviceWorkers: 'block',
-    viewport: { width: 1280, height: 900 }
+    viewport: { width: 1280, height: 900 },
+    ...browserContextOptions,
   });
   contexts.push(context);
   await stubExternalRequests(context);
@@ -155,6 +163,80 @@ async function newTestPage() {
   page.on('pageerror', (error) => pageErrors.push(error.message));
   return { context, page };
 }
+
+async function createApiRoom(media, nickname = 'HLS hôte') {
+  const response = await fetch(`${apiOrigin}/api/watchparty/create`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'x-forwarded-for': nextClientIp(),
+    },
+    body: JSON.stringify({
+      nickname,
+      roomName: `HLS ${Date.now()}`,
+      maxParticipants: 5,
+      isPublic: false,
+      syncMode: 'classic',
+      media,
+    }),
+  });
+  const room = await response.json();
+  assert.ok(response.ok && room.success, `création room HLS: ${response.status}`);
+
+  const socket = io(`${apiOrigin}/watchparty`, {
+    query: { roomId: room.roomId, token: room.hostToken, nickname },
+    transports: ['websocket'],
+    forceNew: true,
+    reconnection: false,
+    timeout: 5000,
+  });
+  await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('socket hôte HLS non connectée')), 5000);
+    socket.once('connect', () => { clearTimeout(timer); resolve(); });
+    socket.once('connect_error', (error) => { clearTimeout(timer); reject(error); });
+  });
+  return { room, socket };
+}
+
+async function joinBrowserToRoom(context, page, room, nickname = 'Invité HLS') {
+  const response = await fetch(`${apiOrigin}/api/watchparty/join`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'x-forwarded-for': nextClientIp(),
+    },
+    body: JSON.stringify({ roomCode: room.roomCode, nickname }),
+  });
+  const joined = await response.json();
+  assert.ok(response.ok && joined.success, `entrée room HLS: ${response.status}`);
+  await context.addInitScript(({ roomId, token }) => {
+    sessionStorage.setItem(`watchPartyToken:${roomId}`, token);
+  }, { roomId: room.roomId, token: joined.token });
+  await page.goto(`${siteOrigin}/watchparty/room/${room.roomId}`, { waitUntil: 'domcontentloaded' });
+  await page.locator('video').waitFor({ timeout: 10_000 });
+}
+
+const fakeHlsModule = `
+if (window.__holdHlsModule) await new Promise(resolve => { window.__releaseHlsModule = resolve; });
+class FakeHls {
+  static Events = { ERROR: 'fake-hls-error' };
+  static isSupported() { return window.__watchPartyHlsSupported !== false; }
+  constructor() {
+    this.handlers = new Map();
+    this.destroyed = false;
+    window.__watchPartyHlsInstances ||= [];
+    window.__watchPartyHlsInstances.push(this);
+  }
+  on(event, handler) { this.handlers.set(event, handler); }
+  loadSource(src) { this.src = src; window.__watchPartyHlsLoads.push(src); }
+  attachMedia(video) { this.video = video; }
+  destroy() { this.destroyed = true; }
+  fireFatal() {
+    this.handlers.get(FakeHls.Events.ERROR)?.(FakeHls.Events.ERROR, { fatal: true });
+  }
+}
+export default FakeHls;
+`;
 
 async function createRoom(page, { name, isPublic }) {
   if (!page.url().endsWith('/watchparty')) {
@@ -342,4 +424,236 @@ test('deux navigateurs constatent création public, invisibilité privée et fer
   }
 
   t.diagnostic(`artefacts E2E : ${artifactDir}`);
+});
+
+test('le lecteur WatchParty diffère HLS et détruit les sources obsolètes', async (t) => {
+  const direct = { src: 'https://media.test/direct.mp4', title: 'Source directe', mediaType: 'movie' };
+  const { room, socket } = await createApiRoom(direct, 'HLS hôte changement');
+  t.after(() => socket.disconnect());
+
+  const { context, page } = await newTestPage();
+  await context.addInitScript(() => {
+    window.__watchPartyHlsLoads = [];
+    window.__watchPartyHlsInstances = [];
+    window.__watchPartyHlsSupported = true;
+    window.__holdHlsModule = false;
+  });
+  const hlsRequests = [];
+  await context.route('https://media.test/**', (route) => route.abort());
+  await context.route('**/assets/hls-*.js', async (route) => {
+    hlsRequests.push(route.request().url());
+    await route.fulfill({ status: 200, contentType: 'text/javascript', body: fakeHlsModule });
+  });
+  await joinBrowserToRoom(context, page, room);
+  await page.getByText('Connecté', { exact: true }).first().waitFor({ timeout: 10_000 });
+  assert.equal(await page.locator('video').getAttribute('src'), direct.src);
+  assert.deepEqual(hlsRequests, [], 'une source directe ne télécharge pas le chunk HLS');
+
+  const firstHls = { src: 'https://media.test/first.m3u8', title: 'Premier HLS', mediaType: 'movie' };
+  socket.emit('media:change', firstHls);
+  await page.waitForFunction((src) => window.__watchPartyHlsLoads.includes(src), firstHls.src, { timeout: 10_000 });
+  assert.equal(hlsRequests.length, 1, 'le module HLS est téléchargé à la première source HLS');
+  assert.equal(await page.evaluate(() => window.__watchPartyHlsInstances.length), 1);
+
+  const nextDirect = { src: 'https://media.test/next.mp4', title: 'Nouvelle source directe', mediaType: 'movie' };
+  socket.emit('media:change', nextDirect);
+  await page.waitForFunction((src) => document.querySelector('video')?.src === src, nextDirect.src, { timeout: 10_000 });
+  assert.equal(await page.evaluate(() => window.__watchPartyHlsInstances[0].destroyed), true,
+    'le passage HLS → direct détruit l’instance active');
+  await page.evaluate(() => window.__watchPartyHlsInstances[0].fireFatal());
+  assert.equal(await page.getByText(/Le flux HLS n’a pas pu être chargé\./).count(), 0,
+    'un événement retardé de l’ancienne source ne remplace pas la nouvelle source');
+
+  const secondHls = { src: 'https://media.test/second.m3u8', title: 'Deuxième HLS', mediaType: 'movie' };
+  socket.emit('media:change', secondHls);
+  await page.waitForFunction((src) => window.__watchPartyHlsLoads.includes(src), secondHls.src, { timeout: 10_000 });
+  assert.equal(await page.evaluate(() => window.__watchPartyHlsInstances[1].destroyed), false,
+    'le passage direct → HLS crée une nouvelle instance active');
+
+  const rapidA = { src: 'https://media.test/rapid-a.m3u8', title: 'HLS rapide A', mediaType: 'movie' };
+  const rapidB = { src: 'https://media.test/rapid-b.m3u8', title: 'HLS rapide B', mediaType: 'movie' };
+  socket.emit('media:change', rapidA);
+  socket.emit('media:change', rapidB);
+  await page.waitForFunction((src) => window.__watchPartyHlsLoads.includes(src), rapidB.src, { timeout: 10_000 });
+  const instances = await page.evaluate(() => window.__watchPartyHlsInstances.map((instance) => ({ src: instance.src, destroyed: instance.destroyed })));
+  assert.equal(instances.at(-1).src, rapidB.src, 'le média le plus récent est celui qui reste attaché');
+  assert.ok(instances.slice(0, -1).every((instance) => instance.destroyed), 'les lecteurs des médias précédents sont détruits');
+
+  await page.evaluate(() => window.__watchPartyHlsInstances.at(-1).fireFatal());
+  await page.getByText('Le flux HLS n’a pas pu être chargé. Vérifie que le serveur du flux autorise les requêtes vidéo depuis le navigateur.').waitFor();
+  const retryDirect = { src: 'https://media.test/retry.mp4', title: 'Nouvelle tentative directe', mediaType: 'movie' };
+  socket.emit('media:change', retryDirect);
+  await page.waitForFunction((src) => document.querySelector('video')?.src === src, retryDirect.src, { timeout: 10_000 });
+  assert.equal(await page.getByText(/Le flux HLS n’a pas pu être chargé\./).count(), 0,
+    'l’erreur du lecteur est effacée lors d’une nouvelle source');
+  await context.close();
+});
+
+test('un vrai flux HLS télécharge le chunk puis charge sa playlist locale', async (t) => {
+  const direct = { src: 'https://media.test/before-hls.mp4', title: 'Avant HLS', mediaType: 'movie' };
+  const { room, socket } = await createApiRoom(direct, 'HLS hôte réel');
+  t.after(() => socket.disconnect());
+  const { context, page } = await newTestPage();
+  await context.addInitScript(() => {
+    window.__watchPartyHlsLoads = [];
+    window.__watchPartyHlsInstances = [];
+    window.__watchPartyHlsSupported = true;
+    window.__holdHlsModule = false;
+  });
+  const mediaRequests = [];
+  await context.route('https://media.test/**', async (route) => {
+    const requestUrl = route.request().url();
+    mediaRequests.push(requestUrl);
+    if (requestUrl.endsWith('.m3u8')) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/vnd.apple.mpegurl',
+        headers: { 'access-control-allow-origin': siteOrigin },
+        body: '#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:1\n#EXTINF:1.0,\nsegment.ts\n#EXT-X-ENDLIST\n',
+      });
+    }
+    return route.fulfill({
+      status: 200,
+      contentType: 'video/mp2t',
+      headers: { 'access-control-allow-origin': siteOrigin },
+      body: Buffer.alloc(188),
+    });
+  });
+  await joinBrowserToRoom(context, page, room);
+  await page.getByText('Connecté', { exact: true }).first().waitFor({ timeout: 10_000 });
+
+  const hlsUrl = 'https://media.test/actual-watchparty.m3u8';
+  socket.emit('media:change', { src: hlsUrl, title: 'Playlist réelle', mediaType: 'movie' });
+  await page.waitForFunction(() => performance.getEntriesByType('resource')
+    .some((entry) => /\/assets\/hls-[^/]+\.js(?:\?|$)/.test(entry.name)), null, { timeout: 15_000 });
+  await page.waitForFunction((url) => performance.getEntriesByType('resource')
+    .some((entry) => entry.name === url), hlsUrl, { timeout: 15_000 });
+  const measurement = await page.evaluate((url) => {
+    const chunk = performance.getEntriesByType('resource')
+      .filter((entry) => /\/assets\/hls-[^/]+\.js(?:\?|$)/.test(entry.name))
+      .map((entry) => ({ url: entry.name, durationMs: entry.duration, transferBytes: entry.transferSize }));
+    const playlist = performance.getEntriesByName(url).map((entry) => ({ durationMs: entry.duration, transferBytes: entry.transferSize }));
+    return { chunk, playlist };
+  }, hlsUrl);
+  assert.ok(measurement.chunk.length > 0, 'le navigateur a téléchargé le module HLS compilé');
+  assert.ok(measurement.playlist.length > 0, 'HLS.js a demandé la playlist fixture après son import');
+  observed.push(`HLS local mesuré : ${JSON.stringify(measurement)}`);
+
+  const directAgain = { src: 'https://media.test/after-hls.mp4', title: 'Après HLS', mediaType: 'movie' };
+  socket.emit('media:change', directAgain);
+  await page.waitForFunction((url) => document.querySelector('video')?.src === url, directAgain.src, { timeout: 10_000 });
+  const playlistCount = mediaRequests.filter((url) => url.endsWith('.m3u8')).length;
+  await page.waitForTimeout(500);
+  assert.equal(mediaRequests.filter((url) => url.endsWith('.m3u8')).length, playlistCount,
+    'le passage vers la source directe arrête les nouveaux chargements de playlist');
+  await context.close();
+});
+
+test('un import HLS en attente est ignoré après changement ou sortie du salon', async (t) => {
+  const direct = { src: 'https://media.test/pending-direct.mp4', title: 'Direct en attente', mediaType: 'movie' };
+  const { room, socket } = await createApiRoom(direct, 'HLS hôte attente');
+  t.after(() => socket.disconnect());
+  const { context, page } = await newTestPage();
+  await context.addInitScript(() => {
+    window.__watchPartyHlsLoads = [];
+    window.__watchPartyHlsInstances = [];
+    window.__watchPartyHlsSupported = true;
+    window.__holdHlsModule = true;
+  });
+  await context.route('https://media.test/**', (route) => route.abort());
+  await context.route('**/assets/hls-*.js', (route) => route.fulfill({
+    status: 200,
+    contentType: 'text/javascript',
+    body: fakeHlsModule,
+  }));
+  await joinBrowserToRoom(context, page, room);
+  await page.getByText('Connecté', { exact: true }).first().waitFor({ timeout: 10_000 });
+  socket.emit('media:change', { src: 'https://media.test/pending.m3u8', title: 'HLS en attente', mediaType: 'movie' });
+  await page.waitForFunction(() => typeof window.__releaseHlsModule === 'function', null, { timeout: 10_000 });
+  socket.emit('media:change', direct);
+  await page.waitForFunction((src) => document.querySelector('video')?.src === src, direct.src, { timeout: 10_000 });
+  await page.evaluate(() => window.__releaseHlsModule());
+  await page.waitForTimeout(100);
+  assert.equal(await page.evaluate(() => window.__watchPartyHlsInstances.length), 0,
+    'une import terminée après le remplacement ne crée pas de lecteur obsolète');
+  await context.close();
+
+  const exitRoom = await createApiRoom(direct, 'HLS hôte sortie');
+  t.after(() => exitRoom.socket.disconnect());
+  const exit = await newTestPage();
+  await exit.context.addInitScript(() => {
+    window.__watchPartyHlsLoads = [];
+    window.__watchPartyHlsInstances = [];
+    window.__watchPartyHlsSupported = true;
+    window.__holdHlsModule = true;
+  });
+  await exit.context.route('https://media.test/**', (route) => route.abort());
+  await exit.context.route('**/assets/hls-*.js', (route) => route.fulfill({
+    status: 200,
+    contentType: 'text/javascript',
+    body: fakeHlsModule,
+  }));
+  await joinBrowserToRoom(exit.context, exit.page, exitRoom.room);
+  await exit.page.getByText('Connecté', { exact: true }).first().waitFor({ timeout: 10_000 });
+  exitRoom.socket.emit('media:change', { src: 'https://media.test/pending-exit.m3u8', title: 'HLS avant sortie', mediaType: 'movie' });
+  await exit.page.waitForFunction(() => typeof window.__releaseHlsModule === 'function', null, { timeout: 10_000 });
+  await exit.page.getByRole('button', { name: /Retour aux salons/ }).click();
+  await exit.page.waitForURL(`${siteOrigin}/watchparty`, { timeout: 10_000 });
+  await exit.page.locator('video').waitFor({ state: 'detached', timeout: 10_000 });
+  await exit.page.evaluate(() => window.__releaseHlsModule());
+  await exit.page.waitForTimeout(100);
+  assert.equal(await exit.page.evaluate(() => window.__watchPartyHlsInstances.length), 0,
+    'une import terminée après le retour au lobby ne crée pas de lecteur');
+  await exit.context.close();
+});
+
+test('échec de chunk, navigateur sans HLS.js et Safari iPad natif affichent le bon chemin', async (t) => {
+  const createGuest = async (label, contextOptions = {}) => {
+    const media = { src: 'https://media.test/initial.mp4', title: label, mediaType: 'movie' };
+    const { room, socket } = await createApiRoom(media, `HLS ${label}`);
+    t.after(() => socket.disconnect());
+    const { context, page } = await newTestPage(contextOptions);
+    await context.addInitScript(() => {
+      window.__watchPartyHlsLoads = [];
+      window.__watchPartyHlsInstances = [];
+      window.__watchPartyHlsSupported = true;
+      window.__holdHlsModule = false;
+    });
+    await context.route('https://media.test/**', (route) => route.abort());
+    await joinBrowserToRoom(context, page, room, `Invité ${label}`);
+    await page.getByText('Connecté', { exact: true }).first().waitFor({ timeout: 10_000 });
+    return { room, socket, context, page };
+  };
+
+  const failedImport = await createGuest('échec import');
+  await failedImport.context.route('**/assets/hls-*.js', (route) => route.abort());
+  failedImport.socket.emit('media:change', { src: 'https://media.test/fail-import.m3u8', title: 'HLS import fail', mediaType: 'movie' });
+  await failedImport.page.getByText('Le lecteur HLS n’a pas pu être chargé. Réessaie avec une autre source.').waitFor({ timeout: 10_000 });
+  await failedImport.context.close();
+
+  const unsupported = await createGuest('sans HLS.js');
+  await unsupported.page.evaluate(() => { window.__watchPartyHlsSupported = false; });
+  await unsupported.context.route('**/assets/hls-*.js', (route) => route.fulfill({
+    status: 200,
+    contentType: 'text/javascript',
+    body: fakeHlsModule,
+  }));
+  const unsupportedUrl = 'https://media.test/unsupported.m3u8';
+  unsupported.socket.emit('media:change', { src: unsupportedUrl, title: 'HLS non supporté', mediaType: 'movie' });
+  await unsupported.page.waitForFunction((src) => document.querySelector('video')?.src === src, unsupportedUrl, { timeout: 10_000 });
+  assert.equal(await unsupported.page.evaluate(() => window.__watchPartyHlsInstances.length), 0,
+    'un navigateur sans MSE conserve le repli video.src');
+  await unsupported.context.close();
+
+  const ipadUA = 'Mozilla/5.0 (iPad; CPU OS 16_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Mobile/15E148 Safari/604.1';
+  const ipad = await createGuest('Safari iPad', { userAgent: ipadUA, isMobile: true, hasTouch: true });
+  await ipad.page.evaluate(() => {
+    Object.defineProperty(HTMLMediaElement.prototype, 'canPlayType', { configurable: true, value: () => 'probably' });
+  });
+  const ipadHlsUrl = 'https://media.test/ipad-native.m3u8';
+  ipad.socket.emit('media:change', { src: ipadHlsUrl, title: 'HLS Safari iPad', mediaType: 'movie' });
+  await ipad.page.waitForFunction((src) => document.querySelector('video')?.src === src, ipadHlsUrl, { timeout: 10_000 });
+  assert.equal(await ipad.page.evaluate(() => window.__watchPartyHlsInstances.length), 0,
+    'Safari iPad utilise HLS natif sans importer HLS.js');
+  await ipad.context.close();
 });

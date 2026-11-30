@@ -407,6 +407,7 @@ const WatchPartyPage: React.FC = () => {
     const message = (location.state as { message?: string } | null)?.message;
     return typeof message === 'string' ? message : '';
   });
+  const [hlsError, setHlsError] = useState('');
   const [room, setRoom] = useState<Room | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [participants, setParticipants] = useState<Participant[]>([]);
@@ -1283,7 +1284,8 @@ const WatchPartyPage: React.FC = () => {
   useEffect(() => {
     const video = videoRef.current;
     const src = room?.media?.src;
-    if (!video || !src) return;
+    if (!roomId || !video || !src) return;
+    setHlsError('');
     hlsRef.current?.destroy();
     hlsRef.current = null;
     video.removeAttribute('src');
@@ -1295,7 +1297,7 @@ const WatchPartyPage: React.FC = () => {
       && video.canPlayType('application/vnd.apple.mpegurl') !== '';
     const handleNativeError = () => {
       if (useNativeIpadHls) {
-        setError('Le flux HLS n’a pas pu être chargé sur iPad. Vérifie la source ou réessaie.');
+        setHlsError('Le flux HLS n’a pas pu être chargé sur iPad. Vérifie la source ou réessaie.');
       }
     };
     let active = true;
@@ -1309,12 +1311,14 @@ const WatchPartyPage: React.FC = () => {
         const hls = new HlsModule({ enableWorker: true });
         hlsRef.current = hls;
         hls.on(HlsModule.Events.ERROR, (_event, data) => {
-          if (data.fatal) setError('Le flux HLS n’a pas pu être chargé. Vérifie que le serveur du flux autorise les requêtes vidéo depuis le navigateur.');
+          if (active && hlsRef.current === hls && data.fatal) {
+            setHlsError('Le flux HLS n’a pas pu être chargé. Vérifie que le serveur du flux autorise les requêtes vidéo depuis le navigateur.');
+          }
         });
         hls.loadSource(src);
         hls.attachMedia(video);
       }).catch(() => {
-        if (active) setError('Le lecteur HLS n’a pas pu être chargé. Réessaie avec une autre source.');
+        if (active) setHlsError('Le lecteur HLS n’a pas pu être chargé. Réessaie avec une autre source.');
       });
     } else {
       if (useNativeIpadHls) video.addEventListener('error', handleNativeError);
@@ -1326,7 +1330,7 @@ const WatchPartyPage: React.FC = () => {
       hlsRef.current = null;
       video.removeEventListener('error', handleNativeError);
     };
-  }, [room?.media?.src]);
+  }, [roomId, room?.media?.src]);
 
   const isHost = Boolean(selfId && room?.hostId === selfId);
   const isCoHost = Boolean(selfId && room?.coHosts?.includes(selfId));
@@ -1870,10 +1874,10 @@ const WatchPartyPage: React.FC = () => {
             {socketState === 'connected' ? 'Connecté' : socketState === 'connecting' ? 'Connexion…' : 'Déconnecté'}
           </div>
         </div>
-        {error && (
+        {(error || hlsError) && (
           <div className="mb-5 flex items-start justify-between gap-3 rounded-xl border border-red-500/20 bg-red-500/[0.08] px-4 py-3 text-sm text-red-200">
-            <span>{error}</span>
-            <button type="button" onClick={() => setError('')} aria-label="Fermer le message" className={`rounded-md p-1 text-red-200/60 transition hover:bg-white/[0.06] hover:text-red-100 ${focusRingClass}`}><X className="h-4 w-4" /></button>
+            <span>{error || hlsError}</span>
+            <button type="button" onClick={() => { setError(''); setHlsError(''); }} aria-label="Fermer le message" className={`rounded-md p-1 text-red-200/60 transition hover:bg-white/[0.06] hover:text-red-100 ${focusRingClass}`}><X className="h-4 w-4" /></button>
           </div>
         )}
         {!room ? (
