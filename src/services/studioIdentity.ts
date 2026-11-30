@@ -42,7 +42,7 @@ export type StudioIdentity = {
   sources: string[];
   verified: boolean;
   published: boolean;
-  /** Fichier local vérifié dans public/logos/studios, ou absent. */
+  /** Fichier local vérifié dans public/logos/studios ou URL officielle vérifiée, ou absent. */
   logo?: string;
 };
 
@@ -448,7 +448,7 @@ export const STUDIO_IDENTITIES: StudioIdentity[] = [
     aliases: ['I.G Tatsunoko'],
     relations: [rel('haikyu', 'production')],
     sources: [W('Production_I.G')], verified: true, published: true,
-    logo: 'brandfetch-production-ig.svg',
+    logo: 'production-i-g.png',
   }),
   identity({
     name: 'Sony Pictures', officialName: 'Sony Pictures Entertainment Inc.',
@@ -491,7 +491,7 @@ export const STUDIO_IDENTITIES: StudioIdentity[] = [
     aliases: ['Nippon Sunrise', 'Sunrise Studio'],
     relations: [rel('inuyasha', 'production')],
     sources: [W('Sunrise_(studio)'), W('Inuyasha_(TV_series)')], verified: true, published: true,
-    logo: 'brandfetch-sunrise.svg',
+    logo: 'sunrise.png',
   }),
   identity({
     name: 'TMS Entertainment', officialName: 'TMS Entertainment Co., Ltd.',
@@ -521,7 +521,7 @@ export const STUDIO_IDENTITIES: StudioIdentity[] = [
       rel('sailor-moon', 'production'), rel('saint-seiya', 'production'),
     ],
     sources: [W('Toei_Animation')], verified: true, published: true,
-    logo: 'brandfetch-toei-animation.svg',
+    logo: 'toei-animation.png',
   }),
   identity({
     name: 'Twisted Pictures', officialName: 'Twisted Pictures',
@@ -538,7 +538,7 @@ export const STUDIO_IDENTITIES: StudioIdentity[] = [
     aliases: ['Universal Studios'],
     relations: [rel('jurassic-world', 'production')],
     sources: [W('Universal_Pictures'), W('Jurassic_World')], verified: true, published: true,
-    logo: 'brandfetch-universal-pictures.svg',
+    logo: 'universal-pictures.png',
   }),
   identity({
     name: 'Walt Disney Animation Studios', officialName: 'Walt Disney Animation Studios',
@@ -568,7 +568,7 @@ export const STUDIO_IDENTITIES: StudioIdentity[] = [
       rel('wizarding-world', 'franchise', 'Détenteur des droits et distributeur'),
     ],
     sources: [W('Warner_Bros.'), W('Wizarding_World')], verified: true, published: true,
-    logo: 'brandfetch-warner-bros.svg',
+    logo: 'warner-bros.png',
   }),
   identity({
     name: 'White Fox', officialName: 'White Fox Co., Ltd.',
@@ -604,7 +604,7 @@ export const STUDIO_IDENTITIES: StudioIdentity[] = [
     aliases: ['Ufotable'],
     relations: [rel('demon-slayer', 'production'), rel('fate', 'production')],
     sources: [W('Ufotable'), W('Fate/Zero')], verified: true, published: true,
-    logo: 'brandfetch-ufotable.svg',
+    logo: 'ufotable.png',
   }),
 ];
 
