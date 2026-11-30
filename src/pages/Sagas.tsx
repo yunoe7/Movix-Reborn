@@ -42,21 +42,13 @@ const STATUS_LABELS: Record<SagaStatus, { key: string; fallback: string }> = {
 
 type SagaSort = 'featured' | 'az' | 'recent' | 'progress';
 
+const STUDIO_FILTER_TILE_CLASS = 'relative flex h-[116px] w-full items-center justify-center overflow-hidden rounded-2xl border bg-[#f0f0f0] px-5 py-4 transition duration-200 group-hover:-translate-y-0.5 group-hover:bg-white';
+
 const StudioLogoTile: React.FC<{ studio: string; logo?: string; active: boolean }> = ({ studio, logo, active }) => {
   const [failed, setFailed] = useState(false);
-  const initials = studio
-    .replace(/[^\\p{L}\\p{N}]+/gu, ' ')
-    .trim()
-    .split(/\\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part.slice(0, 1))
-    .join('')
-    .toUpperCase() || 'ST';
 
   return (
-    <span className={'relative flex h-[116px] w-full items-center justify-center overflow-hidden rounded-2xl border px-5 py-4 transition duration-200 group-hover:-translate-y-0.5 ' + (active ? 'border-emerald-300/80 ring-2 ring-emerald-300/35 shadow-[0_0_22px_rgba(52,211,153,.12)]' : 'border-white/[0.09] shadow-sm')}>
-      <span className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,rgba(36,92,67,.28),rgba(12,24,19,.98)_76%)]" aria-hidden="true" />
+    <span className={STUDIO_FILTER_TILE_CLASS + ' ' + (active ? 'border-emerald-300/80 ring-2 ring-emerald-300/35 shadow-[0_0_22px_rgba(52,211,153,.12)]' : 'border-black/10 shadow-sm')}>
       {logo && !failed ? (
         <img
           src={logo}
@@ -64,15 +56,10 @@ const StudioLogoTile: React.FC<{ studio: string; logo?: string; active: boolean 
           loading="lazy"
           decoding="async"
           onError={() => setFailed(true)}
-          className="relative z-10 max-h-[76px] max-w-full object-contain"
+          className="relative z-10 h-[76px] w-full object-contain"
         />
       ) : (
-        <span className="relative z-10 flex h-[76px] w-full flex-col items-center justify-center gap-1.5" aria-label={'Logo indisponible pour ' + studio}>
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-emerald-200/20 bg-emerald-100/[0.07] text-lg font-black tracking-[0.12em] text-emerald-100 shadow-[inset_0_1px_0_rgba(255,255,255,.08)]">
-            {initials}
-          </span>
-          <span className="text-[9px] font-semibold uppercase tracking-[0.24em] text-emerald-100/45">Studio</span>
-        </span>
+        <span className="relative z-10 h-[76px] w-full" aria-hidden="true" />
       )}
     </span>
   );
@@ -567,7 +554,7 @@ const Sagas: React.FC = () => {
                     aria-pressed={activeStudio === 'all'}
                     className="group w-[176px] flex-none snap-start text-left"
                   >
-                    <span className={'flex h-[116px] w-full items-center justify-center rounded-2xl border bg-[#f0f0f0] px-5 py-4 transition duration-200 group-hover:-translate-y-0.5 group-hover:bg-white ' + (activeStudio === 'all' ? 'border-white ring-1 ring-white/80' : 'border-black/10')}>
+                    <span className={STUDIO_FILTER_TILE_CLASS + ' ' + (activeStudio === 'all' ? 'border-white ring-1 ring-white/80' : 'border-black/10')}>
                       <Layers3 className="h-12 w-12 text-[#242424]" />
                     </span>
                     <span className="mt-2 block text-sm font-semibold text-white">{t('sagas.allStudios', 'Tous les univers')}</span>
