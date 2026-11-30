@@ -14,7 +14,7 @@ export type StudioLogo = {
 const toLogo = (entry: StudioIdentity): StudioLogo => ({
   name: entry.name,
   match: [entry.name.toLocaleLowerCase(), ...entry.aliases.map((alias) => alias.toLocaleLowerCase())],
-  src: entry.logo ? `/logos/studios/${entry.logo}` : '',
+  src: entry.logo ? (entry.logo.startsWith('https://') ? entry.logo : `/logos/studios/${entry.logo}`) : '',
   verified: Boolean(entry.logo),
 });
 
@@ -32,5 +32,5 @@ export const getStudioLogo = (studio: string): string | undefined => {
     candidate.name.toLocaleLowerCase() === normalized
     || candidate.aliases.some((alias) => alias.toLocaleLowerCase() === normalized)
   ));
-  return entry?.logo ? `/logos/studios/${entry.logo}` : undefined;
+  return entry?.logo ? (entry.logo.startsWith('https://') ? entry.logo : `/logos/studios/${entry.logo}`) : undefined;
 };
