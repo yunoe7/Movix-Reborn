@@ -547,17 +547,21 @@ const Sagas: React.FC = () => {
                         aria-pressed={activeStudio === studio}
                         className="group w-[176px] flex-none snap-start text-left"
                       >
-                        <span className={'relative flex h-[116px] w-full items-center justify-center overflow-hidden rounded-2xl border bg-[#f0f0f0] px-5 py-4 transition duration-200 group-hover:-translate-y-0.5 group-hover:bg-white ' + (activeStudio === studio ? 'border-white ring-1 ring-white/80' : 'border-black/10')}>
+                        <span className={'relative flex h-[116px] w-full items-center justify-center overflow-hidden rounded-2xl border bg-white px-5 py-4 transition duration-200 group-hover:-translate-y-0.5 group-hover:bg-white ' + (activeStudio === studio ? 'border-emerald-300/80 ring-2 ring-emerald-300/35 shadow-[0_0_22px_rgba(52,211,153,.12)]' : 'border-black/10 shadow-sm')}>
+                          <span className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,1),rgba(243,246,249,.95)_72%)]" aria-hidden="true" />
                           {logo ? (
                             <img
                               src={logo}
                               alt={studio}
                               loading="lazy"
+                              decoding="async"
                               onError={(event) => { event.currentTarget.style.display = 'none'; }}
-                              className="max-h-[76px] max-w-full object-contain"
+                              className="relative z-10 max-h-[76px] max-w-full object-contain"
                             />
                           ) : (
-                            <Layers3 className="h-12 w-12 text-[#9aa5b1]" aria-hidden="true" />
+                            <span className="relative z-10 flex h-14 w-14 items-center justify-center rounded-xl bg-slate-100 text-slate-500">
+                              <Layers3 className="h-8 w-8" aria-hidden="true" />
+                            </span>
                           )}
                         </span>
                         <span className="mt-2 block truncate text-sm font-semibold text-white">{studio}</span>
