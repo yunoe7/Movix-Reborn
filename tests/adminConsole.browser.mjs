@@ -32,6 +32,8 @@ const work = path.join(artifactDir, 'fixture');
 await mkdir(artifactDir, { recursive: true });
 await mkdir(work, { recursive: true });
 
+const frMessages = JSON.parse(await readFile(path.join(repo, 'src/i18n/locales/fr.json'), 'utf8'));
+const decorMessages = frMessages.admin.decor;
 const adminDir = path.join(repo, 'src', 'components', 'admin');
 const confirmProviderPath = path.join(adminDir, 'AdminConfirmProvider').replace(/\\/g, '/');
 const sectionPairs = [
@@ -45,6 +47,7 @@ const sectionPairs = [
   ['./AdminReferralSettings', 'referral', 'Parrainage'],
   ['./AdminReports', 'reports', 'Signalements'],
   ['./AdminSharedLists', 'shared-lists', 'Listes partagées'],
+  ['./AdminSagasMaintenance', 'sagas-maintenance', 'Maintenance Sagas'],
   ['./AdminTeam', 'team', 'Équipe'],
   ['./AdminVipDonationSettings', 'vip-donation-settings', 'Paramètres VIP'],
   ['./VipInvoicesManager', 'vip-invoices', 'Factures VIP'],
@@ -107,10 +110,15 @@ export default function StreamingLinksManagerStub() {
 
 const stubSources = {
   reactI18next: `
+const decorMessages = ${JSON.stringify(decorMessages)};
 const interpolate = (value, options) => typeof value === 'string'
   ? value.replace(/\\{\\{(\\w+)\\}\\}/g, (_, key) => String(options?.[key] ?? ''))
   : value;
 const t = (key, options) => {
+  if (key.startsWith('admin.decor.')) {
+    const value = decorMessages[key.slice('admin.decor.'.length)];
+    if (typeof value === 'string') return interpolate(value, options);
+  }
   if (typeof options === 'string') return interpolate(options, {});
   if (options && typeof options === 'object') {
     return interpolate(options.defaultValue ?? key, options);
@@ -524,7 +532,7 @@ try {
       'overview',
       'team',
       'vip-keys', 'vip-invoices', 'vip-donation-settings', 'referral',
-      'links', 'team-selection', 'hero-promos', 'wishboard', 'link-submissions',
+      'links', 'team-selection', 'hero-promos', 'sagas-maintenance', 'wishboard', 'link-submissions',
       'comments', 'reports', 'shared-lists',
       'oauth-apps',
       'decor',
@@ -532,8 +540,8 @@ try {
       'diagnostics',
       'help-feedback',
     ];
-    assert.equal(expectedNavIds.length, 21);
-    assert.equal(navIds.length, 21);
+    assert.equal(expectedNavIds.length, 22);
+    assert.equal(navIds.length, 22);
     assert.deepEqual(navIds, expectedNavIds, 'admin: navigation groupée complète');
 
     const usersText = compactText(await page.locator('[data-testid="admin-stat-users"]').innerText());
@@ -662,7 +670,10 @@ try {
     const text = await page.locator('[data-testid="admin-decor"]').innerText();
     assert.match(text, /console déc?oratif/i, 'decor: vraie section mountée');
     assert.ok(text.includes('Tableau de bord décoratif'), 'decor: tableau de bord réel');
-    assert.ok(text.includes('Canal de publication'), 'decor: état du canal issu du statut');
+    assert.ok(
+      /Bus opérationnel|Synchronisation à vérifier|État non vérifiable/.test(text),
+      'decor: état du canal issu du statut',
+    );
     assert.equal(await page.locator('.admin-decor-tab').count(), 6, 'decor: six sections fonctionnelles');
     assert.ok(await page.locator('[data-testid="admin-decor"] button').count() > 0, 'decor: actions réelles présentes');
     assert.equal(await page.locator('form').count(), 0, 'decor: aucun formulaire natif non contrôlé');
@@ -912,7 +923,7 @@ const report = {
     checkTokens: Object.fromEntries(Object.entries(adminResponses).map(([token, value]) => [token, value.admin.role])),
   },
   expected: {
-    adminNavIds: 21,
+    adminNavIds: 22,
     uploaderNavIds: ['overview', 'links', 'wishboard', 'link-submissions'],
     moderatorNavIds: ['overview', 'links'],
     decor: 'catégorie préparée, sans bouton ni publication simulée',

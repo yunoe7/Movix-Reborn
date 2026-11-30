@@ -382,6 +382,8 @@ app.use('/api/tv/link', require('./routes/tvLink'));
 app.use('/api', require('./routes/debrid'));
 // Statistiques d'administration : route protégée par isAdmin dans le routeur.
 app.use('/api/admin/stats', require('./routes/adminStats'));
+// Maintenance Sagas : lecture admin protégée par isAdmin, aucun contrôle frontend.
+app.use('/api/admin/sagas', require('./routes/adminSagaMaintenance'));
 app.use('/api', require('./routes/admin'));
 app.use('/api', vipDonationsRouter);
 app.use('/api', vipPayblisRouter);

@@ -11,6 +11,10 @@ import {
   isVerifiedCollection, resolveSagaWork, validateSagaGroup,
   type SagaAssociationDefinition, type SagaRelation, type SagaWork,
 } from './sagaAssociation.ts';
+import {
+  pickBestTmdbLogo,
+  type TmdbLogoCandidate,
+} from './sagaQualityReviewService.ts';
 
 export {
   SAGA_CATEGORY_META, filterSagaGroups, findGroupForCollection, getDailySagaRotation,
@@ -439,21 +443,12 @@ function logoWorkCandidates(slug: string): LogoWork[] {
   return [...curated, ...fromCatalog].slice(0, 5);
 }
 
-async function logoForWork(work: LogoWork): Promise<string | null> {
-  const data = await tmdbGet<{
-    logos?: Array<{ file_path?: string; iso_639_1?: string | null; vote_average?: number }>;
-  }>('/' + work.media_type + '/' + work.id + '/images');
-  const logos = (data?.logos || []).filter((logo) => Boolean(logo.file_path));
-  const language = getTmdbLanguage().split('-')[0];
-  const rank = (logo: { iso_639_1?: string | null }) => {
-    if (logo.iso_639_1 === language) return 0;
-    if (logo.iso_639_1 === 'en') return 1;
-    if (logo.iso_639_1 == null) return 2;
-    return 3;
-  };
-  logos.sort((left, right) => rank(left) - rank(right)
-    || asNumber(right.vote_average) - asNumber(left.vote_average));
-  return logos[0]?.file_path || null;
+async function logosForWork(work: LogoWork): Promise<TmdbLogoCandidate[]> {
+  const data = await tmdbGet<{ logos?: TmdbLogoCandidate[] }>(
+    '/' + work.media_type + '/' + work.id + '/images',
+    { include_image_language: 'fr,en,ja,null' },
+  );
+  return (data?.logos || []).filter((logo) => Boolean(logo.file_path));
 }
 
 /** Logo officiel TMDB d'une saga, chargé une seule fois par slug. */
@@ -466,17 +461,10 @@ export function fetchSagaLogo(slug: string): Promise<string | null> {
 
   const request = (async () => {
     if (!TMDB_API_KEY) return null;
-    const works = logoWorkCandidates(slug);
-    for (let index = 0; index < works.length; index += 1) {
-      // La première œuvre est tentée seule ; les suivantes sont parallélisées
-      // pour garder une fiche rapide quand le logo n'existe pas sur TMDB.
-      const batch = index === 0 ? works.slice(0, 1) : works.slice(index, index + 4);
-      const paths = await mapWithConcurrency(batch, 4, logoForWork);
-      const found = paths.find((path) => Boolean(path));
-      if (found) return found;
-      index += batch.length - 1;
-    }
-    return null;
+    const works = logoWorkCandidates(slug).slice(0, 5);
+    const batches = await mapWithConcurrency(works, 4, logosForWork);
+    const best = pickBestTmdbLogo(batches.flat(), getTmdbLanguage().split('-')[0]);
+    return best?.file_path || null;
   })();
 
   logoRequests.set(key, request);

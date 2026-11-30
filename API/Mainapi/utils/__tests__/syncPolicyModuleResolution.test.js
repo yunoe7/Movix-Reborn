@@ -60,7 +60,7 @@ test('la politique charge son contrat avec un chemin interne à API/Mainapi', ()
 test('le contrat reste unique et aucun import ne sort de API/Mainapi', () => {
   const contract = JSON.parse(readFileSync(contractPath, 'utf8'));
   assert.equal(contract.exact.length, 31);
-  assert.equal(contract.prefixes.length, 10);
+  assert.equal(contract.prefixes.length, 12);
   assert.equal(contract.blocked.length, 33);
   assert.deepEqual(contract.serverManaged, ['is_vip']);
   assert.equal(contract.exact.includes('is_vip'), false);
