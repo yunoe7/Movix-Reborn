@@ -16,6 +16,18 @@ type StreamingPlatformSelectorProps = {
 
 // Dimensions optiques par fournisseur : les wordmarks horizontaux et les
 // symboles carrés/verticaux occupent une surface visuelle cohérente sans être étirés.
+const logoFallbacks: Record<number, string> = {
+  8: '/platforms/logos/netflix.svg',
+  119: '/platforms/logos/prime-video.svg',
+  531: '/platforms/logos/paramount-plus.svg',
+  337: '/platforms/logos/disney-plus.svg',
+  1899: '/platforms/logos/hbo-max.svg',
+  338: '/platforms/logos/marvel-studios.svg',
+  350: '/platforms/logos/apple-tv-plus.svg',
+  355: '/platforms/logos/warner-bros.svg',
+  356: '/platforms/logos/dc-comics.svg',
+};
+
 const logoBounds: Record<number, React.CSSProperties> = {
   8: { maxWidth: '43%', maxHeight: '88%' }, // Netflix : N vertical
   119: { maxWidth: '92%', maxHeight: '54%' }, // Prime Video : wordmark
@@ -83,6 +95,13 @@ export default function StreamingPlatformSelector({
               data-testid="platform-logo"
               data-platform-id={platform.id}
               src={platform.logo}
+              onError={(event) => {
+                const fallback = logoFallbacks[platform.id];
+                if (fallback && event.currentTarget.src !== new URL(fallback, window.location.origin).href) {
+                  event.currentTarget.onerror = null;
+                  event.currentTarget.src = fallback;
+                }
+              }}
               alt={platform.name}
               draggable={false}
               decoding="async"
