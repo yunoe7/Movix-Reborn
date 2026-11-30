@@ -29,15 +29,15 @@ const logoFallbacks: Record<number, string> = {
 };
 
 const logoBounds: Record<number, React.CSSProperties> = {
-  8: { maxWidth: '84%', maxHeight: '76%' }, // Netflix : wordmark rouge
-  119: { maxWidth: '94%', maxHeight: '64%' }, // Prime Video : wordmark
-  531: { maxWidth: '94%', maxHeight: '64%' }, // Paramount+ : wordmark
-  337: { maxWidth: '94%', maxHeight: '68%' }, // Disney+ : wordmark et arc
-  1899: { maxWidth: '94%', maxHeight: '68%' }, // HBO Max : wordmark
+  8: { maxWidth: '43%', maxHeight: '88%' }, // Netflix : N vertical
+  119: { maxWidth: '92%', maxHeight: '54%' }, // Prime Video : wordmark
+  531: { maxWidth: '94%', maxHeight: '58%' }, // Paramount+ : wordmark
+  337: { maxWidth: '88%', maxHeight: '62%' }, // Disney+ : wordmark et arc
+  1899: { maxWidth: '90%', maxHeight: '62%' }, // HBO Max : wordmark
   338: { maxWidth: '91%', maxHeight: '62%' }, // Marvel : wordmark
-  350: { maxWidth: '88%', maxHeight: '88%' }, // Apple TV : symbole carré
-  355: { maxWidth: '84%', maxHeight: '84%' }, // Warner Bros : écusson
-  356: { maxWidth: '88%', maxHeight: '88%' }, // DC : symbole carré
+  350: { maxWidth: '78%', maxHeight: '78%' }, // Apple TV : symbole carré
+  355: { maxWidth: '78%', maxHeight: '78%' }, // Warner Bros : écusson
+  356: { maxWidth: '78%', maxHeight: '78%' }, // DC : symbole carré
 };
 
 export default function StreamingPlatformSelector({
@@ -64,12 +64,6 @@ export default function StreamingPlatformSelector({
         }
         .movix-platform-tile:hover::before { opacity: 1; }
         .movix-platform-tile[aria-pressed="true"]::after { opacity: .8; transform: scaleX(1); }
-        /* Les marques dont le fichier officiel est bleu foncé sont passées en blanc
-           sur les tuiles noires pour conserver un contraste AA visuel. */
-        .movix-platform-tile[data-platform-id="531"] img,
-        .movix-platform-tile[data-platform-id="355"] img {
-          filter: brightness(0) invert(1) drop-shadow(0 1px 5px rgba(255,255,255,.16));
-        }
         .movix-platform-tile img { transition: transform .22s ease, filter .22s ease; }
         .movix-platform-tile:hover img { transform: scale(1.055); }
         .movix-platform-tile:active { transform: scale(.96); }
