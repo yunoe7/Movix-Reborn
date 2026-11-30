@@ -67,6 +67,7 @@ Le contenu séparé pèse 37 245 o brut / 10 875 o gzip en moderne et 41 579 o b
 - `src/components/AdminDashboard.tsx` — import différé des panneaux Admin et annonce de chargement.
 - `src/pages/WatchPartyPage.tsx` — import HLS à la demande, uniquement quand une source `.m3u8` est active.
 - `tests/watchpartyPublicRooms.browser.mjs` — isolation du fixture serveur et couverture HLS différée réelle et simulée.
+- `tests/hlsCasting.test.mjs` — dépendances réelles injectées dans le contexte d’extraction Cast et assertion du type de la source HLS.
 - `tests/headerAutocomplete.browser.mjs` — point de couverture du panneau notifications bureau/mobile et mock de `isHiddenOnTv` ajouté au mock `registry` existant, requis par l’export courant du header.
 - `GLOBAL_OPTIMIZATION_REPORT.md` — ce bilan.
 
@@ -95,3 +96,39 @@ Le contenu séparé pèse 37 245 o brut / 10 875 o gzip en moderne et 41 579 o b
 - Pas de validation native mobile/Android TV ou de compilation WASM : `adb`, `ANDROID_HOME`, Cargo et `rustup` sont absents.
 - Pas de mesure SQL, Redis, API ou Core Web Vitals : aucun environnement de production ou jeu de données de référence n’était disponible.
 - Pas de mesure browser-to-network des routes complètes : les serveurs preview/API locaux des scénarios Sagas et WatchParty ne sont pas joignables dans le sandbox. Les tailles de chunks sont vérifiées sur la sortie de build uniquement.
+
+## Phase 4 — audit final avant validation
+
+### Diff et comportement
+
+Diff complet de `origin/main...perf/global-optimization` examiné : 6 fichiers, 525 insertions et 53 suppressions avant cette phase. Les trois fichiers applicatifs changés sont `Header.tsx`, `AdminDashboard.tsx` et `WatchPartyPage.tsx`; les autres changements concernent les scénarios E2E et ce rapport. Aucun droit, route métier, contrat API, service backend, extension, app mobile ou code WASM n’a été modifié. Les propriétés, branches de rôle et critères de visibilité des panneaux Admin restent ceux du registre existant. Les conditions d’authentification/présence des notifications dans Header restent inchangées.
+
+Le cleanup HLS détruit l’instance active, retire le listener iPad et invalide l’import en attente lors d’un changement de média, changement de salon et démontage. Les callbacks d’erreur ignorent l’instance détruite. Les tests navigateur couvrent source directe, HLS réel et simulé, changements rapides, retour lobby durant l’import, erreur fatale ancienne, erreur d’import, navigateur sans Hls.js et chemin natif Safari iPad simulé. Le parcours serveur/persistance WatchParty couvre aussi reconnexion et synchronisation. Aucune régression applicative n’a été observée.
+
+### Vérifications phase 4 réellement exécutées
+
+- Build de production avec `VITE_SITE_URL`, `VITE_WATCHPARTY_API`, `VITE_TMDB_API_KEY` locaux : réussi. Avertissements connus : classes Tailwind ambiguës, CSS saisonnier importé à la fois dynamiquement et statiquement, chunks >600 ko, temps plugin dominé par `vite:legacy-post-process` (64 %) et `vite:build-import-analysis` (32 %).
+- TypeScript `npx tsc --noEmit --pretty false` : réussi, 0 diagnostic.
+- ESLint complet `npm run lint` : 665 erreurs et 301 avertissements. Le total est le même que la référence déjà mesurée. Les 7 erreurs du fichier `Header.tsx` (imports inutilisés et `any`) sont reproduites à l’identique sur `origin/main`; aucun diagnostic nouveau ne vient de la modification lazy. Les fichiers `AdminDashboard`, `WatchPartyPage` et tests phase 4 donnent 0 erreur et 9 avertissements préexistants dans `WatchPartyPage`.
+- Header E2E `node tests/headerAutocomplete.browser.mjs` : réussi, recherche/debounce et clic desktop (1440 px) et mobile (390 px) vers le panneau notifications de fixture. Ce test substitue encore `NotificationsPopup` et ne prouve donc pas le rendu du composant réel.
+- `notificationUnreadCount` : 3/3 réussis. `pushNotificationDomain` : 3/8; 5 cas échouent avant assertions, le harness `vm.runInNewContext` parse l’`import` ESM de `public/sw.js` en script classique. Ni le service worker ni son test ne sont modifiés.
+- E2E Admin standard `node tests/adminConsole.browser.mjs` : réussi, avec navigation, rôles, recherche, responsive et états de coque; ce harness stubbe des panneaux.
+- Audit supplémentaire sur build Vite réel : les **22** sections Admin ont été ouvertes successivement en rôle admin. Les 22 composants non stubés se sont montés, leurs chunks ciblés ont répondu HTTP 200, aucune exception de page n’a été observée. Le point d’API statistiques a reçu un `StatsOverview` fixture conforme; les autres réponses API étaient des réponses locales génériques. Les lignes console `net::ERR_FAILED` de cet essai correspondent aux requêtes tierces que le fixture a volontairement bloquées; aucun échec de chunk local ou `pageerror` n’a été relevé. Cela valide les imports et le rendu initial, pas les contrats/états métier réels ni chaque mutation. Le détail des sections et assets est consigné hors dépôt dans `phase4/real-admin-notifications/report.json` sous le dossier d’audit Codex.
+- Tentative E2E du panneau Notifications réel sur l’application complète : non concluante avec la session de test locale; le compteur unread n’a pas appelé l’endpoint dans ce fixture d’authentification. Aucun échec produit n’est établi. Le chargement réel du composant, son compteur en session connectée, l’état déconnecté et l’échec du chunk restent donc à valider avec un fixture d’auth/profile conforme. Le mécanisme global `ErrorBoundary` de reprise d’erreur de chunk est présent, mais la tentative d’injection d’échec n’a pas fourni un résultat UI stable et n’est pas comptée comme réussie.
+- Catalogue E2E : 8/8. Mesure desktop du fixture : 45 cartes/185, 90 images, 10,8 Mo de heap, 2 254 nœuds, 866 listeners, 85 requêtes de métadonnées. Sagas : 25 vérifications sur les cinq viewports/reduced-motion; aucune erreur de page.
+- WatchParty E2E navigateur sur API réelle locale : 5/5; suite WatchParty serveur/persistance/sync : 79/79; suite HLS lecteurs : **42/42**. Les essais utilisent des médias/rooms locaux et interceptés.
+- Cloudflare `node tests/cloudflareProxyPolicy.test.mjs` avec profil Wrangler sous le répertoire d’audit : 24/24. Le premier lancement sandbox avait échoué à l’écriture du profil Wrangler; la relance autorisée isolée passe.
+- Main API `npm test --prefix API/Mainapi` avec secret JWT jetable : 129/130. L’échec isolé et répété reste le timeout de `routes/__tests__/sharedListsSchemaMigration.test.js` (« admin public route returns JSON and HTTP 200 »); il n’est pas dans le diff et n’a pas été masqué.
+- `git diff --check`, `node --check` des E2E changés et des scripts de test : réussis.
+
+### Test Cast corrigé et mesures actuelles
+
+`sourceFunction` extrait une fonction TypeScript isolée puis l’évalue avec les identifiants fournis dans `bindings`; ce n’est pas le module complet. `buildCurrentCastSource` appelle `isMP4Source`, lequel appelle `normalizeUqloadEmbedUrl`. Le test Cast omettait ces deux dépendances lexicales et échouait donc avant d’exercer son assertion. Le harnais reçoit maintenant les fonctions extraites de production (même logique), les bindings `URL`, origine navigateur et regex de domaine, et vérifie que le master `.m3u8` est classé non-MP4. Aucun code Cast/production n’a été changé. Résultat ciblé puis suite combinée HLS : 4/4 et 42/42.
+
+Tailles brutes du build phase 4 (octets) : Admin route moderne 18 533 / legacy 38 963; panneau Monétisation 419 644 / 429 525; WatchParty route 122 757 / 150 534; chunk HLS 509 660 / 516 036; chunk `NotificationsPopup` émis 37 245 / 41 579. La mesure navigateur de phase 3 a observé le chunk HLS moderne à 509 960 octets transférés en 4 ms sur loopback; la playlist interceptée a `transferSize=0`, ce qui ne permet pas de mesurer son payload. Ce ne sont ni des Web Vitals, ni des temps de production. Les chunks Admin/HLS/Notifications sont donc toujours téléchargés lorsqu’ils sont sollicités; le découpage ne réduit pas leur coût au premier usage.
+
+### Plateformes, limites et conclusion
+
+Les parcours navigateur ont couvert desktop et mobile web; les contrôles Cloudflare et le repli WatchParty JS/WASM passent. Le diff n’affecte pas l’application mobile, Android TV, l’extension, le userscript ou le code source WASM. `adb`, `ANDROID_HOME`, Cargo et Rustup sont absents; aucune exécution native Android/TV ou compilation WASM n’est revendiquée. Aucun test multi-navigateur Safari physique ou réseau de production n’a été effectué; iPad Safari est simulé.
+
+**Conclusion : PR prête sous réserves, pas déclarée prête sans réserve à fusionner.** Les imports et montages des 22 panneaux Admin et le parcours HLS/WatchParty sont validés. Avant une fusion en confiance, restent à valider le vrai panneau Notifications avec une session/profile fixture conforme, ses réponses API réelles et l’échec de son chunk; les interactions métier et mutations réelles des panneaux Admin; et le timeout Main API. Le build, TypeScript et les tests explicitement passés ci-dessus sont verts à l’exception documentée de ce timeout et des échecs préexistants de lint/service-worker. Aucun déploiement ni merge n’a été effectué; la PR reste ouverte en attente de ta validation.
