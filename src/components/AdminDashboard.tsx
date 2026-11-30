@@ -21,6 +21,7 @@ import VipInvoicesManager from './VipInvoicesManager';
 import VipKeysManager from './VipKeysManager';
 import AdminDecor from './adminDecor/AdminDecor';
 import AdminDiagnostics from './admin/AdminDiagnostics';
+import AdminSagasMaintenance from './admin/AdminSagasMaintenance';
 import { AdminConfirmProvider } from './admin/AdminConfirmProvider';
 import AdminDashboardHome from './admin/AdminDashboardHome';
 import AdminShell from './admin/AdminShell';
@@ -103,6 +104,8 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ role, identity = null }
         return <AdminDecor />;
       case 'diagnostics':
         return <AdminDiagnostics role={role} />;
+      case 'sagas-maintenance':
+        return <AdminSagasMaintenance />;
       default:
         return (
           <AdminStateBlock

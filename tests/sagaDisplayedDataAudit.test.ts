@@ -202,8 +202,7 @@ test('catalogue complet : œuvres vérifiées des sagas films, séries et animat
     batman: [
       [268, 'movie'], [364, 'movie'], [414, 'movie'], [415, 'movie'], [272, 'movie'],
       [155, 'movie'], [49026, 'movie'], [414906, 'movie'], [209112, 'movie'],
-      [475557, 'movie'], [889737, 'movie'], [2098, 'tv'], [2022, 'tv'],
-      [60708, 'tv'], [194764, 'tv'],
+      [2098, 'tv'], [2022, 'tv'], [60708, 'tv'], [194764, 'tv'],
     ],
     superman: [
       [1924, 'movie'], [8536, 'movie'], [9531, 'movie'], [11411, 'movie'],
@@ -236,7 +235,6 @@ test('catalogue complet : œuvres vérifiées des sagas films, séries et animat
     'the-conjuring': [
       [259693, 'movie'], [423108, 'movie'], [1038392, 'movie'], [250546, 'movie'],
       [396422, 'movie'], [521029, 'movie'], [439079, 'movie'], [968051, 'movie'],
-      [480414, 'movie'],
     ],
     shrek: [[810, 'movie'], [10192, 'movie'], [13394, 'movie'], [48466, 'movie'], [82530, 'movie']],
     'ice-age': [

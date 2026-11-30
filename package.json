@@ -15,6 +15,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "start": "node server/index.js",
+    "saga:maintenance:check": "node scripts/saga-maintenance-check.mjs",
     "start:coolify": "node server/index.js",
     "dev:server": "node server/index.js",
     "app:publish": "node scripts/publish-app.mjs",

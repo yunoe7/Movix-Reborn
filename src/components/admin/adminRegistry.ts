@@ -50,7 +50,8 @@ export type AdminSectionId =
   | 'release-notes'
   | 'whats-new'
   | 'decor'
-  | 'diagnostics';
+  | 'diagnostics'
+  | 'sagas-maintenance';
 
 export type AdminGroupId =
   | 'dashboard'
@@ -380,6 +381,18 @@ export function getAdminSections(t: Translate): AdminSectionMeta[] {
       allowedRoles: ADMIN,
     },
     {
+      id: 'sagas-maintenance',
+      titleKey: 'admin.sagaMaintenance.sectionTitle',
+      titleDefault: 'Maintenance des Sagas',
+      descriptionKey: 'admin.sagaMaintenance.sectionDesc',
+      descriptionDefault: 'Suggestions, anomalies et qualité des médias',
+      group: 'content',
+      subgroup: 'catalog',
+      icon: Sparkles,
+      keywords: ['sagas', 'univers', 'maintenance', 'suggestions', 'anomalies', 'affiches', 'logos'],
+      allowedRoles: ADMIN,
+    },
+    {
       id: 'help-feedback',
       titleKey: 'admin.helpFeedback.sectionTitle',
       titleDefault: 'Feedback /help',
@@ -488,6 +501,7 @@ const SECTION_ICONS: Record<AdminSectionId, LucideIcon> = {
   'whats-new': FileText,
   decor: Palette,
   diagnostics: Gauge,
+  'sagas-maintenance': Sparkles,
 };
 
 export function getSectionIcon(id: AdminSectionId): LucideIcon {
