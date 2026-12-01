@@ -86,6 +86,7 @@ const DetailHero: React.FC<DetailHeroProps> = ({
           position={imagePosition}
           ambient={false}
           loading="eager"
+          fetchPriority="high"
           className="detail-hero__picture"
           imageClassName="detail-hero__picture-img"
         />
@@ -93,7 +94,7 @@ const DetailHero: React.FC<DetailHeroProps> = ({
       <div className="detail-hero__gradient" aria-hidden="true" />
 
       <div className="detail-hero__content">
-        {posterUrl && <div className="detail-hero__poster"><CompleteImage src={posterUrl} alt={`${title} — affiche`} fit="cover" ambient={false} loading="eager" className="h-full w-full" imageClassName="h-full w-full object-cover" /></div>}
+        {posterUrl && <div className="detail-hero__poster"><CompleteImage src={posterUrl} alt={`${title} — affiche`} fit="cover" ambient={false} loading="eager" fetchPriority="high" className="h-full w-full" imageClassName="h-full w-full object-cover" /></div>}
         <div className="detail-hero__details max-w-2xl">
           {badges && <div className="mb-4 flex flex-wrap items-center gap-2">{badges}</div>}
 
