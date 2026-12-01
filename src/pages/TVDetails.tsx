@@ -2468,6 +2468,7 @@ const TVDetails: React.FC = () => {
             imageUrl={location.state?.heroImageUrl || backdropImage}
             imagePosition={location.state?.heroImagePosition || 'center 30%'}
             fallbackImageUrl={mainPosterUrl}
+            posterUrl={mainPosterUrl}
             genreHref={(genreId) => `/genre/tv/${genreId}`}
             badges={
               <>
