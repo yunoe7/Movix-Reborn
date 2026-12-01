@@ -1912,7 +1912,7 @@ const TVDetails: React.FC = () => {
             transition={{ duration: 0.15 }}
           >
             <div className={episodeView === 'grid'
-              ? "mb-6 grid auto-rows-fr grid-cols-2 items-stretch gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 2xl:grid-cols-5"
+              ? "mb-6 grid grid-cols-1 items-start gap-x-5 gap-y-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
               : "mb-6 flex flex-col gap-2"}>
               {visibleEpisodes.map((ep: any, index: number) => {
                   const episodeKey = `s${selectedSeason}e${ep.episode_number}`;
@@ -1991,7 +1991,7 @@ const TVDetails: React.FC = () => {
                           : "flex min-w-0 flex-1 flex-row items-center gap-3 md:gap-4"}>
                           <span className={episodeView === 'grid' ? "sr-only" : "hidden w-7 shrink-0 text-center text-xl font-semibold text-white/45 sm:inline-flex"}>{ep.episode_number}</span>
                           <div className={episodeView === 'grid'
-                            ? "relative aspect-video w-full min-w-0 max-w-none shrink-0 overflow-hidden rounded-t-[calc(1rem-1px)] bg-gradient-to-br from-[#242428] to-[#101012]"
+                            ? "relative aspect-video w-full min-w-0 max-w-none shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-[#242428] to-[#101012]"
                             : "relative aspect-video w-[36%] min-w-[108px] max-w-[220px] shrink-0 overflow-hidden rounded-lg bg-black/30"}>
                             {(() => {
 
