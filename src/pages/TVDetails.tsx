@@ -1967,7 +1967,7 @@ const TVDetails: React.FC = () => {
                         // TVmaze attendait plus d'une seconde avant d'apparaître.
                         transition: { delay: Math.min(index * 0.03, 0.25), duration: 0.25 }
                       }}
-                      className={`group relative min-w-0 overflow-hidden rounded-2xl border border-white/[0.085] bg-gradient-to-b from-[#1a1a1d] to-[#111113] shadow-[0_7px_24px_rgba(0,0,0,0.22)] transition-[border-color,background-color,box-shadow] duration-300 hover:border-white/20 hover:shadow-[0_14px_36px_rgba(0,0,0,0.32)] focus-within:border-white/25 ${episodeView === 'grid' ? 'flex h-full flex-col' : 'flex min-h-[112px] flex-row items-stretch md:min-h-[132px]'} ${isSelected ? 'border-red-500/45 ring-1 ring-red-500/20' : ''}`}
+                      className={`group relative min-w-0 overflow-hidden ${episodeView === 'grid' ? 'flex h-full flex-col rounded-xl bg-transparent shadow-none' : 'flex min-h-[112px] flex-row items-stretch rounded-2xl border border-white/[0.085] bg-gradient-to-b from-[#1a1a1d] to-[#111113] shadow-[0_7px_24px_rgba(0,0,0,0.22)] md:min-h-[132px]'} transition-[border-color,box-shadow] duration-300 hover:shadow-[0_10px_28px_rgba(0,0,0,0.2)] focus-within:border-white/25 ${isSelected ? 'ring-1 ring-red-500/30' : ''}`}
                       whileHover={{ y: -4, transition: { duration: 0.2 } }}
                       whileTap={{ scale: 0.995 }}
                       layout={false}
@@ -2089,7 +2089,7 @@ const TVDetails: React.FC = () => {
 
                           </div>
                           <div className={episodeView === 'grid'
-                            ? "flex min-h-[204px] min-w-0 w-full flex-1 flex-col gap-2.5 p-3 sm:min-h-[214px] sm:p-3.5"
+                            ? "flex min-w-0 w-full flex-1 flex-col gap-2 p-0 pt-3 sm:gap-2.5"
                             : "flex min-w-0 flex-1 items-center justify-between gap-3 p-2 md:gap-5 md:p-4"}>
                             <div className="flex items-start justify-between gap-4">
                               <div className="min-w-0">
@@ -2102,14 +2102,14 @@ const TVDetails: React.FC = () => {
                                 <div className="flex min-h-5 flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs font-medium text-white/55 sm:text-[13px]">
                                   {(airing.date || airing.timestamp !== null) && (
                                     <div className="flex items-start gap-1.5">
-                                      <Calendar className="h-3.5 w-3.5 shrink-0 mt-1 text-white/35" />
+                                      {episodeView === "grid" ? <span>Épisode {ep.episode_number}</span> : <Calendar className="h-3.5 w-3.5 shrink-0 mt-1 text-white/35" />}
                                       <span>{airing.kind === 'aired' ? formatAiringDate(airing, i18n.language) : getAiringLabel(airing, t, i18n.language, airingNow)}</span>
                                     </div>
                                   )}
                                   {ep.runtime && (
                                     <div className="flex items-center gap-1.5">
                                       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-clock h-3.5 w-3.5 text-white/35"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                                      <span>{Math.floor(ep.runtime / 60)}h {ep.runtime % 60}m</span>
+                                      <span>{episodeView === "grid" ? `${ep.runtime} min` : `${Math.floor(ep.runtime / 60)}h ${ep.runtime % 60}m`}</span>
                                     </div>
                                   )}
                                 </div>
