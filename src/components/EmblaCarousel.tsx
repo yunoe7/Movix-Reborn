@@ -383,7 +383,16 @@ export const CarouselCard = React.memo<{
 
         {/* Le navigateur adapte la définition à la largeur de la carte et au
             DPR, en conservant l'affiche localisée choisie par le cache. */}
-        <div className="w-full aspect-[2/3] relative">
+        <div className="ranking-hover-poster-frame w-full aspect-[2/3] relative">
+          {showRanking && item.backdrop_path && (
+            <img
+              className="ranking-hover-backdrop absolute inset-0 h-full w-full object-cover"
+              src={`https://image.tmdb.org/t/p/w780${item.backdrop_path}`}
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+          )}
           <LazyImage
             {...posterImage}
             alt={title || t('common.poster')}
