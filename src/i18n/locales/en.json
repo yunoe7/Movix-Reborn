@@ -858,6 +858,8 @@
     "loadingTrailer": "Loading trailer…",
     "teamSelectionLabel": "Team selection",
     "trailerFrameTitle": "Trailer: {{title}}",
+    "muteTrailer": "Turn sound on",
+    "unmuteTrailer": "Mute sound",
     "trailerUnavailable": "Trailer unavailable",
     "recentMovies": "Recent Movies",
     "recentShows": "Recent Shows",
