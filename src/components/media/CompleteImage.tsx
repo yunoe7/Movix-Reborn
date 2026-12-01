@@ -9,6 +9,7 @@ type CompleteImageProps = {
   position?: string;
   ambient?: boolean;
   loading?: 'eager' | 'lazy';
+  fetchPriority?: 'high' | 'low' | 'auto';
   onError?: () => void;
 };
 
@@ -29,6 +30,7 @@ const CompleteImage: React.FC<CompleteImageProps> = ({
   position = 'center',
   ambient = true,
   loading = 'lazy',
+  fetchPriority,
   onError,
 }) => {
   const image = src?.trim() ? src : null;
@@ -47,6 +49,7 @@ const CompleteImage: React.FC<CompleteImageProps> = ({
           src={image}
           alt={alt}
           loading={loading}
+          fetchPriority={fetchPriority}
           decoding="async"
           onError={onError}
           className={`relative h-full w-full ${fit === 'contain' ? 'object-contain' : 'object-cover'} ${imageClassName}`}
