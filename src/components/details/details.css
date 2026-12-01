@@ -404,12 +404,121 @@
 }
 
 
-/* Poster-led series/anime hero: reference layout with Movix colors. */
-.detail-hero--with-poster{min-height:31rem;align-items:center;padding-top:7.5rem;padding-bottom:4.5rem}
-.detail-hero--with-poster .detail-hero__gradient{background:linear-gradient(90deg,rgba(0,0,0,.9) 0%,rgba(0,0,0,.72) 36%,rgba(0,0,0,.28) 72%,rgba(0,0,0,.18) 100%),linear-gradient(0deg,#000 0%,rgba(0,0,0,.48) 22%,rgba(0,0,0,.12) 72%,rgba(0,0,0,.3) 100%)}
-.detail-hero--with-poster .detail-hero__content{display:flex;align-items:center;gap:clamp(1.5rem,3vw,2.75rem);max-width:1540px}
-.detail-hero__poster{flex:0 0 clamp(10rem,14vw,12.5rem);aspect-ratio:2/3;overflow:hidden;border:1px solid rgba(255,255,255,.16);border-radius:.9rem;background:#101014;box-shadow:0 18px 48px rgba(0,0,0,.48)}
-.detail-hero--with-poster .detail-hero__details{width:min(100%,38rem)}
-.detail-hero--with-poster .detail-hero__title{margin-bottom:.85rem}
-.detail-hero--with-poster .detail-hero__synopsis{-webkit-line-clamp:4}
-@media(max-width:639px){.detail-hero--with-poster{min-height:auto;align-items:flex-end;padding-top:7rem;padding-bottom:2.5rem}.detail-hero--with-poster .detail-hero__content{align-items:flex-start;gap:1rem}.detail-hero__poster{flex-basis:6.25rem;border-radius:.55rem}.detail-hero--with-poster .detail-hero__details{min-width:0}.detail-hero--with-poster .detail-hero__title{font-size:1.65rem}.detail-hero--with-poster .detail-hero__synopsis{-webkit-line-clamp:3}}
+/* Poster-led streaming layout shared by movies, series and anime.
+   Keep the existing detail sections and actions; only change the hero composition. */
+.detail-hero.detail-hero--with-poster {
+  min-height: 32rem;
+  height: auto;
+  align-items: flex-start;
+  padding-top: 8.5rem;
+  padding-bottom: 3rem;
+}
+
+.detail-hero--with-poster .detail-hero__gradient {
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, .91) 0%, rgba(0, 0, 0, .76) 34%, rgba(0, 0, 0, .3) 68%, rgba(0, 0, 0, .16) 100%),
+    linear-gradient(0deg, #000 0%, rgba(0, 0, 0, .54) 20%, rgba(0, 0, 0, .12) 70%, rgba(0, 0, 0, .28) 100%);
+}
+
+.detail-hero--with-poster .detail-hero__content {
+  display: flex;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  align-items: flex-start;
+  gap: clamp(1.5rem, 2vw, 2.25rem);
+}
+
+.detail-hero__poster {
+  flex: 0 0 clamp(11rem, 11.5vw, 13.75rem);
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: .85rem;
+  background: #101014;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .48);
+}
+
+.detail-hero--with-poster .detail-hero__details {
+  width: min(100%, 64rem);
+  max-width: 64rem;
+  min-width: 0;
+}
+
+.detail-hero--with-poster .detail-hero__title {
+  margin-bottom: .85rem;
+}
+
+.detail-hero--with-poster .detail-hero__meta {
+  margin-bottom: .85rem;
+}
+
+.detail-hero--with-poster .detail-hero__synopsis {
+  max-width: 44rem;
+  -webkit-line-clamp: 4;
+}
+
+.detail-hero--with-poster .detail-hero__back {
+  top: 6.25rem;
+  left: 1.25rem;
+}
+
+.detail-hero--with-poster .detail-hero__actions {
+  flex-wrap: wrap;
+  gap: .65rem;
+}
+
+@media (max-width: 1023px) and (min-width: 640px) {
+  .detail-hero.detail-hero--with-poster {
+    min-height: 34rem;
+    padding-top: 8rem;
+  }
+
+  .detail-hero__poster {
+    flex-basis: clamp(10rem, 18vw, 12rem);
+  }
+
+  .detail-hero--with-poster .detail-hero__details {
+    width: min(100%, 48rem);
+  }
+
+  .detail-hero--with-poster .detail-hero__title {
+    font-size: clamp(2rem, 4vw, 2.75rem);
+  }
+}
+
+@media (max-width: 639px) {
+  .detail-hero.detail-hero--with-poster {
+    min-height: auto;
+    align-items: flex-end;
+    padding-top: 7rem;
+    padding-bottom: 2.5rem;
+  }
+
+  .detail-hero--with-poster .detail-hero__content {
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .detail-hero__poster {
+    flex: 0 0 6.25rem;
+    border-radius: .55rem;
+  }
+
+  .detail-hero--with-poster .detail-hero__details {
+    width: auto;
+    min-width: 0;
+  }
+
+  .detail-hero--with-poster .detail-hero__title {
+    font-size: 1.65rem;
+  }
+
+  .detail-hero--with-poster .detail-hero__synopsis {
+    -webkit-line-clamp: 3;
+  }
+
+  .detail-hero--with-poster .detail-hero__back {
+    top: 5.5rem;
+  }
+}
