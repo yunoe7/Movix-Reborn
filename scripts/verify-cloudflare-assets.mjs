@@ -11,7 +11,7 @@ function fail(message) {
 
 if (!existsSync(indexPath)) {
   fail('dist/index.html is missing; refusing to publish an incomplete SPA bundle.')
-  process.exit()
+  process.exit(1)
 }
 
 const html = readFileSync(indexPath, 'utf8')
@@ -19,13 +19,13 @@ const references = [...html.matchAll(/(?:src|href)=["']([^"']+)["']/g)]
   .map((match) => match[1])
   .filter((value) => value.startsWith('/assets/') || value.startsWith('assets/'))
 
-const jsReferences = references.filter((value) => /\\.m?js(?:$|[?#])/.test(value))
+const jsReferences = references.filter((value) => /\.m?js(?:$|[?#])/.test(value))
 if (jsReferences.length === 0) {
   fail('index.html does not reference any built JavaScript entry point.')
 }
 
 for (const reference of references) {
-  const relative = decodeURIComponent(reference.split(/[?#]/, 1)[0]).replace(/^\\//, '')
+  const relative = decodeURIComponent(reference.split(/[?#]/, 1)[0]).replace(/^\//, '')
   const target = resolve(dist, relative)
   if (!target.startsWith(dist + sep) || !existsSync(target)) {
     fail(`referenced asset is missing: ${reference}`)
@@ -34,7 +34,7 @@ for (const reference of references) {
 
 const assetsDir = join(dist, 'assets')
 const jsFiles = existsSync(assetsDir)
-  ? readdirSync(assetsDir).filter((name) => /\\.m?js$/.test(name))
+  ? readdirSync(assetsDir).filter((name) => /\.m?js$/.test(name))
   : []
 if (jsFiles.length === 0) fail('dist/assets contains no JavaScript bundles.')
 
