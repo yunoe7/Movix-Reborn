@@ -325,7 +325,7 @@ const Sagas: React.FC = () => {
         )}
 
         {featured && !hasFilters && (
-          <section className="full-bleed-media relative mb-10 min-h-[350px] overflow-hidden bg-[#0b1210] sm:mb-12 lg:min-h-[390px]">
+          <section className="relative mb-10 min-h-[350px] overflow-hidden rounded-[26px] border border-white/[0.09] bg-[#07100c] shadow-[0_24px_70px_rgba(0,0,0,.32)] sm:mb-12 lg:min-h-[390px]">
             <AnimatePresence initial={false}>
               {featured.backdrop_path && (
                 <motion.img
