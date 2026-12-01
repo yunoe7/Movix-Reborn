@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback, lazy, Suspense } from 'react';
 import axios from 'axios';
-import { PrefetchLink as Link } from '@/routing/PrefetchLink';
-import { Info, Star, Loader2, History, Flame, Users, Sparkles, Target } from '../components/icons/Icons8';
+import { Info, Loader2, History, Flame, Users, Sparkles, Target } from '../components/icons/Icons8';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import CatalogSkeleton from '../components/skeletons/CatalogSkeleton';
@@ -10,6 +9,7 @@ import TelegramPromotion from '../components/TelegramPromotion';
 import HeroSlider from '../components/HeroSlider';
 import EmblaCarousel from '../components/EmblaCarousel';
 import SagaFeaturedBanner from '../components/SagaFeaturedBanner';
+import TeamSelectionHero from '../components/TeamSelectionHero';
 import { fetchSagaCatalog, type SagaGroup } from '../services/sagaDiscoveryService';
 import InlineStreamingCatalog from '../components/InlineStreamingCatalog';
 import StreamingPlatformSelector from '../components/StreamingPlatformSelector';
@@ -1436,60 +1436,12 @@ const Home: React.FC = () => {
                       className="home-section w-full relative px-4 md:px-6"
                       style={{ zIndex: 11 }}
                     >
-                      <div
-                        className="w-full min-h-[460px] h-[75svh] max-h-[820px] relative rounded-3xl overflow-hidden border border-white/10 shadow-2xl bg-[#080808]"
-                      >
-                        {/* Image en pleine largeur, sans bandes latérales ; hauteur augmentée pour limiter le recadrage vertical. */}
-                        <img
-                          src={featuredSelection.backdropUrl}
-                          alt=""
-                          aria-hidden="true"
-                          className="absolute inset-0 z-[1] h-full w-full object-cover object-center"
-                          loading="lazy"
-                        />
-                        <div className="absolute inset-0 pointer-events-none z-10 bg-gradient-to-b from-black/55 via-transparent to-black/85"></div>
-                        <div
-                          className="absolute inset-0 z-[2] pointer-events-none"
-                          style={{
-                            backgroundImage: `linear-gradient(
-                              to right,
-                              rgba(15, 23, 42, 0.92) 0%,
-                              rgba(15, 23, 42, 0.58) 28%,
-                              rgba(15, 23, 42, 0.10) 56%,
-                              rgba(15, 23, 42, 0.40) 78%,
-                              rgba(15, 23, 42, 0.84) 100%
-                            )`,
-                          }}
-                        ></div>
-                        <div className="flex items-start justify-center flex-col h-full z-20 relative gap-5 px-6 md:px-12 py-10">
-                          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white/95 text-xs sm:text-sm font-bold uppercase tracking-wide shadow-sm">
-                            {featuredSelection.badge}
-                          </span>
-                          <span className="text-white text-4xl sm:text-5xl font-bold leading-tight">
-                            {featuredSelection.title || featuredSeries.name || featuredSeries.title}
-                          </span>
-                          <div className="flex flex-row gap-2 items-center flex-wrap">
-                            {featuredSelection.ageRating && <span className="inline-flex items-center px-3 py-1 rounded-full bg-white/10 border border-white/20 text-white/90 text-xs font-medium">{featuredSelection.ageRating}</span>}
-                            {featuredSelection.rating && <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-yellow-500/15 border border-yellow-500/30 text-yellow-300 text-xs font-semibold"><Star className="w-3 h-3 fill-current" />{featuredSelection.rating}</span>}
-                            {featuredSelection.genres.split(',').map((genre) => genre.trim()).filter(Boolean).map((genre) => (
-                              <span key={genre} className="inline-flex items-center px-3 py-1 rounded-full bg-white/10 border border-white/10 text-white/80 text-xs font-medium">{genre}</span>
-                            ))}
-                            {featuredSelection.duration && <span className="inline-flex items-center px-3 py-1 rounded-full bg-white/10 border border-white/10 text-white/80 text-xs font-medium">{featuredSelection.duration}</span>}
-                          </div>
-                          <p className="text-white/80 my-0 w-full lg:w-2/3 xl:w-1/2 line-clamp-4 leading-relaxed">
-                            {featuredSelection.description || featuredSeries.overview}
-                          </p>
-                          <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
-                            <Link
-                              to={featuredSelection.detailsUrl}
-                              className="inline-flex items-center gap-2 bg-white hover:bg-white/90 text-black px-6 md:px-7 py-3 rounded-2xl font-semibold transition-colors shadow-lg"
-                            >
-                              <Info className="w-5 h-5" />
-                              {t('home.viewDetails')}
-                            </Link>
-                          </motion.div>
-                        </div>
-                      </div>
+                      <TeamSelectionHero
+                        selection={featuredSelection}
+                        mediaTitle={featuredSeries.name || featuredSeries.title}
+                        overview={featuredSeries.overview}
+                        language={tmdbLanguage}
+                      />
                     </motion.div>
                   )}
                   </LazySection>

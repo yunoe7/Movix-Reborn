@@ -1,0 +1,50 @@
+name: Team selection trailer checks
+
+on:
+  pull_request:
+    paths:
+      - "src/components/TeamSelectionHero.tsx"
+      - "src/services/teamSelectionTrailerService.ts"
+      - "src/pages/Home.tsx"
+      - "src/i18n/locales/fr.json"
+      - "src/i18n/locales/en.json"
+      - "tsconfig*.json"
+      - "package-lock.json"
+      - ".github/workflows/team-selection-trailer-checks.yml"
+  push:
+    branches:
+      - codex/home-hero-hover-trailer
+
+jobs:
+  checks:
+    name: Trailer feature lint, types and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VITE_SITE_URL: https://movix.health
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint changed feature files
+        run: |
+          npx eslint src/components/TeamSelectionHero.tsx src/services/teamSelectionTrailerService.ts
+          npx eslint src/pages/Home.tsx --rule "@typescript-eslint/no-explicit-any: off"
+
+      - name: Type-check trailer service
+        run: npx tsc --noEmit -p tsconfig.trailer.json --pretty false
+
+      - name: Validate locale JSON
+        run: node --input-type=module -e "import { readFileSync } from 'node:fs'; for (const file of ['src/i18n/locales/fr.json', 'src/i18n/locales/en.json']) JSON.parse(readFileSync(file, 'utf8')); console.log('Locale JSON is valid');"
+
+      - name: Build production bundle
+        run: npm run build

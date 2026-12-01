@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "types": ["vite/client"]
+  },
+  "files": [
+    "src/services/teamSelectionTrailerService.ts"
+  ],
+  "include": []
+}
