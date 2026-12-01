@@ -47,6 +47,8 @@ const IMMEDIATE_LOAD_COUNT = 3;
 const CONTINUE_WATCHING_RELOAD_MS = 30 * 1000;
 
 const TMDB_API_KEY = import.meta.env.VITE_TMDB_API_KEY || '';
+// Évite qu'un endpoint TMDB silencieux laisse l'accueil bloqué indéfiniment sur son skeleton.
+const TMDB_REQUEST_TIMEOUT_MS = 15000;
 
 // Cache mémoire pour les détails TMDB (movie/tv par id) — persiste entre les navigations SPA,
 // hydraté depuis sessionStorage pour survivre aux rechargements (F5) — perf
@@ -550,7 +552,7 @@ const Home: React.FC = () => {
 
           const responses = await Promise.all(
             batch.map(req =>
-              axios.get(req.url, { params: req.params, signal: controller.signal })
+              axios.get(req.url, { params: req.params, signal: controller.signal, timeout: TMDB_REQUEST_TIMEOUT_MS })
                 .catch(error => {
                   if (axios.isCancel(error)) {
                     console.log('Request canceled:', error.message);
@@ -627,7 +629,7 @@ const Home: React.FC = () => {
       // Set initial data from first batch to improve perceived performance
       const processTMDBResponses = (responses: any[], mediaType: 'movie' | 'tv' | 'all') => {
         return responses.flatMap(response =>
-          response.data.results
+          (Array.isArray(response?.data?.results) ? response.data.results : [])
             .filter((item: any) =>
               item.poster_path &&
               item.overview &&
@@ -651,6 +653,9 @@ const Home: React.FC = () => {
         trendingItems,
         t('home.hero.specialEventAnnouncement'),
       ));
+      // Affiche immédiatement les premiers résultats : les autres catégories
+      // continuent à charger en arrière-plan sans bloquer toute la page.
+      setLoading(false);
 
       // Les batches restants ont été lancés en même temps que batch1
       const [batch2Responses, batch3Responses, batch4Responses, batch5Responses] = await remainingBatchesPromise;
