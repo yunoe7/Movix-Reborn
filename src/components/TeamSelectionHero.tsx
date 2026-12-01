@@ -73,6 +73,7 @@ const TeamSelectionHero: React.FC<Props> = ({ selection, mediaTitle, overview, l
   const title = selection.title || mediaTitle;
   const description = selection.description || overview;
   const trailerLabel = phase === 'playing' || phase === 'loading' ? t('home.stopTrailer') : t('home.playTrailer');
+  const trailerVisible = phase === 'playing' && iframeReady;
 
   return (
     <section
@@ -88,7 +89,7 @@ const TeamSelectionHero: React.FC<Props> = ({ selection, mediaTitle, overview, l
     >
       <div className="relative isolate w-full min-h-[460px] h-[75svh] max-h-[820px] overflow-hidden rounded-3xl border border-white/10 bg-[#080808] shadow-2xl">
         <img src={selection.backdropUrl} alt="" aria-hidden="true" loading="lazy"
-          className={`absolute inset-0 z-0 h-full w-full object-cover object-center transition-opacity duration-700 motion-reduce:transition-none ${phase === 'playing' && iframeReady ? 'opacity-0' : 'opacity-100'}`} />
+          className={`absolute inset-0 z-0 h-full w-full object-cover object-center transition-opacity duration-700 ease-in-out motion-reduce:transition-none ${trailerVisible ? 'opacity-0' : 'opacity-100'}`} />
         {videoKey && (phase === 'loading' || phase === 'playing') && (
           <iframe
             key={videoKey}
@@ -108,10 +109,19 @@ const TeamSelectionHero: React.FC<Props> = ({ selection, mediaTitle, overview, l
             referrerPolicy="strict-origin-when-cross-origin"
           />
         )}
-        <div className="absolute inset-0 z-[2] pointer-events-none bg-gradient-to-b from-black/55 via-black/15 to-black/90" />
-        <div className="absolute inset-0 z-[3] pointer-events-none"
-          style={{ backgroundImage: 'linear-gradient(to right,rgba(15,23,42,.92) 0%,rgba(15,23,42,.58) 28%,rgba(15,23,42,.10) 56%,rgba(15,23,42,.40) 78%,rgba(15,23,42,.84) 100%)' }} />
-        <div className="relative z-10 flex h-full flex-col items-start justify-center gap-5 px-6 py-10 md:px-12">
+        <div
+          className={`absolute inset-0 z-[2] pointer-events-none bg-gradient-to-b from-black/55 via-black/15 to-black/90 transition-opacity duration-700 ease-in-out motion-reduce:transition-none ${trailerVisible ? 'opacity-0' : 'opacity-100'}`}
+          aria-hidden="true"
+        />
+        <div
+          className={`absolute inset-0 z-[3] pointer-events-none transition-opacity duration-700 ease-in-out motion-reduce:transition-none ${trailerVisible ? 'opacity-0' : 'opacity-100'}`}
+          style={{ backgroundImage: 'linear-gradient(to right,rgba(15,23,42,.92) 0%,rgba(15,23,42,.58) 28%,rgba(15,23,42,.10) 56%,rgba(15,23,42,.40) 78%,rgba(15,23,42,.84) 100%)' }}
+          aria-hidden="true"
+        />
+        <div
+          className={`relative z-10 flex h-full flex-col items-start justify-center gap-5 px-6 py-10 transition-opacity duration-700 ease-in-out motion-reduce:transition-none ${trailerVisible ? 'pointer-events-none opacity-0' : 'opacity-100'}`}
+          aria-hidden={trailerVisible}
+        >
           <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wide text-white/95 shadow-sm backdrop-blur-md">{selection.badge}</span>
           <h2 className="max-w-4xl text-4xl font-bold leading-tight text-white sm:text-5xl">{title}</h2>
           <div className="flex flex-row flex-wrap items-center gap-2">
