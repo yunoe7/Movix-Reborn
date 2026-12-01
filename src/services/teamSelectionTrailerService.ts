@@ -142,8 +142,7 @@ export function getTeamSelectionTrailer(
       // First ask TMDB for the original audio language, then the user's language,
       // then English, and finally inspect the complete video list.
       const attempts: Array<{ language: string | null; include: string[] }> = [
-        ...(originalLanguage ? [{ language: `${originalLanguage}-${originalLanguage.toUpperCase()}`, include: [originalLanguage, userLanguage, 'en', 'null'] }] : []),
-        { language: requested, include: [userLanguage, 'en', 'null'] },
+        { language: requested, include: [...preferredLanguages, 'null'] },
         { language: 'en-US', include: ['en', userLanguage, 'null'] },
         { language: null, include: [] },
       ];
