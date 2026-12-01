@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Info, Star, Play, X } from 'lucide-react';
+import { Info, Star, Play, X, Volume2, VolumeX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PrefetchLink as Link } from '@/routing/PrefetchLink';
 import type { TeamSelectionSettings } from '@/services/heroPromoService';
@@ -21,6 +21,8 @@ const TeamSelectionHero: React.FC<Props> = ({ selection, mediaTitle, overview, l
   const [phase, setPhase] = useState<Phase>('idle');
   const [videoKey, setVideoKey] = useState<string | null>(null);
   const [iframeReady, setIframeReady] = useState(false);
+  const [muted, setMuted] = useState(true);
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const requestId = useRef(0);
 
@@ -93,6 +95,7 @@ const TeamSelectionHero: React.FC<Props> = ({ selection, mediaTitle, overview, l
         {videoKey && (phase === 'loading' || phase === 'playing') && (
           <iframe
             key={videoKey}
+            ref={iframeRef}
             onLoad={() => {
               setIframeReady(true);
               setPhase('playing');
@@ -103,11 +106,29 @@ const TeamSelectionHero: React.FC<Props> = ({ selection, mediaTitle, overview, l
               setPhase('unavailable');
             }}
             title={t('home.trailerFrameTitle', { title })}
-            src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoKey)}?autoplay=1&mute=1&playsinline=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&cc_load_policy=0&rel=0&modestbranding=1&loop=1&playlist=${encodeURIComponent(videoKey)}`}
+            src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoKey)}?autoplay=1&mute=1&enablejsapi=1&playsinline=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&cc_load_policy=0&rel=0&modestbranding=1&loop=1&playlist=${encodeURIComponent(videoKey)}`}
             className="absolute inset-0 z-[1] h-full w-full pointer-events-none"
             allow="autoplay; encrypted-media"
             referrerPolicy="strict-origin-when-cross-origin"
           />
+        )}
+        {trailerVisible && (
+          <button
+            type="button"
+            onClick={() => {
+              const nextMuted = !muted;
+              setMuted(nextMuted);
+              iframeRef.current?.contentWindow?.postMessage(
+                JSON.stringify({ event: 'command', func: nextMuted ? 'mute' : 'unMute', args: [] }),
+                'https://www.youtube-nocookie.com',
+              );
+            }}
+            className="absolute bottom-5 right-5 z-20 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-black/65 text-white shadow-lg backdrop-blur transition-colors hover:bg-black/85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+            aria-label={muted ? t('home.muteTrailer') : t('home.unmuteTrailer')}
+            title={muted ? t('home.muteTrailer') : t('home.unmuteTrailer')}
+          >
+            {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+          </button>
         )}
         <div
           className={`absolute inset-0 z-[2] pointer-events-none bg-gradient-to-b from-black/55 via-black/15 to-black/90 transition-opacity duration-700 ease-in-out motion-reduce:transition-none ${trailerVisible ? 'opacity-0' : 'opacity-100'}`}
