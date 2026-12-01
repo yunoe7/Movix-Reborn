@@ -390,65 +390,73 @@ const MovieDetails = (): JSX.Element => {
     if (!id) return undefined;
     try {
       setLoading(true);
-      // `append_to_response` plutôt que deux requêtes de plus : mots-clés et
-      // titres alternatifs voyagent avec la fiche, sans aller-retour en sus.
+      // La fiche principale suffit à afficher le hero. Les crédits et dates
+      // arrivent ensuite en parallèle et ne doivent pas retenir tout l'écran.
       const response = await axios.get(
         `https://api.themoviedb.org/3/movie/${id}?api_key=${TMDB_API_KEY}&language=${getTmdbLanguage()}&append_to_response=keywords,alternative_titles`
       );
-      // TMDB renvoie un résumé vide quand la traduction n'existe pas, alors
-      // que son site affiche le texte anglais : on fait pareil.
+      // TMDB renvoie parfois un résumé vide dans une langue donnée.
       if (!response.data?.overview?.trim() && !getTmdbLanguage().startsWith('en')) {
         try {
           const en = await axios.get(`https://api.themoviedb.org/3/movie/${id}`, {
             params: { api_key: TMDB_API_KEY, language: 'en-US' },
+            timeout: 8000,
           });
           if (en.data?.overview) response.data.overview = en.data.overview;
           if (!response.data.tagline && en.data?.tagline) response.data.tagline = en.data.tagline;
-        } catch { /* le résumé reste vide */ }
+        } catch { /* le résumé reste vide ; la fiche reste affichable */ }
       }
+
       setMovie(response.data);
       setKeywords(normalizeKeywords(response.data?.keywords, getTmdbLanguage()));
       setAlternateTitles(normalizeAlternateTitles(response.data?.alternative_titles, [
         response.data?.title, response.data?.original_title,
       ]));
+      setLoading(false);
 
-      // Also fetch credits
-      const creditsResponse = await axios.get(
-        `https://api.themoviedb.org/3/movie/${id}/credits?api_key=${TMDB_API_KEY}&language=${getTmdbLanguage()}`
-      );
-      setCast(creditsResponse.data.cast.slice(0, 20));
-      setFullCast(creditsResponse.data.cast || []);
-      setCrew(groupCrewMembers(creditsResponse.data.crew));
+      // Les données secondaires ne bloquent plus l'affichage du hero.
+      const [creditsResult, releaseDatesResult] = await Promise.allSettled([
+        axios.get(`https://api.themoviedb.org/3/movie/${id}/credits`, {
+          params: { api_key: TMDB_API_KEY, language: getTmdbLanguage() },
+          timeout: 10000,
+        }),
+        axios.get(`https://api.themoviedb.org/3/movie/${id}/release_dates`, {
+          params: { api_key: TMDB_API_KEY },
+          timeout: 10000,
+        }),
+      ]);
 
-      const releaseDatesResponse = await axios.get(
-        `https://api.themoviedb.org/3/movie/${id}/release_dates?api_key=${TMDB_API_KEY}`
-      );
-      // La même réponse alimente les dates et les classifications existantes.
-      setReleaseDates({ id, data: releaseDatesResponse.data });
-      const releaseDatesData = releaseDatesResponse.data.results;
-      const newCertifications: { [key: string]: string } = {};
-      const frRelease = releaseDatesData.find((r: any) => r.iso_3166_1 === 'FR');
-      if (frRelease && frRelease.release_dates) {
-        const theatricalRelease = frRelease.release_dates.find((rd: any) => rd.type === 3 || rd.type === 2); // Theatrical or Theatrical (limited)
-        if (theatricalRelease && theatricalRelease.certification) {
-          newCertifications['FR'] = theatricalRelease.certification;
-        }
+      if (creditsResult.status === 'fulfilled') {
+        const credits = creditsResult.value.data;
+        const castList = Array.isArray(credits?.cast) ? credits.cast : [];
+        setCast(castList.slice(0, 20));
+        setFullCast(castList);
+        setCrew(groupCrewMembers(Array.isArray(credits?.crew) ? credits.crew : []));
+      } else {
+        console.warn('Movie credits could not be loaded:', creditsResult.reason);
       }
-      if (!newCertifications['FR']) {
-        const usRelease = releaseDatesData.find((r: any) => r.iso_3166_1 === 'US');
-        if (usRelease && usRelease.release_dates) {
-          const theatricalRelease = usRelease.release_dates.find((rd: any) => rd.certification !== "");
-          if (theatricalRelease && theatricalRelease.certification) {
-            newCertifications['US'] = theatricalRelease.certification;
+
+      if (releaseDatesResult.status === 'fulfilled') {
+        const releaseData = releaseDatesResult.value.data;
+        setReleaseDates({ id, data: releaseData });
+        const releaseDatesData = Array.isArray(releaseData?.results) ? releaseData.results : [];
+        const newCertifications: { [key: string]: string } = {};
+        const frRelease = releaseDatesData.find((r: any) => r.iso_3166_1 === 'FR');
+        if (frRelease?.release_dates) {
+          const theatricalRelease = frRelease.release_dates.find((rd: any) => rd.type === 3 || rd.type === 2);
+          if (theatricalRelease?.certification) newCertifications['FR'] = theatricalRelease.certification;
+        }
+        if (!newCertifications['FR']) {
+          const usRelease = releaseDatesData.find((r: any) => r.iso_3166_1 === 'US');
+          if (usRelease?.release_dates) {
+            const theatricalRelease = usRelease.release_dates.find((rd: any) => rd.certification !== "");
+            if (theatricalRelease?.certification) newCertifications['US'] = theatricalRelease.certification;
           }
         }
+        setCertifications(newCertifications);
+      } else {
+        console.warn('Movie release dates could not be loaded:', releaseDatesResult.reason);
       }
-      setCertifications(newCertifications);
-
-      // Check if movie belongs to a collection (Loaded lazily on tab click)
-      // if (response.data.belongs_to_collection) {
-      //   fetchCollection(response.data.belongs_to_collection.id);
-      // }
 
       return response.data;
     } catch (error) {
@@ -906,11 +914,14 @@ const MovieDetails = (): JSX.Element => {
     role: 'detail',
     fallback: DEFAULT_IMAGE,
   });
-  const backdropImage = bestBackdrop
-    ? getTmdbImageUrl(bestBackdrop.file_path, {
+  // Utilise immédiatement le backdrop renvoyé avec la fiche ; la sélection
+  // de l'image optimale via /images le remplacera dès qu'elle sera disponible.
+  const backdropPath = bestBackdrop?.file_path || movie.backdrop_path;
+  const backdropImage = backdropPath
+    ? getTmdbImageUrl(backdropPath, {
       kind: 'backdrop',
       quality: effectiveImageQuality,
-      width: getCoverImageWidth(viewportWidth, viewportHeight, bestBackdrop.aspect_ratio, imageDpr),
+      width: getCoverImageWidth(viewportWidth, viewportHeight, bestBackdrop?.aspect_ratio || 16 / 9, imageDpr),
       role: 'background',
     })
     : null;
@@ -1139,6 +1150,7 @@ const MovieDetails = (): JSX.Element => {
             imageUrl={location.state?.heroImageUrl || backdropImage}
             imagePosition={location.state?.heroImagePosition || 'center 30%'}
             fallbackImageUrl={mainPosterUrl}
+            posterUrl={mainPosterUrl}
             genreHref={(genreId) => `/genre/movie/${genreId}`}
             seasonLabel={t('details.seasonsLabel')}
             episodeLabel={t('details.episodesLabel')}
