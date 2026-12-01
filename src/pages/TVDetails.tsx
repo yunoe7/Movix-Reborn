@@ -2502,18 +2502,6 @@ const TVDetails: React.FC = () => {
             { id: 'detail-comments', label: t('details.comments', 'Commentaires') },
           ]} />
 
-          <section id="detail-videos" className="detail-content-shell detail-trailer-section mx-auto w-full max-w-[1720px] px-0 sm:px-2 scroll-mt-24">
-            <div className="detail-trailer-card">
-              <div>
-                <p className="detail-trailer-card__eyebrow">{t('details.bandeAnnonce')}</p>
-                <h2>{tvShow.name}</h2>
-                <p>{t('details.trailerDescription', 'Découvrez la bande-annonce officielle.')}</p>
-              </div>
-              <button type="button" onClick={() => setShowTrailerPopup(true)} disabled={!trailerVideo} className="detail-trailer-card__button">
-                {trailerVideo ? t('details.watchTrailer', 'Voir la bande-annonce') : t('details.noTrailerAvailable')}
-              </button>
-            </div>
-          </section>
 
         <div className="detail-content-shell mx-auto w-full max-w-[1720px] px-0 sm:px-2">
           <div className="detail-section flex flex-wrap items-center gap-3 border-b border-white/[0.08] pb-4">
@@ -2563,6 +2551,18 @@ const TVDetails: React.FC = () => {
                 </AnimatePresence>
                 </motion.div>
           </div>
+          <section id="detail-videos" className="detail-content-shell detail-trailer-section mx-auto w-full max-w-[1720px] px-0 sm:px-2 scroll-mt-24">
+            <div className="detail-trailer-card">
+              <div>
+                <p className="detail-trailer-card__eyebrow">{t('details.bandeAnnonce')}</p>
+                <h2>{tvShow.name}</h2>
+                <p>{t('details.trailerDescription', 'Découvrez la bande-annonce officielle.')}</p>
+              </div>
+              <button type="button" onClick={() => setShowTrailerPopup(true)} disabled={!trailerVideo} className="detail-trailer-card__button">
+                {trailerVideo ? t('details.watchTrailer', 'Voir la bande-annonce') : t('details.noTrailerAvailable')}
+              </button>
+            </div>
+          </section>
           <section id="detail-cast" className="scroll-mt-24"><DetailCastRail
             items={cast}
             imageUrl={(posterPath, width) => getTmdbImageUrl(posterPath, {
