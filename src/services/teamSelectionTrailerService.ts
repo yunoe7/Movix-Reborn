@@ -103,24 +103,29 @@ export function getTeamSelectionTrailer(
 
   const request = (async () => {
     try {
-      // Ask TMDB for the interface language plus English and language-neutral videos.
-      let payload = await fetchVideos(mediaType, tmdbId, requested, [...codes, 'null']);
-      let trailer = chooseTrailer(payload, codes);
-      
-      // Some TMDB entries have videos only in English, or only in the unfiltered catalogue.
-      if (!trailer) {
-        payload = await fetchVideos(mediaType, tmdbId, 'en-US', ['en', 'null']);
-        trailer = chooseTrailer(payload, ['en', ...codes]);
-      }
-      if (!trailer) {
-        payload = await fetchVideos(mediaType, tmdbId, null, []);
-        trailer = chooseTrailer(payload, codes);
+      // Try the selected interface language first, including English and language-neutral videos.
+      const attempts: Array<{ language: string | null; include: string[]; preference: string[] }> = [
+        { language: requested, include: [...codes, 'null'], preference: codes },
+        { language: 'en-US', include: ['en', 'null'], preference: ['en', ...codes] },
+        { language: null, include: [], preference: codes },
+      ];
+
+      for (const attempt of attempts) {
+        try {
+          const payload = await fetchVideos(mediaType, tmdbId, attempt.language, attempt.include);
+          const trailer = chooseTrailer(payload, attempt.preference);
+          if (trailer) {
+            cache.set(id, { value: trailer, expiresAt: Date.now() + POSITIVE_TTL });
+            while (cache.size > 100) cache.delete(cache.keys().next().value as string);
+            return trailer;
+          }
+        } catch {
+          // A failure for one language must not prevent trying the next TMDB fallback.
+        }
       }
 
-      cache.set(id, { value: trailer, expiresAt: Date.now() + (trailer ? POSITIVE_TTL : EMPTY_TTL) });
+      cache.set(id, { value: null, expiresAt: Date.now() + EMPTY_TTL });
       while (cache.size > 100) cache.delete(cache.keys().next().value as string);
-      return trailer;
-    } catch {
       return null;
     } finally {
       pending.delete(id);
