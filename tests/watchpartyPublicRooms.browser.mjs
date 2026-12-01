@@ -15,7 +15,9 @@ const { chromium } = require('playwright');
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const serverFile = path.join(repo, 'API', 'watchpartyAPI', 'watchparty.js');
-const artifactDir = path.join(os.tmpdir(), 'opencode', 'watchparty-public-rooms-e2e');
+const artifactDir = process.env.WATCHPARTY_E2E_ARTIFACT_DIR
+  ? path.resolve(process.env.WATCHPARTY_E2E_ARTIFACT_DIR)
+  : path.join(os.tmpdir(), 'opencode', 'watchparty-public-rooms-e2e');
 const buildLogPath = path.join(artifactDir, 'build.log');
 const apiLogPath = path.join(artifactDir, 'watchparty-api.log');
 const reportPath = path.join(artifactDir, 'report.json');
@@ -89,6 +91,28 @@ function startStaticServer(distDir, port) {
       file = path.join(distDir, 'index.html');
     }
     res.setHeader('Content-Type', types[path.extname(file)] || 'application/octet-stream');
+    const size = fs.statSync(file).size;
+    res.setHeader('Accept-Ranges', 'bytes');
+    const range = req.headers.range;
+    const match = typeof range === 'string' ? /^bytes=(\d*)-(\d*)$/.exec(range) : null;
+    if (match) {
+      const start = match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2]));
+      const end = match[2] ? Math.min(Number(match[2]), size - 1) : size - 1;
+      if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || start > end || start >= size) {
+        res.statusCode = 416;
+        res.setHeader('Content-Range', `bytes */${size}`);
+        res.end();
+        return;
+      }
+      res.statusCode = 206;
+      res.setHeader('Content-Range', `bytes ${start}-${end}/${size}`);
+      res.setHeader('Content-Length', end - start + 1);
+      if (req.method === 'HEAD') return res.end();
+      fs.createReadStream(file, { start, end }).pipe(res);
+      return;
+    }
+    res.setHeader('Content-Length', size);
+    if (req.method === 'HEAD') return res.end();
     fs.createReadStream(file).pipe(res);
   });
   return new Promise((resolve) => server.listen(port, '127.0.0.1', () => resolve(server)));
@@ -143,6 +167,7 @@ async function newTestPage(browserContextOptions = {}) {
     ...browserContextOptions,
   });
   contexts.push(context);
+  await context.addInitScript(() => localStorage.setItem('movix_intro_enabled', 'false'));
   await stubExternalRequests(context);
   const page = await context.newPage();
   page.on('request', (request) => {
@@ -164,7 +189,7 @@ async function newTestPage(browserContextOptions = {}) {
   return { context, page };
 }
 
-async function createApiRoom(media, nickname = 'HLS hôte') {
+async function createApiRoom(media, nickname = 'HLS hôte', { controlMode } = {}) {
   const response = await fetch(`${apiOrigin}/api/watchparty/create`, {
     method: 'POST',
     headers: {
@@ -195,6 +220,24 @@ async function createApiRoom(media, nickname = 'HLS hôte') {
     socket.once('connect', () => { clearTimeout(timer); resolve(); });
     socket.once('connect_error', (error) => { clearTimeout(timer); reject(error); });
   });
+  if (controlMode) {
+    const controlStatePromise = new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        socket.off('control:state', onControlState);
+        reject(new Error('mode de contrôle non confirmé'));
+      }, 3000);
+      const onControlState = (state) => {
+        if (state.controlMode !== controlMode) return;
+        clearTimeout(timer);
+        socket.off('control:state', onControlState);
+        resolve(state);
+      };
+      socket.on('control:state', onControlState);
+    });
+    socket.emit('control:setMode', { mode: controlMode });
+    const controlState = await controlStatePromise;
+    assert.equal(controlState.controlMode, controlMode);
+  }
   return { room, socket };
 }
 
@@ -214,6 +257,86 @@ async function joinBrowserToRoom(context, page, room, nickname = 'Invité HLS') 
   }, { roomId: room.roomId, token: joined.token });
   await page.goto(`${siteOrigin}/watchparty/room/${room.roomId}`, { waitUntil: 'domcontentloaded' });
   await page.locator('video').waitFor({ timeout: 10_000 });
+  return joined;
+}
+
+function parsePlaybackPacket(message) {
+  const text = typeof message === 'string'
+    ? message
+    : Buffer.isBuffer(message) ? message.toString('utf8') : null;
+  if (!text) return null;
+  const jsonStart = text.indexOf('[');
+  if (jsonStart < 0) return null;
+  try {
+    const packet = JSON.parse(text.slice(jsonStart));
+    if (!Array.isArray(packet) || typeof packet[0] !== 'string') return null;
+    const [event, payload] = packet;
+    if (!['playback:update', 'playback:ack', 'playback:state', 'room:playback'].includes(event)) return null;
+    const state = payload?.state || payload;
+    return {
+      event,
+      commandId: payload?.commandId || null,
+      originCommandId: payload?.originCommandId || null,
+      accepted: payload?.accepted,
+      reason: payload?.reason || state?.reason || null,
+      seq: payload?.seq ?? state?.seq ?? null,
+      position: payload?.position ?? state?.position ?? null,
+      updatedAt: state?.updatedAt ?? null,
+      isPlaying: state?.isPlaying ?? null,
+      code: payload?.code || null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function capturePlaybackSocket(context, participant, latency) {
+  const events = [];
+  await context.routeWebSocket(/\/socket\.io\//, (route) => {
+    const server = route.connectToServer();
+    route.onMessage((message) => {
+      const event = parsePlaybackPacket(message);
+      if (event) events.push({ ...event, participant, direction: 'client-to-server', at: Date.now() });
+      const delayMs = Math.max(0, Number(latency.current) || 0);
+      if (delayMs) setTimeout(() => server.send(message), delayMs);
+      else server.send(message);
+    });
+    server.onMessage((message) => {
+      const event = parsePlaybackPacket(message);
+      if (event) events.push({ ...event, participant, direction: 'server-to-client', at: Date.now() });
+      const delayMs = Math.max(0, Number(latency.current) || 0);
+      if (delayMs) setTimeout(() => route.send(message), delayMs);
+      else route.send(message);
+    });
+  });
+  return events;
+}
+
+async function captureVideoSeekEvents(page) {
+  await page.evaluate(() => {
+    window.__watchPartySeekTelemetry = [];
+    const video = document.querySelector('video');
+    for (const name of ['seeking', 'seeked', 'timeupdate', 'waiting', 'playing']) {
+      video.addEventListener(name, () => window.__watchPartySeekTelemetry.push({
+        event: name,
+        at: Date.now(),
+        currentTime: video.currentTime,
+        paused: video.paused,
+        seeking: video.seeking,
+        readyState: video.readyState,
+      }));
+    }
+  });
+}
+
+async function waitForCapturedEvent(events, predicate, description, timeoutMs = 10_000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const event = events.find(predicate);
+    if (event) return event;
+    await delay(10);
+  }
+  throw new Error(`Évènement Socket.IO absent : ${description}; derniers événements capturés=${JSON.stringify(events.slice(-8))}`);
 }
 
 const fakeHlsModule = `
@@ -316,7 +439,11 @@ before(async () => {
     stdio: ['ignore', apiLog, apiLog]
   });
   await waitForApi(`${apiOrigin}/api/watchparty/public`);
-  browser = await chromium.launch({ headless: true });
+  const browserChannel = process.env.WATCHPARTY_E2E_BROWSER_CHANNEL;
+  browser = await chromium.launch({
+    headless: true,
+    ...(browserChannel ? { channel: browserChannel } : {}),
+  });
 });
 
 after(async () => {
@@ -343,6 +470,12 @@ after(async () => {
       'un second navigateur voit le salon public sans rechargement manuel',
       'un salon privé reste invisible',
       'la fermeture par l’hôte retire le salon du lobby du second navigateur',
+      'trois participants convergent après une arrivée tardive avec lecture déjà active',
+      'les commandes play/pause et les seeks simultanés convergent',
+      'les changements rapides de média ne laissent que la dernière source active',
+      'le transfert d’hôte laisse un seul participant avec les permissions hôte',
+      'deux participants reconnectés simultanément récupèrent le média et la position',
+      'une lecture automatique refusée propose une activation manuelle',
       'aucune erreur postMessage répétée'
     ],
     observed: observed.map(redactSecrets),
@@ -424,6 +557,501 @@ test('deux navigateurs constatent création public, invisibilité privée et fer
   }
 
   t.diagnostic(`artefacts E2E : ${artifactDir}`);
+});
+
+test('trois participants restent synchronisés sur play, seek, pause et reconnexion', async (t) => {
+  const media = {
+    src: `${siteOrigin}/videos/tv-app/movix-tv-demo.mp4`,
+    title: 'Vidéo locale de synchronisation',
+    mediaType: 'movie',
+  };
+  const { room, socket: apiHostSocket } = await createApiRoom(media, 'Hôte sync E2E', { controlMode: 'democratic' });
+  t.after(() => apiHostSocket.disconnect());
+
+  const host = await newTestPage();
+  await host.context.addInitScript(({ roomId, token }) => {
+    sessionStorage.setItem(`watchPartyToken:${roomId}`, token);
+  }, { roomId: room.roomId, token: room.hostToken });
+  await host.page.goto(`${siteOrigin}/watchparty/room/${room.roomId}`, { waitUntil: 'domcontentloaded' });
+  const hostVideo = host.page.locator('video');
+  await hostVideo.waitFor({ timeout: 10_000 });
+  await host.page.getByText('Connecté', { exact: true }).first().waitFor({ timeout: 10_000 });
+  await host.page.waitForFunction(() => {
+    const video = document.querySelector('video');
+    return video && Number.isFinite(video.duration) && video.duration > 4;
+  }, { timeout: 15_000 });
+  await host.page.getByRole('button', { name: 'Fermer la salle' }).waitFor({ timeout: 5_000 });
+  const guest1 = await newTestPage();
+  let guest1FirstRoute = null;
+  let guest1ReconnectRoute = null;
+  let allowGuest1Reconnect = false;
+  await guest1.context.routeWebSocket(/\/socket\.io\//, (route) => {
+    if (!guest1FirstRoute) {
+      guest1FirstRoute = route;
+      route.connectToServer();
+      return;
+    }
+    if (!allowGuest1Reconnect) {
+      guest1ReconnectRoute = route;
+      return;
+    }
+    route.connectToServer();
+  });
+  await guest1.context.addInitScript(() => {
+    const originalPlay = HTMLMediaElement.prototype.play;
+    Object.defineProperty(window, '__watchPartyOriginalPlay', { value: originalPlay });
+    HTMLMediaElement.prototype.play = function rejectAutoplay() {
+      return Promise.reject(new DOMException('User activation required', 'NotAllowedError'));
+    };
+  });
+  await joinBrowserToRoom(guest1.context, guest1.page, room, 'Invité sync 1');
+  const guest1Video = guest1.page.locator('video');
+  await guest1.page.getByText('Connecté', { exact: true }).first().waitFor({ timeout: 10_000 });
+  await guest1.page.evaluate(() => {
+    window.__watchPartyMediaEvents = [];
+    for (const name of ['play', 'playing', 'waiting', 'seeking', 'seeked', 'timeupdate', 'pause', 'error']) {
+      document.querySelector('video').addEventListener(name, () => window.__watchPartyMediaEvents.push({
+        name,
+        currentTime: document.querySelector('video').currentTime,
+        readyState: document.querySelector('video').readyState,
+        time: Date.now(),
+      }));
+    }
+  });
+
+  const playStartedAt = Date.now();
+  await host.page.getByRole('button', { name: 'Lancer la lecture' }).click();
+  await host.page.waitForFunction(() => document.querySelector('video')?.paused === false, { timeout: 5_000 });
+  const gestureButton1 = guest1.page.getByRole('button', { name: 'Activer la lecture synchronisée' });
+  await gestureButton1.waitFor({ timeout: 8_000 });
+  observed.push('autoplay refusée sur invité 1 ; le bouton d’activation manuelle est affiché');
+  await guest1.page.evaluate(() => {
+    HTMLMediaElement.prototype.play = window.__watchPartyOriginalPlay;
+  });
+  await gestureButton1.click();
+  await guest1.page.waitForFunction(() => document.querySelector('video')?.paused === false, { timeout: 8_000 });
+  const playPropagationMs = Date.now() - playStartedAt;
+  observed.push(`invité 1 en lecture après activation manuelle ; propagation mesurée ${playPropagationMs} ms`);
+
+  const guest2 = await newTestPage({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  let guest2FirstRoute = null;
+  await guest2.context.routeWebSocket(/\/socket\.io\//, (route) => {
+    if (!guest2FirstRoute) guest2FirstRoute = route;
+    const server = route.connectToServer();
+    route.onMessage((message) => setTimeout(() => server.send(message), 120));
+    server.onMessage((message) => setTimeout(() => route.send(message), 120));
+  });
+  await guest2.context.addInitScript(() => {
+    const originalPlay = HTMLMediaElement.prototype.play;
+    Object.defineProperty(window, '__watchPartyOriginalPlay', { value: originalPlay });
+    HTMLMediaElement.prototype.play = function rejectAutoplay() {
+      return Promise.reject(new DOMException('User activation required', 'NotAllowedError'));
+    };
+  });
+  await joinBrowserToRoom(guest2.context, guest2.page, room, 'Invité sync mobile');
+  const guest2Video = guest2.page.locator('video');
+  await guest2.page.getByText('Connecté', { exact: true }).first().waitFor({ timeout: 10_000 });
+  await guest2.page.evaluate(() => {
+    window.__watchPartyMediaEvents = [];
+    for (const name of ['play', 'playing', 'waiting', 'seeking', 'seeked', 'timeupdate', 'pause', 'error']) {
+      document.querySelector('video').addEventListener(name, () => window.__watchPartyMediaEvents.push({
+        name,
+        currentTime: document.querySelector('video').currentTime,
+        readyState: document.querySelector('video').readyState,
+        time: Date.now(),
+      }));
+    }
+  });
+  await guest2.page.getByRole('button', { name: 'Activer la lecture synchronisée' }).waitFor({ timeout: 8_000 });
+  await guest2.page.evaluate(() => {
+    HTMLMediaElement.prototype.play = window.__watchPartyOriginalPlay;
+  });
+  await guest2.page.getByRole('button', { name: 'Activer la lecture synchronisée' }).click();
+  await guest2.page.waitForFunction(() => document.querySelector('video')?.paused === false, { timeout: 8_000 });
+
+  const joinSyncStartedAt = Date.now();
+  let joinedPositions = [];
+  let initialDriftSeconds = Number.POSITIVE_INFINITY;
+  while (Date.now() - joinSyncStartedAt < 8_000) {
+    joinedPositions = await Promise.all([
+      hostVideo.evaluate((video) => video.currentTime),
+      guest1Video.evaluate((video) => video.currentTime),
+      guest2Video.evaluate((video) => video.currentTime),
+    ]);
+    initialDriftSeconds = Math.max(...joinedPositions) - Math.min(...joinedPositions);
+    if (initialDriftSeconds < 1.5) break;
+    await delay(150);
+  }
+  const joinedPlayerStates = await Promise.all([host.page, guest1.page, guest2.page].map((page) => page.locator('video').evaluate((video) => ({
+    currentTime: video.currentTime,
+    paused: video.paused,
+    readyState: video.readyState,
+    duration: video.duration,
+    currentSrc: video.currentSrc,
+  }))));
+  observed.push(`états vidéo à l’arrivée: ${JSON.stringify(joinedPlayerStates)}`);
+  const guestMediaEvents = await Promise.all([guest1.page, guest2.page].map((page) => page.evaluate(() => window.__watchPartyMediaEvents)));
+  observed.push(`événements média invités: ${JSON.stringify(guestMediaEvents)}`);
+  assert.ok(initialDriftSeconds < 1.5, `le nouvel arrivant doit converger sous 1,5 s de dérive, obtenu ${initialDriftSeconds.toFixed(3)} s`);
+  const joinSyncMs = Date.now() - joinSyncStartedAt;
+  observed.push(`nouvel arrivant mobile converge à ${initialDriftSeconds.toFixed(3)} s de dérive après ${joinSyncMs} ms ; latence simulée 120 ms par direction`);
+
+  const seekTarget = await hostVideo.evaluate((video) => Math.min(3, video.duration / 2));
+  await hostVideo.evaluate((video, target) => { video.currentTime = target; }, seekTarget);
+  await host.page.waitForFunction((target) => Math.abs(document.querySelector('video').currentTime - target) < 0.25, seekTarget, { timeout: 5_000 });
+  const seekConvergenceStartedAt = Date.now();
+  let seekPositions = [];
+  let seekDriftSeconds = Number.POSITIVE_INFINITY;
+  while (Date.now() - seekConvergenceStartedAt < 8_000) {
+    seekPositions = await Promise.all([
+      hostVideo.evaluate((video) => video.currentTime),
+      guest1Video.evaluate((video) => video.currentTime),
+      guest2Video.evaluate((video) => video.currentTime),
+    ]);
+    seekDriftSeconds = Math.max(...seekPositions) - Math.min(...seekPositions);
+    if (seekDriftSeconds < 1) break;
+    await delay(120);
+  }
+  assert.ok(seekDriftSeconds < 1, `le seek doit converger sous 1 s de dérive : ${seekDriftSeconds}`);
+  observed.push(`seek convergé sur trois lecteurs ; dérive mesurée ${seekDriftSeconds.toFixed(3)} s`);
+
+  await host.page.getByRole('button', { name: 'Mettre en pause' }).click();
+  await host.page.waitForFunction(() => document.querySelector('video')?.paused === true, { timeout: 5_000 });
+  await guest1.page.waitForFunction(() => document.querySelector('video')?.paused === true, { timeout: 8_000 });
+  await guest2.page.waitForFunction(() => document.querySelector('video')?.paused === true, { timeout: 8_000 });
+  observed.push('pause propagée aux deux invités');
+
+  const simultaneousPlayStartedAt = Date.now();
+  await Promise.all([
+    guest1.page.getByRole('button', { name: 'Lancer la lecture' }).click(),
+    guest2.page.getByRole('button', { name: 'Lancer la lecture' }).click(),
+  ]);
+  await Promise.all([
+    hostVideo.evaluate((video) => new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('play concurrent non appliqué à l’hôte')), 5000);
+      if (!video.paused) { clearTimeout(timer); resolve(); return; }
+      video.addEventListener('playing', () => { clearTimeout(timer); resolve(); }, { once: true });
+    })),
+    guest1.page.waitForFunction(() => document.querySelector('video')?.paused === false, { timeout: 8_000 }),
+    guest2.page.waitForFunction(() => document.querySelector('video')?.paused === false, { timeout: 8_000 }),
+  ]);
+  const simultaneousPlayMs = Date.now() - simultaneousPlayStartedAt;
+  await Promise.all([
+    guest1Video.evaluate((video) => video.pause()),
+    guest2Video.evaluate((video) => video.pause()),
+  ]);
+  await Promise.all([
+    host.page.waitForFunction(() => document.querySelector('video')?.paused === true, { timeout: 8_000 }),
+    guest1.page.waitForFunction(() => document.querySelector('video')?.paused === true, { timeout: 8_000 }),
+    guest2.page.waitForFunction(() => document.querySelector('video')?.paused === true, { timeout: 8_000 }),
+  ]);
+  observed.push(`play puis pause lancés concurremment par deux invités ; convergence en ${simultaneousPlayMs} ms`);
+
+  const simultaneousSeekTargets = [6, 14];
+  await Promise.all([
+    guest1Video.evaluate((video, target) => { video.currentTime = target; }, simultaneousSeekTargets[0]),
+    guest2Video.evaluate((video, target) => { video.currentTime = target; }, simultaneousSeekTargets[1]),
+  ]);
+  const simultaneousSeekStartedAt = Date.now();
+  let simultaneousSeekPositions = [];
+  let simultaneousSeekDrift = Number.POSITIVE_INFINITY;
+  while (Date.now() - simultaneousSeekStartedAt < 8_000) {
+    simultaneousSeekPositions = await Promise.all([
+      hostVideo.evaluate((video) => video.currentTime),
+      guest1Video.evaluate((video) => video.currentTime),
+      guest2Video.evaluate((video) => video.currentTime),
+    ]);
+    simultaneousSeekDrift = Math.max(...simultaneousSeekPositions) - Math.min(...simultaneousSeekPositions);
+    if (simultaneousSeekDrift < 1) break;
+    await delay(120);
+  }
+  assert.ok(simultaneousSeekDrift < 1, `les seeks concurrents doivent converger à moins d’une seconde : ${simultaneousSeekDrift}`);
+  observed.push(`seeks concurrents vers 6 s et 14 s arbitrés ; convergence en ${Date.now() - simultaneousSeekStartedAt} ms, dérive finale ${simultaneousSeekDrift.toFixed(3)} s`);
+
+  apiHostSocket.emit('media:change', {
+    src: `${siteOrigin}/videos/tv-app/movix-tv-demo.mp4?media=rapid-old`,
+    title: 'Média intermédiaire',
+    mediaType: 'movie',
+    position: 11,
+    isPlaying: true,
+  });
+  apiHostSocket.emit('media:change', {
+    src: `${siteOrigin}/videos/tv-app/movix-tv-demo.mp4?media=rapid-final`,
+    title: 'Média final',
+    mediaType: 'movie',
+    position: 0,
+    isPlaying: false,
+  });
+  await Promise.all([host.page, guest1.page, guest2.page].map((page) => page.waitForFunction(() => {
+    const video = document.querySelector('video');
+    return video && video.currentSrc.includes('media=rapid-final') && video.paused && video.currentTime < 0.5;
+  }, { timeout: 10_000 })));
+  observed.push('deux changements de média rapprochés : les trois lecteurs utilisent la dernière source à la position 0, en pause');
+
+  const successorHost = await newTestPage();
+  await successorHost.context.addInitScript(({ roomId, token }) => {
+    sessionStorage.setItem(`watchPartyToken:${roomId}`, token);
+  }, { roomId: room.roomId, token: room.hostToken });
+  await successorHost.page.goto(`${siteOrigin}/watchparty/room/${room.roomId}`, { waitUntil: 'domcontentloaded' });
+  await successorHost.page.getByText('Connecté', { exact: true }).first().waitFor({ timeout: 10_000 });
+  await successorHost.page.getByRole('button', { name: 'Fermer la salle' }).waitFor({ timeout: 8_000 });
+  await host.page.getByRole('button', { name: 'Fermer la salle' }).waitFor({ state: 'detached', timeout: 8_000 });
+  observed.push('transfert du rôle hôte vers un second navigateur ; un seul navigateur conserve les commandes hôte');
+
+  const reconnectStartedAt = Date.now();
+  await Promise.all([
+    guest1FirstRoute.close({ code: 1001, reason: 'E2E network interruption' }),
+    guest2FirstRoute.close({ code: 1001, reason: 'E2E network interruption' }),
+  ]);
+  await Promise.all([
+    guest1.page.getByText('Reconnexion…', { exact: true }).waitFor({ timeout: 5_000 }),
+    guest2.page.getByText('Reconnexion…', { exact: true }).waitFor({ timeout: 5_000 }),
+  ]);
+  const reconnectRouteDeadline = Date.now() + 5_000;
+  while (!guest1ReconnectRoute && Date.now() < reconnectRouteDeadline) await delay(25);
+  assert.ok(guest1ReconnectRoute, 'Socket.IO doit tenter une nouvelle connexion automatiquement');
+  allowGuest1Reconnect = true;
+  guest1ReconnectRoute.connectToServer();
+  await Promise.all([
+    guest1.page.getByText('Connecté', { exact: true }).first().waitFor({ timeout: 8_000 }),
+    guest2.page.getByText('Connecté', { exact: true }).first().waitFor({ timeout: 8_000 }),
+  ]);
+  const reconnectMs = Date.now() - reconnectStartedAt;
+  await Promise.all([guest1.page, guest2.page].map((page) => page.waitForFunction(() => {
+    const video = document.querySelector('video');
+    return video && video.paused && video.currentSrc.includes('media=rapid-final') && video.currentTime < 0.5;
+  }, { timeout: 8_000 })));
+  observed.push(`deux invités reconnectés ensemble en ${reconnectMs} ms ; les deux conservent le média final en pause`);
+
+  const mobileOverflow = await guest2.page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+  assert.equal(mobileOverflow, false, 'la salle mobile ne doit pas déborder horizontalement');
+  observed.push('mise en page mobile sans débordement horizontal');
+
+  await guest1.context.close();
+  await guest2.context.close();
+  await successorHost.context.close();
+  await host.context.close();
+  t.diagnostic(`play=${playPropagationMs} ms; join sync=${joinSyncMs} ms; join drift=${initialDriftSeconds.toFixed(3)} s; seek converge=${Date.now() - seekConvergenceStartedAt} ms, drift=${seekDriftSeconds.toFixed(3)} s; simultaneous seek drift=${simultaneousSeekDrift.toFixed(3)} s; reconnect 2 peers=${reconnectMs} ms; artifacts=${artifactDir}`);
+});
+
+test('mesure les étapes du seek MP4 sous trois niveaux de latence', async (t) => {
+  const media = {
+    src: `${siteOrigin}/videos/tv-app/movix-tv-demo.mp4`,
+    title: 'Mesure seek MP4',
+    mediaType: 'movie',
+  };
+  const { room, socket: apiHostSocket } = await createApiRoom(media, 'Hôte mesure seek', { controlMode: 'democratic' });
+  t.after(() => apiHostSocket.disconnect());
+
+  const host = await newTestPage();
+  const hostLatency = { current: 0 };
+  const hostPackets = await capturePlaybackSocket(host.context, 'host', hostLatency);
+  await host.context.addInitScript(({ roomId, token }) => {
+    sessionStorage.setItem(`watchPartyToken:${roomId}`, token);
+  }, { roomId: room.roomId, token: room.hostToken });
+  await host.page.goto(`${siteOrigin}/watchparty/room/${room.roomId}`, { waitUntil: 'domcontentloaded' });
+  const hostVideo = host.page.locator('video');
+  await hostVideo.waitFor({ timeout: 10_000 });
+  await host.page.getByText('Connecté', { exact: true }).first().waitFor({ timeout: 10_000 });
+  await host.page.waitForFunction(() => {
+    const video = document.querySelector('video');
+    return video && Number.isFinite(video.duration) && video.duration > 20 && video.readyState >= 2;
+  }, { timeout: 15_000 });
+
+  const guest1 = await newTestPage();
+  const guest1Latency = { current: 0 };
+  const guest1Packets = await capturePlaybackSocket(guest1.context, 'guest-1', guest1Latency);
+  await joinBrowserToRoom(guest1.context, guest1.page, room, 'Invité mesure 1');
+  await guest1.page.getByText('Connecté', { exact: true }).first().waitFor({ timeout: 10_000 });
+
+  const guest2 = await newTestPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const guest2Latency = { current: 0 };
+  const guest2Packets = await capturePlaybackSocket(guest2.context, 'guest-2-mobile', guest2Latency);
+  await joinBrowserToRoom(guest2.context, guest2.page, room, 'Invité mesure mobile');
+  await guest2.page.getByText('Connecté', { exact: true }).first().waitFor({ timeout: 10_000 });
+
+  const pages = [host.page, guest1.page, guest2.page];
+  await Promise.all(pages.map((page) => page.waitForFunction(() => {
+    const video = document.querySelector('video');
+    return video && Number.isFinite(video.duration) && video.duration > 20 && video.readyState >= 2;
+  }, { timeout: 15_000 })));
+  await Promise.all(pages.map(captureVideoSeekEvents));
+  await Promise.all(pages.map((page) => page.waitForFunction(() => {
+    const video = document.querySelector('video');
+    return video && !video.seeking && video.paused && video.currentTime < 5;
+  }, { timeout: 8_000 })));
+  await Promise.all(pages.map((page) => page.evaluate(() => { window.__watchPartySeekTelemetry = []; })));
+  apiHostSocket.disconnect();
+  // Let the initial remote snapshot's event-suppression window expire; the
+  // measured actions below are deliberately local user seeks.
+  await delay(400);
+
+  const trials = [];
+  const latencyLevelsMs = [0, 50, 150];
+  // The initial room position is 4 s; use distinct targets so startup seeks
+  // cannot satisfy a trial before the user initiated the measured seek.
+  const positions = [6, 7, 8, 9, 10, 11, 12, 13, 14];
+  let hostSeekOrdinal = 0;
+  for (const latencyMs of latencyLevelsMs) {
+    hostLatency.current = latencyMs;
+    guest1Latency.current = latencyMs;
+    guest2Latency.current = latencyMs;
+    for (let repetition = 0; repetition < 3; repetition += 1) {
+      const target = positions[hostSeekOrdinal++];
+      const startedAt = Date.now();
+      await hostVideo.evaluate((video, seekTo) => { video.currentTime = seekTo; }, target);
+
+      try {
+        await host.page.waitForFunction(({ seekTo, after }) => window.__watchPartySeekTelemetry.some((event) => (
+          event.event === 'seeked' && event.at >= after && Math.abs(event.currentTime - seekTo) < 0.1
+        )), { seekTo: target, after: startedAt }, { timeout: 8_000 });
+      } catch (error) {
+        const diagnostics = await hostVideo.evaluate((video) => ({
+          currentTime: video.currentTime,
+          duration: video.duration,
+          seeking: video.seeking,
+          readyState: video.readyState,
+          paused: video.paused,
+          telemetry: window.__watchPartySeekTelemetry,
+        }));
+        throw new Error(`Le lecteur MP4 n'a pas terminé le seek ${target}s : ${JSON.stringify(diagnostics)}; ${error.message}`);
+      }
+      const hostSeekedAt = await host.page.evaluate(({ seekTo, after }) => window.__watchPartySeekTelemetry.find((event) => (
+        event.event === 'seeked' && event.at >= after && Math.abs(event.currentTime - seekTo) < 0.1
+      ))?.at, { seekTo: target, after: startedAt });
+
+      const hostSend = await waitForCapturedEvent(
+        hostPackets,
+        (event) => event.direction === 'client-to-server'
+          && event.event === 'playback:update'
+          && event.at >= startedAt
+          && Math.abs(event.position - target) < 0.1,
+        `mise à jour hôte vers ${target}s`
+      );
+      const hostAck = await waitForCapturedEvent(
+        hostPackets,
+        (event) => event.direction === 'server-to-client'
+          && event.event === 'playback:ack'
+          && event.commandId === hostSend.commandId
+          && (event.accepted === true || event.code === 'DUPLICATE_COMMAND'),
+        `ACK accepté après seek hôte ${target}s`
+      );
+      const staleSequenceRetries = hostPackets.filter((event) => event.direction === 'server-to-client'
+        && event.event === 'playback:ack'
+        && event.commandId === hostSend.commandId
+        && event.code === 'STALE_SEQUENCE'
+        && event.at <= hostAck.at).length;
+      const commandId = hostSend.commandId;
+      const peerReceives = await Promise.all([
+        waitForCapturedEvent(guest1Packets, (event) => event.direction === 'server-to-client'
+          && event.event === 'playback:state' && event.originCommandId === commandId, `réception invité 1 ${target}s`),
+        waitForCapturedEvent(guest2Packets, (event) => event.direction === 'server-to-client'
+          && event.event === 'playback:state' && event.originCommandId === commandId, `réception invité mobile ${target}s`),
+      ]);
+      const peerApplyAt = await Promise.all([guest1.page, guest2.page].map(async (page, index) => {
+        const receivedAt = peerReceives[index].at;
+        await page.waitForFunction(({ seekTo, after }) => window.__watchPartySeekTelemetry.some((event) => (
+          event.event === 'seeked' && event.at >= after && Math.abs(event.currentTime - seekTo) < 0.1
+        )), { seekTo: target, after: receivedAt }, { timeout: 8_000 });
+        return page.evaluate(({ seekTo, after }) => window.__watchPartySeekTelemetry.find((event) => (
+          event.event === 'seeked' && event.at >= after && Math.abs(event.currentTime - seekTo) < 0.1
+        ))?.at, { seekTo: target, after: receivedAt });
+      }));
+
+      const stableStartedAt = Date.now();
+      const stableDeadline = stableStartedAt + 8_000;
+      let stableSamples = 0;
+      let stableAt = null;
+      let finalPositions = [];
+      while (Date.now() < stableDeadline) {
+        finalPositions = await Promise.all(pages.map((page) => page.locator('video').evaluate((video) => ({
+          currentTime: video.currentTime,
+          seeking: video.seeking,
+          paused: video.paused,
+        }))));
+        const times = finalPositions.map((state) => state.currentTime);
+        const drift = Math.max(...times) - Math.min(...times);
+        const closeToTarget = times.every((position) => Math.abs(position - target) < 0.2);
+        const stable = finalPositions.every((state) => !state.seeking && state.paused) && closeToTarget && drift < 0.2;
+        stableSamples = stable ? stableSamples + 1 : 0;
+        if (stableSamples >= 3) { stableAt = Date.now(); break; }
+        await delay(100);
+      }
+      const recentPlaybackPackets = (packets) => packets.filter((event) => (
+        event.event === 'playback:update' || event.event === 'playback:ack' || event.event === 'playback:state'
+      )).slice(-12).map(({ event, direction, reason, position, seq, accepted, code, commandId, originCommandId }) => ({
+        event, direction, reason, position, seq, accepted, code, commandId, originCommandId,
+      }));
+      assert.ok(stableAt, `les trois lecteurs doivent se stabiliser sous 0,2 s après le seek ${target}s; états=${JSON.stringify(finalPositions)}; hôte=${JSON.stringify(recentPlaybackPackets(hostPackets))}; invité1=${JSON.stringify(recentPlaybackPackets(guest1Packets))}; invité2=${JSON.stringify(recentPlaybackPackets(guest2Packets))}`);
+
+      const extraGuestSeekCommands = [...guest1Packets, ...guest2Packets].filter((event) => (
+        event.direction === 'client-to-server'
+        && event.event === 'playback:update'
+        && event.reason === 'seek'
+        && event.at >= hostSend.at
+        && event.at <= stableAt + 100
+      ));
+      const finalTimes = finalPositions.map((state) => state.currentTime);
+      const trial = {
+        latencyPerDirectionMs: latencyMs,
+        repetition: repetition + 1,
+        targetSeconds: target,
+        updateReason: hostSend.reason,
+        staleSequenceRetries,
+        hostLocalSeekMs: hostSeekedAt - startedAt,
+        seekedToSocketSendMs: hostSend.at - hostSeekedAt,
+        socketSendToServerStateMs: hostAck.updatedAt - hostSend.at,
+        serverStateToHostAckMs: hostAck.at - hostAck.updatedAt,
+        serverStateToGuestReceiveMs: peerReceives.map((event) => event.at - hostAck.updatedAt),
+        guestReceiveToSeekedMs: peerApplyAt.map((appliedAt, index) => appliedAt - peerReceives[index].at),
+        endToStableMs: stableAt - startedAt,
+        finalDriftSeconds: Math.max(...finalTimes) - Math.min(...finalTimes),
+        extraGuestSeekCommands: extraGuestSeekCommands.length,
+        extraGuestSeekReasons: extraGuestSeekCommands.map(({ participant, reason, position, seq }) => ({ participant, reason, position, seq })),
+      };
+      assert.equal(trial.extraGuestSeekCommands, 0,
+        `un seek distant ne doit pas rebroadcast depuis les invités (${JSON.stringify(trial.extraGuestSeekReasons)})`);
+      trials.push(trial);
+      observed.push(`seek MP4 mesuré: ${JSON.stringify(trial)}`);
+    }
+  }
+
+  const perLatency = latencyLevelsMs.map((latencyMs) => {
+    const group = trials.filter((trial) => trial.latencyPerDirectionMs === latencyMs);
+    const median = (key) => {
+      const values = group.map((trial) => trial[key]).sort((a, b) => a - b);
+      return values[Math.floor(values.length / 2)];
+    };
+    const medianPeer = (key, index) => {
+      const values = group.map((trial) => trial[key][index]).sort((a, b) => a - b);
+      return values[Math.floor(values.length / 2)];
+    };
+    return {
+      latencyPerDirectionMs: latencyMs,
+      repetitions: group.length,
+      medianHostLocalSeekMs: median('hostLocalSeekMs'),
+      medianSeekedToSocketSendMs: median('seekedToSocketSendMs'),
+      medianSocketToServerStateMs: median('socketSendToServerStateMs'),
+      medianServerStateToGuest1ReceiveMs: medianPeer('serverStateToGuestReceiveMs', 0),
+      medianServerStateToGuest2MobileReceiveMs: medianPeer('serverStateToGuestReceiveMs', 1),
+      medianGuest1ApplyMs: medianPeer('guestReceiveToSeekedMs', 0),
+      medianGuest2MobileApplyMs: medianPeer('guestReceiveToSeekedMs', 1),
+      medianEndToStableMs: median('endToStableMs'),
+      medianFinalDriftSeconds: median('finalDriftSeconds'),
+      extraGuestSeekCommands: group.reduce((sum, trial) => sum + trial.extraGuestSeekCommands, 0),
+    };
+  });
+  observed.push(`résumé mesures seek MP4: ${JSON.stringify(perLatency)}`);
+  assert.equal(trials.length, 9);
+  assert.ok(trials.every((trial) => trial.finalDriftSeconds < 0.2), 'les neuf répétitions MP4 doivent finir sous 0,2 s de dérive');
+  assert.ok(trials.every((trial) => trial.extraGuestSeekCommands === 0), 'les applications distantes ne doivent pas rebroadcast un seek local');
+
+  await Promise.all([guest1.context.close(), guest2.context.close(), host.context.close()]);
+  t.diagnostic(`répétitions=${trials.length}; par latence=${JSON.stringify(perLatency)}; artefacts=${artifactDir}`);
 });
 
 test('le lecteur WatchParty diffère HLS et détruit les sources obsolètes', async (t) => {

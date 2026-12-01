@@ -429,7 +429,7 @@ const WatchPartyPage: React.FC = () => {
   const [publicTypeFilter, setPublicTypeFilter] = useState<'all' | 'movie' | 'tv' | 'anime'>('all');
   const [publicSort, setPublicSort] = useState<'recent' | 'popular'>('recent');
   const [selfId, setSelfId] = useState('');
-  const [socketState, setSocketState] = useState<'connecting' | 'connected' | 'disconnected'>('connecting');
+  const [socketState, setSocketState] = useState<'connecting' | 'connected' | 'reconnecting' | 'disconnected'>('connecting');
   const [copyDone, setCopyDone] = useState(false);
   const [requiresUserGesture, setRequiresUserGesture] = useState(false);
   const [controlNotice, setControlNotice] = useState('');
@@ -445,6 +445,7 @@ const WatchPartyPage: React.FC = () => {
   const vidriftPlaybackRef = useRef({ currentTime: 0, paused: true, updatedAt: 0, playbackRate: 1 });
   const hlsRef = useRef<Hls | null>(null);
   const applyingRemoteRef = useRef(false);
+  const pendingRemoteSeekPositionsRef = useRef<Array<{ position: number; mediaSrc: string; createdAt: number }>>([]);
   // Miroir synchrone de `canControl` : le timer de suppression est créé avant
   // que ce droit soit calculé dans le rendu, une closure simple serait périmée.
   const canControlRef = useRef(false);
@@ -869,6 +870,12 @@ const WatchPartyPage: React.FC = () => {
     }
     suppressRemotePlaybackEvents(250, state);
     if (Number.isFinite(targetPosition) && Math.abs(video.currentTime - targetPosition) > 0.8) {
+      const mediaSrc = roomRef.current?.media.src || video.currentSrc;
+      const now = Date.now();
+      pendingRemoteSeekPositionsRef.current = [
+        ...pendingRemoteSeekPositionsRef.current.filter(entry => entry.createdAt > now - 15_000),
+        { position: targetPosition, mediaSrc, createdAt: now }
+      ].slice(-16);
       video.currentTime = targetPosition;
     }
     if (state.isPlaying && video.paused) {
@@ -973,11 +980,11 @@ const WatchPartyPage: React.FC = () => {
           socket.emit('playback:getState');
         });
         socket.on('disconnect', () => {
-          setSocketState('disconnected');
+          setSocketState(socket.active ? 'reconnecting' : 'disconnected');
           pendingClockProbesRef.current.clear();
         });
         socket.on('connect_error', (err) => {
-          setSocketState('disconnected');
+          setSocketState(socket.active ? 'reconnecting' : 'disconnected');
           setError(err.message || 'Connexion au salon impossible.');
         });
         socket.on('room:info', (nextRoom: Room) => updateRoom(current => ({ ...current, ...nextRoom })));
@@ -1869,9 +1876,9 @@ const WatchPartyPage: React.FC = () => {
             <ArrowLeft className="h-4 w-4" /> Retour aux salons
           </button>
           <div className="flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.035] px-3.5 py-2 text-xs font-medium text-white/70">
-            <Wifi className={`h-3.5 w-3.5 ${socketState === 'connected' ? 'text-emerald-400' : socketState === 'connecting' ? 'text-amber-400' : 'text-red-400'}`} />
-            <span className={`h-1.5 w-1.5 rounded-full ${socketState === 'connected' ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,.7)]' : socketState === 'connecting' ? 'bg-amber-400' : 'bg-red-400'}`} />
-            {socketState === 'connected' ? 'Connecté' : socketState === 'connecting' ? 'Connexion…' : 'Déconnecté'}
+            <Wifi className={`h-3.5 w-3.5 ${socketState === 'connected' ? 'text-emerald-400' : socketState === 'connecting' || socketState === 'reconnecting' ? 'text-amber-400' : 'text-red-400'}`} />
+            <span className={`h-1.5 w-1.5 rounded-full ${socketState === 'connected' ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,.7)]' : socketState === 'connecting' || socketState === 'reconnecting' ? 'bg-amber-400' : 'bg-red-400'}`} />
+            {socketState === 'connected' ? 'Connecté' : socketState === 'connecting' ? 'Connexion…' : socketState === 'reconnecting' ? 'Reconnexion…' : 'Déconnecté'}
           </div>
         </div>
         {(error || hlsError) && (
@@ -1939,7 +1946,49 @@ const WatchPartyPage: React.FC = () => {
                       onSeeked={event => {
                         const video = event.currentTarget;
                         setPlayerUi(previous => ({ ...previous, currentTime: video.currentTime }));
-                        sendPlayback('seek', { userInitiated: true });
+                        const now = Date.now();
+                        const mediaSrc = roomRef.current?.media.src || video.currentSrc;
+                        const pendingRemoteSeeks = pendingRemoteSeekPositionsRef.current;
+                        for (let index = pendingRemoteSeeks.length - 1; index >= 0; index -= 1) {
+                          if (pendingRemoteSeeks[index].createdAt <= now - 15_000) pendingRemoteSeeks.splice(index, 1);
+                        }
+                        const remoteSeekIndex = pendingRemoteSeeks.findIndex(entry => (
+                          entry.mediaSrc === mediaSrc && Math.abs(video.currentTime - entry.position) <= 0.8
+                        ));
+                        if (remoteSeekIndex >= 0) {
+                          const completedRemoteSeek = pendingRemoteSeeks[remoteSeekIndex];
+                          pendingRemoteSeeks.splice(remoteSeekIndex, 1);
+                          const latestLocalIntent = playbackIntentsRef.current
+                            .filter(intent => intent.createdAt >= completedRemoteSeek.createdAt)
+                            .sort((left, right) => right.createdAt - left.createdAt)[0];
+                          const latestState = authoritativePlaybackRef.current;
+                          const latestStateAge = latestState?.isPlaying && Number.isFinite(latestState.updatedAt)
+                            ? Math.max(0, Math.min(6, (Date.now() + clockOffsetRef.current - Number(latestState.updatedAt)) / 1000))
+                            : 0;
+                          const latestPosition = latestLocalIntent?.target?.position
+                            ?? (latestState
+                              ? Math.max(0, Number(latestState.position) + latestStateAge)
+                              : Number.NaN);
+                          if (Number.isFinite(latestPosition) && Math.abs(video.currentTime - latestPosition) > 0.8) {
+                            suppressRemotePlaybackEvents(250, latestState);
+                            pendingRemoteSeeks.push({ position: latestPosition, mediaSrc, createdAt: now });
+                            if (pendingRemoteSeeks.length > 16) pendingRemoteSeeks.splice(0, pendingRemoteSeeks.length - 16);
+                            video.currentTime = latestPosition;
+                          }
+                          return;
+                        }
+                        const expectedState = remoteSuppressionUntilRef.expectedState ?? authoritativePlaybackRef.current;
+                        const expectedAge = expectedState?.isPlaying && Number.isFinite(expectedState.updatedAt)
+                          ? Math.max(0, Math.min(6, (Date.now() + clockOffsetRef.current - Number(expectedState.updatedAt)) / 1000))
+                          : 0;
+                        const expectedPosition = expectedState
+                          ? Math.max(0, Number(expectedState.position) + expectedAge)
+                          : Number.NaN;
+                        const matchesRemoteSeek = Boolean(expectedState)
+                          && video.paused === !expectedState?.isPlaying
+                          && Number.isFinite(expectedPosition)
+                          && Math.abs(video.currentTime - expectedPosition) <= 0.8;
+                        if (!matchesRemoteSeek) sendPlayback('seek', { userInitiated: true });
                       }}
                       onEnded={() => {
                         setPlayerUi(previous => ({ ...previous, paused: true }));
