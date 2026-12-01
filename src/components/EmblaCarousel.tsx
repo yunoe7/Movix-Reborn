@@ -323,7 +323,7 @@ export const CarouselCard = React.memo<{
       ref={cardRef}
       className={preview
         ? 'relative mx-auto w-[144px] max-w-full md:w-[192px]'
-        : 'embla-slide flex-none relative w-[144px] md:w-[192px]'}
+        : `embla-slide flex-none relative w-[144px] md:w-[192px] ${!preview ? 'ranking-hover-slide' : ''}`}
       onFocusCapture={() => setHasFocus(true)}
       onBlurCapture={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHasFocus(false);
@@ -331,7 +331,7 @@ export const CarouselCard = React.memo<{
     >
       <div
         data-movix-media-card={renderContent ? 'carousel' : undefined}
-        className={`${renderContent ? 'carousel-card' : ''} ${palette ? 'media-color-card' : ''} h-full relative group flex flex-col rounded-xl overflow-hidden bg-[#101010] border border-white/10 hover:border-white/20 transition-[transform,background-color,border-color] duration-200 ease-out`}
+        className={`${renderContent ? 'carousel-card' : ''} ${!preview ? 'ranking-hover-card' : ''} ${palette ? 'media-color-card' : ''} h-full relative group flex flex-col rounded-xl overflow-hidden bg-[#101010] border border-white/10 hover:border-white/20 transition-[transform,background-color,border-color] duration-200 ease-out`}
         style={palette?.style}
       >
         {renderContent && <>
@@ -384,7 +384,7 @@ export const CarouselCard = React.memo<{
         {/* Le navigateur adapte la définition à la largeur de la carte et au
             DPR, en conservant l'affiche localisée choisie par le cache. */}
         <div className="ranking-hover-poster-frame w-full aspect-[2/3] relative">
-          {showRanking && item.backdrop_path && (
+          {!preview && item.backdrop_path && (
             <img
               className="ranking-hover-backdrop absolute inset-0 h-full w-full object-cover"
               src={`https://image.tmdb.org/t/p/w780${item.backdrop_path}`}
