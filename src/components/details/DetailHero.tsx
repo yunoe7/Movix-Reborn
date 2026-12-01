@@ -66,7 +66,7 @@ const DetailHero: React.FC<DetailHeroProps> = ({
   return (
     <section
       aria-label={title}
-      className={`detail-hero full-bleed-media -mt-6 mb-0 px-5 pb-10 pt-28 sm:px-8 sm:pb-12 md:px-10 md:pb-14 md:pt-32 lg:px-16 ${posterUrl ? "detail-hero--with-poster" : ""}`}
+      className={`detail-hero full-bleed-media -mt-6 mb-0 px-5 pb-10 pt-28 sm:px-8 sm:pb-12 md:px-10 md:pb-14 md:pt-32 lg:px-14 ${posterUrl ? "detail-hero--with-poster" : ""}`}
     >
       <button
         type="button"
