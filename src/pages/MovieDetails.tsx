@@ -33,6 +33,7 @@ import { useTitleHistory } from '../hooks/useTitleHistory';
 import { movieResume, seedProgress } from '../utils/titleHistoryMerge';
 import { EstimateInfoDialog } from '../components/profile/EstimateInfo';
 import DetailHero from '../components/details/DetailHero';
+import DetailSectionNav from '../components/details/DetailSectionNav';
 import DetailCastRail from '../components/details/DetailCastRail';
 import DetailRecommendations from '../components/details/DetailRecommendations';
 import DetailComments from '../components/details/DetailComments';
@@ -1197,6 +1198,25 @@ const MovieDetails = (): JSX.Element => {
             }
           />
 
+          <DetailSectionNav items={[
+            { id: 'detail-videos', label: t('details.bandeAnnonce') },
+            { id: 'detail-cast', label: t('details.castAndCrew', 'Casting & Production') },
+            { id: 'detail-similar', label: t('details.similarMovies', 'Contenu similaire') },
+            { id: 'detail-comments', label: t('details.comments', 'Commentaires') },
+          ]} />
+
+          <section id="detail-videos" className="detail-content-shell detail-trailer-section mx-auto w-full max-w-[1720px] px-0 sm:px-2 scroll-mt-24">
+            <div className="detail-trailer-card">
+              <div>
+                <p className="detail-trailer-card__eyebrow">{t('details.bandeAnnonce')}</p>
+                <h2>{movie.title}</h2>
+                <p>{t('details.trailerDescription', 'Découvrez la bande-annonce officielle.')}</p>
+              </div>
+              <button type="button" onClick={() => setShowTrailerPopup(true)} disabled={!trailerVideoId} className="detail-trailer-card__button">
+                {trailerVideoId ? t('details.watchTrailer', 'Voir la bande-annonce') : t('details.noTrailerAvailable')}
+              </button>
+            </div>
+          </section>
 
         <div className="detail-content-shell mx-auto w-full max-w-[1720px] px-0 sm:px-2">
           <div className="detail-section flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
@@ -1206,7 +1226,7 @@ const MovieDetails = (): JSX.Element => {
               onStatsChange={setMovixVoteStats}
             />
           </div>
-          <DetailCastRail
+          <section id="detail-cast" className="scroll-mt-24"><DetailCastRail
             items={cast}
             imageUrl={(posterPath, width) => getTmdbImageUrl(posterPath, {
               kind: 'profile',
@@ -1214,11 +1234,11 @@ const MovieDetails = (): JSX.Element => {
               width,
               role: 'card',
             })}
-          />
+          /></section>
         </div>
         </div>
 
-        <DetailRecommendations
+        <section id="detail-similar" className="scroll-mt-24"><DetailRecommendations
           items={recommendations.map((item) => ({
             id: item.id,
             title: item.title,
@@ -1230,9 +1250,9 @@ const MovieDetails = (): JSX.Element => {
             media_type: 'movie' as const,
           })) as Media[]}
           mediaType="movie-similar"
-        />
+        /></section>
 
-        <DetailComments contentType="movie" contentId={id!} anchorRef={commentsRef} />
+        <section id="detail-comments" className="scroll-mt-24"><DetailComments contentType="movie" contentId={id!} anchorRef={commentsRef} /></section>
 
         {/* Modal Rapport */}
 
