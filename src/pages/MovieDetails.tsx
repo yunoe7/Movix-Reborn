@@ -922,7 +922,7 @@ const MovieDetails = (): JSX.Element => {
       kind: 'backdrop',
       quality: effectiveImageQuality,
       width: getCoverImageWidth(viewportWidth, viewportHeight, bestBackdrop?.aspect_ratio || 16 / 9, imageDpr),
-      role: 'background',
+      role: 'hero',
     })
     : null;
 
@@ -1147,7 +1147,7 @@ const MovieDetails = (): JSX.Element => {
             classification={contentCert ? getClassificationLabel(contentCert, t) : null}
             genres={movie.genres || []}
             synopsis={movie.overview}
-            imageUrl={location.state?.heroImageUrl || backdropImage}
+            imageUrl={backdropImage || location.state?.heroImageUrl}
             imagePosition={location.state?.heroImagePosition || 'center 30%'}
             fallbackImageUrl={mainPosterUrl}
             posterUrl={mainPosterUrl}
