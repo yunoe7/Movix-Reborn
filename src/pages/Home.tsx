@@ -653,6 +653,9 @@ const Home: React.FC = () => {
         trendingItems,
         t('home.hero.specialEventAnnouncement'),
       ));
+      // Affiche immédiatement les premiers résultats : les autres catégories
+      // continuent à charger en arrière-plan sans bloquer toute la page.
+      setLoading(false);
 
       // Les batches restants ont été lancés en même temps que batch1
       const [batch2Responses, batch3Responses, batch4Responses, batch5Responses] = await remainingBatchesPromise;
