@@ -2234,12 +2234,16 @@ const TVDetails: React.FC = () => {
     role: 'detail',
     fallback: DEFAULT_IMAGE,
   });
-  const backdropImage = bestBackdrop
-    ? getTmdbImageUrl(bestBackdrop.file_path, {
+  // Affiche immédiatement le backdrop principal, puis remplace-le par
+  // la meilleure image TMDB dès que /images a terminé son chargement.
+  const backdropPath = bestBackdrop?.file_path || tvShow.backdrop_path;
+  const backdropAspectRatio = bestBackdrop?.aspect_ratio || 16 / 9;
+  const backdropImage = backdropPath
+    ? getTmdbImageUrl(backdropPath, {
       kind: 'backdrop',
       quality: effectiveImageQuality,
-      width: getCoverImageWidth(viewportWidth, viewportHeight, bestBackdrop.aspect_ratio, imageDpr),
-      role: 'background',
+      width: getCoverImageWidth(viewportWidth, viewportHeight, backdropAspectRatio, imageDpr),
+      role: 'hero',
     })
     : null;
   const measuredDetailsWidth = Math.max(1, detailsMediaSlot.width);
@@ -2465,7 +2469,7 @@ const TVDetails: React.FC = () => {
               name: t('genres.id_' + genre.id, { defaultValue: String(genre.id) }),
             }))}
             synopsis={tvShow.overview}
-            imageUrl={location.state?.heroImageUrl || backdropImage}
+            imageUrl={backdropImage || location.state?.heroImageUrl}
             imagePosition={location.state?.heroImagePosition || 'center 30%'}
             fallbackImageUrl={mainPosterUrl}
             posterUrl={mainPosterUrl}
