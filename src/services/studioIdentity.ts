@@ -110,7 +110,7 @@ export const STUDIO_IDENTITIES: StudioIdentity[] = [
     aliases: ['Twentieth Century Fox', '20th Century Fox'],
     relations: [rel('predator', 'production'), rel('die-hard', 'production')],
     sources: [W('20th_Century_Studios')], verified: true, published: true,
-    logo: 'brandfetch-20th-century-studios.svg',
+    logo: '20th-century-studios.png',
   }),
   identity({
     name: '20th Television', officialName: '20th Television',
@@ -128,7 +128,7 @@ export const STUDIO_IDENTITIES: StudioIdentity[] = [
     aliases: ['Animation Studio Eightbit', 'Eightbit'],
     relations: [rel('blue-lock', 'production')],
     sources: [W('Eight_Bit_(studio)')], verified: true, published: true,
-    logo: 'brandfetch-8bit.svg',
+    logo: '8bit.png',
   }),
   identity({
     name: 'A-1 Pictures', officialName: 'A-1 Pictures, Inc.',
@@ -140,7 +140,7 @@ export const STUDIO_IDENTITIES: StudioIdentity[] = [
       rel('fate', 'production', 'Fate/Apocrypha uniquement'),
     ],
     sources: [W('A-1_Pictures'), W('Fate/Apocrypha')], verified: true, published: true,
-    logo: 'brandfetch-a1-pictures.svg',
+    logo: 'a-1-pictures.png',
   }),
   identity({
     name: 'AMC', officialName: 'AMC (AMC Global Media)',
@@ -157,7 +157,7 @@ export const STUDIO_IDENTITIES: StudioIdentity[] = [
     aliases: [],
     relations: [rel('my-hero-academia', 'production'), rel('fullmetal-alchemist', 'production')],
     sources: [W('Bones_(studio)')], verified: true, published: true,
-    logo: 'brandfetch-bones.svg',
+    logo: 'bones.png',
   }),
   identity({
     name: 'Brandywine Productions', officialName: 'Brandywine Productions',
@@ -174,7 +174,7 @@ export const STUDIO_IDENTITIES: StudioIdentity[] = [
     aliases: [],
     relations: [rel('spy-x-family', 'co-production')],
     sources: [W('CloverWorks'), W('Spy_%C3%97_Family_(TV_series)')], verified: true, published: true,
-    logo: 'brandfetch-cloverworks.svg',
+    logo: 'cloverworks.png',
   }),
   identity({
     name: 'Columbia Pictures', officialName: 'Columbia Pictures',
@@ -217,6 +217,7 @@ export const STUDIO_IDENTITIES: StudioIdentity[] = [
     aliases: [],
     relations: [rel('batman', 'production'), rel('superman', 'production'), rel('justice-league', 'production')],
     sources: [W('DC_Studios')], verified: true, published: true,
+    logo: 'dc-studios.svg',
   }),
   identity({
     name: 'David Production', officialName: 'David Production, Inc.',
@@ -320,7 +321,6 @@ export const STUDIO_IDENTITIES: StudioIdentity[] = [
     activity: 'Groupe de production et distribution ; Saw est produit par Twisted Pictures.',
     aliases: ['Lions Gate', 'Cinépix'], relations: [],
     sources: [W('Lionsgate_Films'), W('Saw_(franchise)')], verified: true, published: false,
-    logo: 'brandfetch-lionsgate.svg',
   }),
   identity({
     name: 'Lucasfilm', officialName: 'Lucasfilm Ltd. LLC',
@@ -329,7 +329,7 @@ export const STUDIO_IDENTITIES: StudioIdentity[] = [
     aliases: [],
     relations: [rel('star-wars', 'production')],
     sources: [W('Lucasfilm')], verified: true, published: true,
-    logo: 'brandfetch-lucasfilm.svg',
+    logo: 'lucasfilm.png',
   }),
   identity({
     name: 'MAPPA', officialName: 'MAPPA Co., Ltd.',
@@ -338,7 +338,7 @@ export const STUDIO_IDENTITIES: StudioIdentity[] = [
     aliases: ['Maruyama Animation Produce Project Association'],
     relations: [rel('jujutsu-kaisen', 'production'), rel('attack-on-titan', 'production')],
     sources: [W('MAPPA'), W('Jujutsu_Kaisen_(TV_series)')], verified: true, published: true,
-    logo: 'brandfetch-mappa.svg',
+    logo: 'mappa.png',
   }),
   identity({
     name: 'Madhouse', officialName: 'Madhouse, Inc.',
@@ -355,7 +355,6 @@ export const STUDIO_IDENTITIES: StudioIdentity[] = [
     aliases: ['Timely Comics', 'Atlas Comics', 'Marvel Comics'],
     relations: [],
     sources: [W('Marvel_Comics'), W('Marvel_Entertainment')], verified: true, published: false,
-    logo: 'brandfetch-marvel.svg',
   }),
   identity({
     name: 'Marvel Entertainment', officialName: 'Marvel Entertainment',
@@ -364,6 +363,7 @@ export const STUDIO_IDENTITIES: StudioIdentity[] = [
     aliases: ['Marvel Comics'],
     relations: [rel('x-men', 'franchise'), rel('x-men', 'co-production')],
     sources: [W('Marvel_Entertainment'), W('X-Men_(film_series)')], verified: true, published: true,
+    logo: 'marvel.png',
   }),
   identity({
     name: 'Marvel Studios', officialName: 'Marvel Studios, LLC',
@@ -372,7 +372,7 @@ export const STUDIO_IDENTITIES: StudioIdentity[] = [
     aliases: ['Marvel Films'],
     relations: [rel('marvel-cinematic-universe', 'production')],
     sources: [W('Marvel_Studios')], verified: true, published: true,
-    logo: 'brandfetch-marvel.svg',
+    logo: 'marvel-studios.png',
   }),
   identity({
     name: 'Metro-Goldwyn-Mayer', officialName: 'Metro-Goldwyn-Mayer Studios Inc.',
@@ -407,6 +407,7 @@ export const STUDIO_IDENTITIES: StudioIdentity[] = [
     aliases: ['Oriental Light and Magic'],
     relations: [rel('pokemon', 'production')],
     sources: [W('OLM_(studio)'), W('Pok%C3%A9mon_(TV_series)')], verified: true, published: true,
+    logo: 'olm-group.png',
   }),
   identity({
     name: 'Paramount Pictures', officialName: 'Paramount Pictures Corporation',
@@ -415,7 +416,7 @@ export const STUDIO_IDENTITIES: StudioIdentity[] = [
     aliases: ['Paramount'],
     relations: [rel('mission-impossible', 'production')],
     sources: [W('Paramount_Pictures'), W('Mission:_Impossible_(film_series)')], verified: true, published: true,
-    logo: 'brandfetch-paramount.svg',
+    logo: 'paramount-pictures-current.png',
   }),
   identity({
     name: 'Pierrot', officialName: 'Studio Pierrot Co., Ltd.',
@@ -439,7 +440,7 @@ export const STUDIO_IDENTITIES: StudioIdentity[] = [
       rel('monsters-inc', 'production'), rel('the-incredibles', 'production'),
     ],
     sources: [W('Pixar'), W('Toy_Story')], verified: true, published: true,
-    logo: 'brandfetch-pixar.svg',
+    logo: 'pixar.png',
   }),
   identity({
     name: 'Production I.G', officialName: 'Production I.G., Inc.',
@@ -456,7 +457,6 @@ export const STUDIO_IDENTITIES: StudioIdentity[] = [
     activity: 'Groupe Sony Pictures ; Sony Pictures Animation et Columbia Pictures en sont les studios spécialisés.',
     aliases: ['SPE'], relations: [],
     sources: [W('Sony_Pictures')], verified: true, published: false,
-    logo: 'brandfetch-sony.svg',
   }),
   identity({
     name: 'Sony Pictures Animation', officialName: 'Sony Pictures Animation Inc.',
@@ -548,6 +548,7 @@ export const STUDIO_IDENTITIES: StudioIdentity[] = [
     relations: [rel('frozen', 'production')],
     sources: [W('Walt_Disney_Animation_Studios'), W('Frozen_(2013_film)')],
     verified: true, published: true,
+    logo: 'walt-disney-animation-studios.svg',
   }),
   identity({
     name: 'Walden Media', officialName: 'Walden Media, LLC',
@@ -557,6 +558,7 @@ export const STUDIO_IDENTITIES: StudioIdentity[] = [
     relations: [rel('narnia', 'production')],
     sources: [W('Walden_Media'), W('The_Chronicles_of_Narnia_(film_series)')],
     verified: true, published: true,
+    logo: 'walden-media.svg',
   }),
   identity({
     name: 'Warner Bros.', officialName: 'Warner Bros. Pictures',
