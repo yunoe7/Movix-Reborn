@@ -117,26 +117,38 @@ const SagaFeaturedBanner: React.FC<SagaFeaturedBannerProps> = ({ groups }) => {
 
         <div className="relative mx-auto flex h-[235px] w-full max-w-[500px] items-center justify-center sm:h-[275px] lg:h-[310px]">
           <div className="pointer-events-none absolute inset-8 rounded-full bg-blue-500/15 blur-3xl" />
-          {featured.items.slice(1, 7).map((item, index) => {
-            const offset = index - 2.5;
-            const poster = pickSagaPoster(item, featured.poster_path);
-            return (
-              <div
-                key={item.media_type + '-' + item.id}
-                className="absolute left-1/2 top-1/2 h-[178px] w-[118px] overflow-hidden rounded-xl border border-white/10 bg-black/55 shadow-[0_18px_42px_rgba(0,0,0,.65)] sm:h-[216px] sm:w-[146px]"
-                style={{
-                  transform: 'translate(-50%, -50%) translateX(' + (offset * 31) + 'px) rotate(' + (offset * 5.2) + 'deg) scale(' + (0.78 + (index === 2 || index === 3 ? 0.06 : 0)) + ')',
-                  opacity: 0.38 + index * 0.085,
-                  zIndex: index + 1,
-                }}
-              >
-                {poster && (
-                  <img src={imageUrl(poster, 'w342')} alt="" loading="lazy" className="h-full w-full object-cover" />
-                )}
-                <span className="absolute right-1.5 top-1.5 rounded-full bg-rose-400 px-1.5 py-0.5 text-[9px] font-black text-white">{index + 1}</span>
-              </div>
-            );
-          })}
+          {featuredGroups
+            .filter((group) => group.slug !== featured.slug)
+            .slice(0, 6)
+            .map((group, index) => {
+              const offset = index - 2.5;
+              const poster = pickSagaPoster(
+                group.items.find((item) => item.poster_path),
+                group.poster_path,
+              );
+              const targetIndex = featuredGroups.findIndex((candidate) => candidate.slug === group.slug);
+              return (
+                <button
+                  key={group.slug}
+                  type="button"
+                  onClick={() => setActiveIndex(targetIndex)}
+                  aria-label={t('sagas.openFeatured', { name: group.name, defaultValue: 'Découvrir ' + group.name })}
+                  className="absolute left-1/2 top-1/2 h-[178px] w-[118px] overflow-hidden rounded-xl border border-white/15 bg-black/65 shadow-[0_18px_42px_rgba(0,0,0,.65)] transition-[filter,opacity,border-color] duration-300 hover:border-rose-300/70 hover:brightness-125 focus-visible:z-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300 sm:h-[216px] sm:w-[146px]"
+                  style={{
+                    transform: 'translate(-50%, -50%) translateX(' + (offset * 31) + 'px) rotate(' + (offset * 5.2) + 'deg) scale(' + (0.78 + (index === 2 || index === 3 ? 0.06 : 0)) + ')',
+                    opacity: 0.38 + index * 0.085,
+                    zIndex: index + 1,
+                  }}
+                >
+                  {poster && (
+                    <img src={imageUrl(poster, 'w342')} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  )}
+                  <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/55 to-transparent px-1 pb-2 pt-6 text-center text-[10px] font-extrabold text-white sm:text-xs">
+                    {group.name}
+                  </span>
+                </button>
+              );
+            })}
           <Link
             to={'/sagas/' + featured.slug}
             aria-label={t('sagas.openFeatured', { name: featured.name, defaultValue: 'Ouvrir ' + featured.name })}
