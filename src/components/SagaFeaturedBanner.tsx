@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
 import { getDailySagaRotation, getSagaCounts, pickSagaPoster, type SagaGroup } from '../services/sagaDiscoveryService';
 import { surfaceEnter } from '../utils/motion';
+import './sagas/sagas-premium.css';
 
 const TMDB_IMAGE = 'https://image.tmdb.org/t/p/';
 
@@ -63,7 +64,7 @@ const SagaFeaturedBanner: React.FC<SagaFeaturedBannerProps> = ({ groups }) => {
   return (
     <section
       aria-label={t('sagas.featured', 'Sagas & franchises')}
-      className="full-bleed-media relative isolate min-h-[430px] overflow-hidden bg-[#080e12] sm:min-h-[398px] lg:min-h-[400px]"
+      className="saga-featured-shell relative isolate mx-auto my-8 min-h-[430px] w-[calc(100%-2rem)] max-w-[1680px] overflow-hidden rounded-[24px] border border-white/[0.09] bg-[#080d18] shadow-[0_28px_90px_rgba(0,0,0,.42)] sm:my-10 sm:min-h-[430px] sm:w-[calc(100%-3rem)] sm:rounded-[30px] lg:min-h-[435px]"
     >
       <AnimatePresence initial={false}>
         {featured.backdrop_path && (
@@ -73,33 +74,33 @@ const SagaFeaturedBanner: React.FC<SagaFeaturedBannerProps> = ({ groups }) => {
             alt=""
             aria-hidden="true"
             loading="lazy"
-            initial={{ opacity: 0, scale: 1.035 }}
-            animate={{ opacity: 0.55, scale: 1 }}
-            exit={{ opacity: 0, scale: 1.015 }}
-            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0, scale: 1.09, filter: 'blur(10px)' }}
+            animate={{ opacity: 0.42, scale: 1, filter: 'blur(0px)' }}
+            exit={{ opacity: 0, scale: 1.035, filter: 'blur(6px)' }}
+            transition={{ opacity: { duration: 0.75, ease: 'easeInOut' }, scale: { duration: 1.05, ease: [0.22, 1, 0.36, 1] }, filter: { duration: 0.65 } }}
             className="absolute inset-0 h-full w-full object-cover object-center"
           />
         )}
       </AnimatePresence>
-      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(5,11,13,.98)_0%,rgba(5,11,13,.88)_31%,rgba(5,11,13,.38)_61%,rgba(5,11,13,.50)_100%)]" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_78%_48%,rgba(22,101,255,.32),transparent_35%),radial-gradient(ellipse_at_30%_20%,rgba(225,35,78,.18),transparent_35%)]" />
-      <AnimatePresence mode="wait" initial={false}>
+      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(7,11,18,.98)_0%,rgba(7,11,18,.90)_34%,rgba(7,11,18,.48)_63%,rgba(7,11,18,.58)_100%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_76%_48%,rgba(29,78,216,.30),transparent_36%),radial-gradient(ellipse_at_26%_12%,rgba(225,29,72,.17),transparent_38%),linear-gradient(120deg,rgba(8,12,22,.55),rgba(8,12,22,.08)_55%,rgba(8,12,22,.35))]" />
+      <AnimatePresence mode="sync" initial={false}>
       <motion.div
         key={featured.slug + '-content'}
-        initial={{ opacity: 0, y: 12, scale: 0.995 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: -8, scale: 1.004 }}
-        transition={surfaceEnter}
-        className="relative grid min-h-[430px] items-center gap-2 px-5 py-8 sm:min-h-[398px] sm:px-8 lg:min-h-[400px] lg:grid-cols-[minmax(0,1.1fr)_minmax(360px,.9fr)] lg:px-12"
+        initial={{ opacity: 0, y: 18, scale: 0.985, filter: 'blur(7px)' }}
+        animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+        exit={{ opacity: 0, y: -10, scale: 1.012, filter: 'blur(5px)' }}
+        transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+        className="relative grid min-h-[430px] items-center gap-2 px-6 py-10 sm:min-h-[430px] sm:px-10 lg:min-h-[435px] lg:grid-cols-[minmax(0,1.05fr)_minmax(420px,.95fr)] lg:px-[52px]"
       >
         <div className="relative z-20 max-w-[610px] self-center">
-          <p className="mb-3 text-[10px] font-extrabold uppercase tracking-[0.2em] text-emerald-300 sm:text-[11px]">
+          <p className="mb-3 text-[10px] font-extrabold uppercase tracking-[0.2em] text-rose-300 sm:text-[11px]">
             {t('sagas.eyebrow', 'SAGAS & FRANCHISES')}
           </p>
           <h2 className="text-[30px] font-black leading-[1.06] tracking-tight text-white drop-shadow-lg sm:text-4xl lg:text-[42px]">
             {featured.name}
           </h2>
-          <p className="mt-4 text-sm font-bold text-emerald-300 sm:text-base">
+          <p className="mt-4 text-sm font-bold text-rose-300 sm:text-base">
             {countParts.length ? countParts.join(' · ') : counts.total + ' ' + t('sagas.titles', 'titres')} {t('sagas.inSaga', 'dans la saga')}
           </p>
           <p className="mt-3 max-w-[490px] text-sm leading-6 text-slate-300 sm:text-[15px]">
@@ -116,37 +117,49 @@ const SagaFeaturedBanner: React.FC<SagaFeaturedBannerProps> = ({ groups }) => {
 
         <div className="relative mx-auto flex h-[235px] w-full max-w-[500px] items-center justify-center sm:h-[275px] lg:h-[310px]">
           <div className="pointer-events-none absolute inset-8 rounded-full bg-blue-500/15 blur-3xl" />
-          {featured.items.slice(1, 7).map((item, index) => {
-            const offset = index - 2.5;
-            const poster = pickSagaPoster(item, featured.poster_path);
-            return (
-              <div
-                key={item.media_type + '-' + item.id}
-                className="absolute left-1/2 top-1/2 h-[178px] w-[118px] overflow-hidden rounded-xl border border-white/10 bg-black/55 shadow-[0_18px_42px_rgba(0,0,0,.65)] sm:h-[216px] sm:w-[146px]"
-                style={{
-                  transform: 'translate(-50%, -50%) translateX(' + (offset * 31) + 'px) rotate(' + (offset * 5.2) + 'deg) scale(' + (0.78 + (index === 2 || index === 3 ? 0.06 : 0)) + ')',
-                  opacity: 0.38 + index * 0.085,
-                  zIndex: index + 1,
-                }}
-              >
-                {poster && (
-                  <img src={imageUrl(poster, 'w342')} alt="" loading="lazy" className="h-full w-full object-cover" />
-                )}
-                <span className="absolute right-1.5 top-1.5 rounded-full bg-emerald-400 px-1.5 py-0.5 text-[9px] font-black text-[#06130d]">{index + 1}</span>
-              </div>
-            );
-          })}
+          {featuredGroups
+            .filter((group) => group.slug !== featured.slug)
+            .slice(0, 6)
+            .map((group, index) => {
+              const offset = index - 2.5;
+              const poster = pickSagaPoster(
+                group.items.find((item) => item.poster_path),
+                group.poster_path,
+              );
+              const targetIndex = featuredGroups.findIndex((candidate) => candidate.slug === group.slug);
+              return (
+                <button
+                  key={group.slug}
+                  type="button"
+                  onClick={() => setActiveIndex(targetIndex)}
+                  aria-label={t('sagas.openFeatured', { name: group.name, defaultValue: 'Découvrir ' + group.name })}
+                  className="saga-stack-card absolute left-1/2 top-1/2 h-[178px] w-[118px] overflow-hidden rounded-xl border border-white/15 bg-black/65 shadow-[0_18px_42px_rgba(0,0,0,.65)] transition-[filter,opacity,border-color] duration-300 hover:border-rose-300/70 hover:brightness-125 focus-visible:z-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300 sm:h-[216px] sm:w-[146px]"
+                  style={{
+                    transform: 'translate(-50%, -50%) translateX(' + (offset * 31) + 'px) rotate(' + (offset * 5.2) + 'deg) scale(' + (0.78 + (index === 2 || index === 3 ? 0.06 : 0)) + ')',
+                    opacity: 0.38 + index * 0.085,
+                    zIndex: index + 1,
+                  }}
+                >
+                  {poster && (
+                    <img src={imageUrl(poster, 'w342')} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  )}
+                  <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/55 to-transparent px-1 pb-2 pt-6 text-center text-[10px] font-extrabold text-white sm:text-xs">
+                    {group.name}
+                  </span>
+                </button>
+              );
+            })}
           <Link
             to={'/sagas/' + featured.slug}
             aria-label={t('sagas.openFeatured', { name: featured.name, defaultValue: 'Ouvrir ' + featured.name })}
-            className="absolute left-1/2 top-1/2 z-10 h-[205px] w-[138px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl border border-emerald-300/55 bg-black shadow-[0_24px_60px_rgba(0,0,0,.7)] transition-transform duration-300 hover:scale-[1.025] sm:h-[250px] sm:w-[168px]"
+            className="saga-featured-poster absolute left-1/2 top-1/2 z-10 h-[205px] w-[138px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl border border-rose-300/60 bg-black shadow-[0_24px_60px_rgba(0,0,0,.7)] transition-transform duration-500 hover:scale-[1.025] sm:h-[250px] sm:w-[168px]"
           >
             {featuredPoster ? (
               <img src={imageUrl(featuredPoster, 'w500')} alt={featured.name} loading="lazy" className="h-full w-full object-cover" />
             ) : (
               <div className="flex h-full items-center justify-center bg-gradient-to-br from-emerald-950 to-slate-950 px-3 text-center text-sm font-black text-white">{featured.name}</div>
             )}
-            <span className="absolute right-2 top-2 rounded-full bg-emerald-400 px-2 py-1 text-[10px] font-black text-[#06130d]">{counts.total}</span>
+            <span className="absolute right-2 top-2 rounded-full bg-rose-500 px-2 py-1 text-[10px] font-black text-white">{counts.total}</span>
           </Link>
 
           {featuredGroups.length > 1 && (
@@ -155,7 +168,7 @@ const SagaFeaturedBanner: React.FC<SagaFeaturedBannerProps> = ({ groups }) => {
                 type="button"
                 onClick={() => step(-1)}
                 aria-label={t('sagas.previousFeatured', 'Saga précédente')}
-                className="absolute left-0 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/55 text-white shadow-lg backdrop-blur-md transition hover:scale-105 hover:border-emerald-300/55 hover:bg-black/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 sm:left-1"
+                className="absolute left-0 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/55 text-white shadow-lg backdrop-blur-md transition hover:scale-105 hover:border-rose-300/55 hover:bg-black/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300 sm:left-1"
               >
                 <ChevronLeft className="h-5 w-5" />
               </button>

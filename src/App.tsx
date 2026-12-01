@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useState, useRef, lazy, Suspense } from 'react';
+import { createPortal } from 'react-dom';
 import axios from 'axios';
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigationType, useNavigate } from 'react-router-dom';
 import { Toaster } from './components/ui/sonner';
@@ -2054,7 +2055,7 @@ const AppWithIntro: React.FC = () => {
       {/* Animation de scroll fluide globale (Lenis) */}
       <SmoothScroll />
       {/* Ne pas afficher le Header sur les routes lecteur et Wrapped */}
-      {shouldShowHeader && <Header />}
+      {shouldShowHeader && typeof document !== 'undefined' && createPortal(<Header />, document.body)}
       {/* Les atmosphères historiques restent le repli visuel quand le moteur
           ne publie que la typographie ; elles sont suspendues lorsqu'il fournit
           déjà des décorations graphiques, et sur les routes protégées. */}

@@ -89,3 +89,105 @@
     text-stroke: 2px rgba(239, 68, 68, 0.6);
   }
 }
+
+
+/* Top 10 — expanded editorial card on desktop hover, matching the Nyxora
+   preview: a landscape backdrop replaces the poster and metadata stays below. */
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+  /* Keep the Embla track geometry stable while the active slide grows.
+     The flex width animates, so neighbouring cards glide rather than jump. */
+  .ranking-hover-slide {
+    z-index: 1;
+    contain: none;
+    will-change: width, height;
+    transition:
+      width 380ms cubic-bezier(.22, 1, .36, 1),
+      height 380ms cubic-bezier(.22, 1, .36, 1),
+      z-index 0ms linear 380ms;
+  }
+
+  .ranking-hover-slide:hover,
+  .ranking-hover-slide:focus-within {
+    width: 330px;
+    height: 365px;
+    z-index: 40;
+    transition:
+      width 380ms cubic-bezier(.22, 1, .36, 1),
+      height 380ms cubic-bezier(.22, 1, .36, 1),
+      z-index 0ms;
+  }
+
+  .ranking-hover-card {
+    transform: translateZ(0);
+    transform-origin: left center;
+    transition:
+      border-color 280ms ease,
+      box-shadow 380ms cubic-bezier(.22, 1, .36, 1),
+      background-color 280ms ease;
+  }
+
+  .ranking-hover-slide:hover .ranking-hover-card,
+  .ranking-hover-slide:focus-within .ranking-hover-card {
+    border-color: rgba(255,255,255,.24);
+    box-shadow: 0 22px 56px rgba(0,0,0,.62);
+  }
+
+  .ranking-hover-poster-frame {
+    overflow: hidden;
+    transition: height 380ms cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .ranking-hover-slide:hover .ranking-hover-poster-frame,
+  .ranking-hover-slide:focus-within .ranking-hover-poster-frame {
+    height: 185px;
+    aspect-ratio: auto;
+  }
+
+  .ranking-hover-backdrop {
+    z-index: 2;
+    opacity: 0;
+    transform: scale(1.035);
+    transition:
+      opacity 420ms cubic-bezier(.22, 1, .36, 1),
+      transform 700ms cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .ranking-hover-slide:hover .ranking-hover-backdrop,
+  .ranking-hover-slide:focus-within .ranking-hover-backdrop {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .ranking-hover-slide:hover .ranking-hover-poster-frame > div:not(.ranking-hover-backdrop),
+  .ranking-hover-slide:focus-within .ranking-hover-poster-frame > div:not(.ranking-hover-backdrop) {
+    opacity: 0;
+    transition: opacity 300ms ease;
+  }
+
+  .ranking-hover-card [data-card-details] {
+    min-height: 0;
+    flex: 1;
+    padding: 12px;
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+      opacity 260ms ease,
+      transform 380ms cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .ranking-hover-slide:hover .ranking-hover-card [data-card-details],
+  .ranking-hover-slide:focus-within .ranking-hover-card [data-card-details] {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 90ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ranking-hover-slide,
+  .ranking-hover-card,
+  .ranking-hover-poster-frame,
+  .ranking-hover-backdrop {
+    transition: none !important;
+  }
+}

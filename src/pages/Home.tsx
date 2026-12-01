@@ -1257,33 +1257,6 @@ const Home: React.FC = () => {
               </div>
             )}
 
-            {!streamingPlatformsHidden && (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 }}
-                className="home-section w-full relative z-0 px-4 md:px-8"
-              >
-                <div className="w-full overflow-hidden">
-                  <div className="flex items-center justify-between gap-4 mb-4">
-                    <h2 data-seasonal-typography="sectionTitle" className="catalog-section-title">{t('home.streamingPlatforms')}</h2>
-                  </div>
-                  <StreamingPlatformSelector
-                    platforms={platformsItems}
-                    selectedId={selectedStreamingProvider}
-                    onSelect={setSelectedStreamingProvider}
-                  />
-                  <div className="mt-2">
-                    <InlineStreamingCatalog
-                      key={selectedStreamingProvider}
-                      providerId={selectedStreamingProvider}
-                      providerName={platformsItems.find((platform) => platform.id === selectedStreamingProvider)?.alt || 'Streaming'}
-                    />
-                  </div>
-                </div>
-              </motion.div>
-            )}
-
             <div>
               {/* Section "Reprendre votre lecture" - Section prioritaire (index 0) */}
               {continueWatching.length > 0 && (
@@ -1472,6 +1445,36 @@ const Home: React.FC = () => {
                 </div>
               )}
             </motion.div>
+
+
+            {/* Plateformes de streaming — en bas de l'accueil pour laisser les tendances et recommandations en priorité. */}
+            {!streamingPlatformsHidden && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 }}
+                className="home-section w-full relative z-0 px-4 md:px-8"
+              >
+                <div className="w-full overflow-hidden">
+                  <div className="flex items-center justify-between gap-4 mb-4">
+                    <h2 data-seasonal-typography="sectionTitle" className="catalog-section-title">{t('home.streamingPlatforms')}</h2>
+                  </div>
+                  <StreamingPlatformSelector
+                    platforms={platformsItems}
+                    selectedId={selectedStreamingProvider}
+                    onSelect={setSelectedStreamingProvider}
+                  />
+                  <div className="mt-2">
+                    <InlineStreamingCatalog
+                      key={selectedStreamingProvider}
+                      providerId={selectedStreamingProvider}
+                      providerName={platformsItems.find((platform) => platform.id === selectedStreamingProvider)?.alt || 'Streaming'}
+                    />
+                  </div>
+                </div>
+              </motion.div>
+            )}
+
           </>
         )}
       </motion.div>
