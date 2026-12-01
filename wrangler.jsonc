@@ -3,7 +3,7 @@
   "name": "movix-reborn",
   "compatibility_date": "2026-11-17",
   "build": {
-    "command": "npm run build"
+    "command": "VITE_SITE_URL=https://movix.health npm run build && node scripts/verify-cloudflare-assets.mjs"
   },
   "assets": {
     "directory": "./dist",
