@@ -1,8 +1,10 @@
 /**
  * E2E ciblée « Saga Universe Premium » sur le build Vite réel.
  *
- * Relance :
- *   VITE_TMDB_API_KEY=fixture-key npm run build
+ * Relance (PowerShell) :
+ *   $env:VITE_SITE_URL='https://movix.invalid'
+ *   $env:VITE_TMDB_API_KEY='fixture-key'
+ *   npm run build
  *   node tests/sagasFlow.browser.mjs
  *
  * Prérequis : dist/ à jour, playwright-core + Chrome local.
@@ -137,6 +139,7 @@ const seedStorage = (groups) => {
 };
 
 const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="500" height="750"><rect width="500" height="750" fill="#202028"/><text x="250" y="375" fill="#d1d5db" font-size="42" text-anchor="middle">MOVIX</text></svg>';
+const fixtureLogoRequests = [];
 
 const routeExternal = async (route) => {
   const request = route.request();
@@ -150,6 +153,7 @@ const routeExternal = async (route) => {
     const resource = parts[1];
     const id = Number(parts[2]);
     if (['movie', 'tv'].includes(resource) && /\/images$/.test(url.pathname)) {
+      if (id === 11) fixtureLogoRequests.push({ mediaType: resource, id });
       return route.fulfill({ json: {
         posters: [], backdrops: [],
         logos: id === 11
@@ -242,7 +246,7 @@ const viewports = process.env.SAGAS_E2E_VIEWPORT
   : allViewports;
 
 const report = {
-  command: 'VITE_TMDB_API_KEY=fixture-key npm run build && node tests/sagasFlow.browser.mjs',
+  command: 'PowerShell: set VITE_SITE_URL=https://movix.invalid and VITE_TMDB_API_KEY=fixture-key; npm run build; node tests/sagasFlow.browser.mjs',
   prerequisites: ['dist/ construit avec VITE_SITE_URL et VITE_TMDB_API_KEY', 'playwright-core', 'Chrome local'],
   fixtures: {
     sagaSlugs: sagaGroups.map((group) => group.slug),
@@ -272,6 +276,7 @@ try {
   await waitForPreview();
 
   for (const viewport of viewports) {
+    const logoRequestStart = fixtureLogoRequests.length;
     const context = await browser.newContext({
       viewport: { width: viewport.width, height: viewport.height },
       reducedMotion: viewport.reducedMotion,
@@ -357,6 +362,10 @@ try {
 
     const heroText = await page.getByTestId('saga-hero-progress').innerText();
     assert.match(heroText, /1\/4/, `${viewport.name}: progression initiale`);
+    assert.ok(
+      fixtureLogoRequests.slice(logoRequestStart).some((request) => request.mediaType === 'movie' && request.id === 11),
+      `${viewport.name}: requête logo TMDB attendue ; reconstruire avec VITE_TMDB_API_KEY=fixture-key`,
+    );
     const logoCount = await page.getByTestId('saga-hero-logo').count();
     assert.equal(logoCount, 1, `${viewport.name}: logo TMDB vérifié`);
     assert.match(await page.locator('[data-testid="saga-connections"]').innerText(), /Acteur Fixture/, `${viewport.name}: crédits vérifiés`);

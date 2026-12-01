@@ -48,10 +48,10 @@ Ces tuiles n’affichent volontairement aucune image de remplacement. Les libell
 
 | Identité | Motif |
 | --- | --- |
-| 20th Century Animation | Aucun fichier standalone exact et confirmé n’a été trouvé. Utiliser le logo de 20th Century Studios confondrait deux identités distinctes. |
-| Brandywine Productions | Les recherches de marque n’ont pas fourni de logo fiable correspondant à la société de production Alien ; les résultats Brandfetch proches renvoient à des entités sans rapport. |
-| Columbia Pictures | Un logo officiel existe, mais Sony demande que les demandes d’utilisation soient adressées à son équipe logo. Aucun fichier avec une autorisation d’utilisation appropriée n’était disponible dans le dépôt ; la marque reste donc sans image. Voir le [centre d’aide Sony Pictures](https://www.sonypictures.com/corp/help.html) et la [page de contact presse](https://www.sonypictures.com/corp/presscontact.html). |
-| Twisted Pictures | Aucun logo exact n’a pu être confirmé depuis une source officielle ou Brandfetch ; le logo de Lionsgate n’est pas utilisé comme substitut. |
+| 20th Century Animation | Aucun fichier standalone exact et confirmé n’a été trouvé. Les résultats visuels disponibles incluent des concepts de fans ; utiliser le logo parent 20th Century Studios confondrait deux identités. Voir le [site officiel du studio parent](https://www.20thcenturystudios.com/). |
+| Brandywine Productions | Aucune source officielle du producteur d’Alien ne confirme un fichier de logo utilisable. Le domaine homonyme `brandywine.com` appartient à un gestionnaire d’actifs financiers, et la variante montrée par un annuaire tiers n’a pas de provenance d’usage confirmée. |
+| Columbia Pictures | Sony confirme l’identité du studio et publie des visuels de marque, mais son [centre d’aide officiel](https://www.sonypictures.com/corp/help.html) demande d’adresser les demandes d’utilisation du logo à son équipe logo ; aucune autorisation n’a été obtenue. La marque reste donc sans image. |
+| Twisted Pictures | Le [registre USPTO](https://www.uspto.gov/web/trademarks/tmog/20051206_OG.pdf#page=94) confirme le dessin de marque (barre à clous et fil barbelé) et son titulaire. Le téléchargement de l’image de dossier TSDR exige désormais une clé d’API USPTO ; aucun fichier officiel dont l’usage peut être vérifié n’a pu être récupéré. Le logo de Lionsgate n’est pas utilisé comme substitut. |
 
 ## Validation visuelle
 
@@ -69,12 +69,14 @@ Le build de production a été servi localement avec le jeu de données navigate
 | Contrôle | Résultat |
 | --- | --- |
 | Vérification des 44 identités publiées, chemins et formats | Réussie : 40 ressources assignées existantes, 0 ressource absente, 0 URL distante, 0 wrapper 1×1 restant dans les entrées publiées. |
-| `VITE_SITE_URL=https://movix.invalid npm run build` | Réussi. Avertissements préexistants sur les classes Tailwind ambiguës, l’import CSS dynamique inefficace et les gros chunks. |
+| `VITE_SITE_URL=https://movix.invalid`, `VITE_TMDB_API_KEY=fixture-key`, `npm run build` | Réussi. Avertissements préexistants sur les classes Tailwind ambiguës, l’import CSS dynamique inefficace et les gros chunks. |
 | `npx tsc --noEmit --pretty false` | Réussi. |
-| `npx eslint src/pages/Sagas.tsx src/services/studioIdentity.ts` | Réussi. |
-| `node tests/sagasFlow.browser.mjs` | Échec sur l’assertion de fixture `mobile: logo TMDB vérifié` (attendu 1, observé 0), après la capture catalogue et le parcours de la fiche jusqu’à cette assertion. Cette vérification porte sur le logo TMDB du héros, pas sur les logos Studios ; les contrôles d’images/carrousel ciblés ci-dessus passent. |
+| `npx eslint src/pages/Sagas.tsx src/services/studioIdentity.ts src/services/sagaStudioIdentity.ts tests/sagasFlow.browser.mjs` | Réussi. |
+| `node tests/sagasFlow.browser.mjs` | Réussi : 25 contrôles sur 5 viewports, incluant la présence du logo TMDB du héros, la progression, la chronologie, les connexions et le responsive. |
 
-Le scénario navigateur Sagas peut être relancé avec `node tests/sagasFlow.browser.mjs`. Il démarre Vite Preview et Chrome local ; ses traces et captures sont enregistrées hors dépôt dans `...\studio-card-background\logos-e2e`.
+Le premier échec provenait du build : `src/services/sagaDiscoveryService.ts::fetchSagaLogo` retourne immédiatement `null` si `VITE_TMDB_API_KEY` est vide ; le mock `/images` de l’E2E n’était alors jamais appelé. Le build qui a échoué avait `VITE_SITE_URL`, mais pas la clé fixture. Le test conserve l’assertion `logoCount === 1` et vérifie maintenant aussi qu’une requête `/movie/11/images` a atteint le mock, avec un message indiquant la clé à utiliser si elle manque.
+
+Commande de relance PowerShell : définir `VITE_SITE_URL=https://movix.invalid` et `VITE_TMDB_API_KEY=fixture-key`, puis lancer `npm run build` et `node tests/sagasFlow.browser.mjs`. Le test démarre Vite Preview et Chrome local ; ses traces et captures sont enregistrées hors dépôt dans `...\studio-card-background\logos-e2e-reprise`.
 
 ## Préservation du dépôt
 
@@ -84,8 +86,6 @@ Le checkout source `C:\Users\Administrator\Desktop\Movix-Reborn` est toujours su
 
 ## Prochaines étapes
 
-1. Examiner les quatre logos encore manquants : 20th Century Animation, Brandywine Productions, Columbia Pictures et Twisted Pictures.
-2. Corriger le test Sagas `mobile: logo TMDB vérifié` sans affaiblir ses assertions.
-3. Effectuer une dernière revue du diff.
-4. Relancer les validations.
-5. Préparer une PR vers `main`, uniquement après validation.
+1. Réexaminer les quatre identités sans image si une source officielle ou une autorisation d’usage devient disponible ; d’ici là, laisser leurs tuiles vides.
+2. Garder la clé TMDB fixture lors de tout nouveau build E2E ; le contrôle préliminaire et l’assertion `logoCount === 1` sont tous deux actifs.
+3. La revue finale du diff et les validations sont terminées ; ouvrir une PR vers `main` depuis cette branche.
