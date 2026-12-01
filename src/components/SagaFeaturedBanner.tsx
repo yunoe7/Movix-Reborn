@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
 import { getDailySagaRotation, getSagaCounts, pickSagaPoster, type SagaGroup } from '../services/sagaDiscoveryService';
 import { surfaceEnter } from '../utils/motion';
+import './sagas/sagas-premium.css';
 
 const TMDB_IMAGE = 'https://image.tmdb.org/t/p/';
 
