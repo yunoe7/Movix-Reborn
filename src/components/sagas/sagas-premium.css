@@ -79,3 +79,44 @@
 }
 
 
+
+
+/* Saga-to-saga cinematic transition polish */
+.saga-featured-colorwash {
+  background:
+    radial-gradient(ellipse at 76% 48%, rgba(29,78,216,.30), transparent 36%),
+    radial-gradient(ellipse at 26% 12%, rgba(225,29,72,.17), transparent 38%),
+    linear-gradient(120deg, rgba(8,12,22,.55), rgba(8,12,22,.08) 55%, rgba(8,12,22,.35));
+  transition: background 700ms ease;
+}
+.saga-featured-poster {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  transition:
+    transform 650ms cubic-bezier(.22,1,.36,1),
+    box-shadow 650ms cubic-bezier(.22,1,.36,1),
+    border-color 450ms ease;
+  box-shadow: 0 26px 70px rgba(0,0,0,.72), 0 0 32px rgba(59,130,246,.10);
+}
+.saga-featured-poster:hover {
+  box-shadow: 0 32px 80px rgba(0,0,0,.78), 0 0 38px rgba(244,63,94,.16);
+}
+.saga-stack-card {
+  backface-visibility: hidden;
+  transition:
+    transform 700ms cubic-bezier(.22,1,.36,1),
+    opacity 550ms ease,
+    filter 550ms ease,
+    border-color 350ms ease;
+}
+.saga-featured-shell button:focus-visible,
+.saga-featured-shell a:focus-visible {
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .saga-featured-colorwash,
+  .saga-featured-poster,
+  .saga-stack-card {
+    transition: none !important;
+  }
+}
