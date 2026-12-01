@@ -11,6 +11,7 @@ interface LikeDislikeButtonProps {
   contentType: 'movie' | 'tv' | 'shared-list';
   contentId: string;
   onStatsChange?: (stats: LikeDislikeStats) => void;
+  variant?: 'default' | 'hero';
 }
 
 export interface LikeDislikeStats {
@@ -41,7 +42,7 @@ const getPlacesForValue = (value: number): number[] => {
   return places;
 };
 
-const LikeDislikeButton: React.FC<LikeDislikeButtonProps> = ({ contentType, contentId, onStatsChange }) => {
+const LikeDislikeButton: React.FC<LikeDislikeButtonProps> = ({ contentType, contentId, onStatsChange, variant = 'default' }) => {
   const { currentProfile } = useProfile();
   const { isVerifying: verifying, resetToken: resetTurnstile, getValidToken } = useTurnstile();
   const [likes, setLikes] = useState(0);
@@ -295,7 +296,7 @@ const LikeDislikeButton: React.FC<LikeDislikeButtonProps> = ({ contentType, cont
   }, [dislikes]);
 
   return (
-    <div className="flex flex-col items-start gap-2">
+    <div className={variant === 'hero' ? "detail-hero__vote flex items-center" : "flex flex-col items-start gap-2"}>
       {verifying && (
         <motion.div
           initial={{ opacity: 0, y: -5 }}
@@ -310,23 +311,25 @@ const LikeDislikeButton: React.FC<LikeDislikeButtonProps> = ({ contentType, cont
           On vérifie que vous n'êtes pas un robot...
         </motion.div>
       )}
-      <div className="flex items-center gap-3">
+      <div className={variant === 'hero' ? "flex items-center gap-2" : "flex items-center gap-3"}>
       {/* Like Button */}
       <motion.button
         onClick={() => handleVote('like')}
         disabled={isLoading || verifying}
         data-halloween-frame="orange"
-        className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all duration-300 ${userVote === 'like'
-          ? 'bg-green-500/30 text-green-300 shadow-lg shadow-green-500/20'
-          : 'bg-white/10 text-gray-300 hover:bg-white/20 hover:text-white'
-          } disabled:opacity-50 disabled:cursor-not-allowed`}
+        className={variant === 'hero'
+          ? `detail-hero__vote-button ${userVote === 'like' ? 'is-selected-like' : ''} disabled:opacity-50 disabled:cursor-not-allowed`
+          : `flex items-center gap-2 px-4 py-2 rounded-lg transition-all duration-300 ${userVote === 'like'
+            ? 'bg-green-500/30 text-green-300 shadow-lg shadow-green-500/20'
+            : 'bg-white/10 text-gray-300 hover:bg-white/20 hover:text-white'
+            } disabled:opacity-50 disabled:cursor-not-allowed`}
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
         animate={{
           scale: animatingLike ? [1, 1.2, 1] : 1,
-          backgroundColor: userVote === 'like'
-            ? 'rgba(34, 197, 94, 0.3)'
-            : 'rgba(255, 255, 255, 0.1)',
+          backgroundColor: variant === 'hero'
+            ? (userVote === 'like' ? 'rgba(255, 255, 255, 0.20)' : 'rgba(12, 18, 32, 0.76)')
+            : (userVote === 'like' ? 'rgba(34, 197, 94, 0.3)' : 'rgba(255, 255, 255, 0.1)'),
         }}
         transition={{
           duration: 0.3,
@@ -374,17 +377,19 @@ const LikeDislikeButton: React.FC<LikeDislikeButtonProps> = ({ contentType, cont
         onClick={() => handleVote('dislike')}
         disabled={isLoading || verifying}
         data-halloween-frame="red"
-        className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all duration-300 ${userVote === 'dislike'
-          ? 'bg-red-500/30 text-red-300 shadow-lg shadow-red-500/20'
-          : 'bg-white/10 text-gray-300 hover:bg-white/20 hover:text-white'
-          } disabled:opacity-50 disabled:cursor-not-allowed`}
+        className={variant === 'hero'
+          ? `detail-hero__vote-button ${userVote === 'dislike' ? 'is-selected-dislike' : ''} disabled:opacity-50 disabled:cursor-not-allowed`
+          : `flex items-center gap-2 px-4 py-2 rounded-lg transition-all duration-300 ${userVote === 'dislike'
+            ? 'bg-red-500/30 text-red-300 shadow-lg shadow-red-500/20'
+            : 'bg-white/10 text-gray-300 hover:bg-white/20 hover:text-white'
+            } disabled:opacity-50 disabled:cursor-not-allowed`}
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
         animate={{
           scale: animatingDislike ? [1, 1.2, 1] : 1,
-          backgroundColor: userVote === 'dislike'
-            ? 'rgba(239, 68, 68, 0.3)'
-            : 'rgba(255, 255, 255, 0.1)',
+          backgroundColor: variant === 'hero'
+            ? (userVote === 'dislike' ? 'rgba(255, 255, 255, 0.20)' : 'rgba(12, 18, 32, 0.76)')
+            : (userVote === 'dislike' ? 'rgba(239, 68, 68, 0.3)' : 'rgba(255, 255, 255, 0.1)'),
         }}
         transition={{
           duration: 0.3,

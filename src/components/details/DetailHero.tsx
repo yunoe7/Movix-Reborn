@@ -60,7 +60,8 @@ const DetailHero: React.FC<DetailHeroProps> = ({
   const background = imageUrl || fallbackImageUrl || undefined;
   const hasMeta = Boolean(
     (typeof rating === 'number' && rating > 0) || year || runtime || classification
-    || (seasons && seasons > 0) || (episodes && episodes > 0),
+    || (seasons && seasons > 0) || (episodes && episodes > 0)
+    || (posterUrl && genres.length > 0),
   );
 
   return (
@@ -96,13 +97,33 @@ const DetailHero: React.FC<DetailHeroProps> = ({
       <div className="detail-hero__content">
         {posterUrl && <div className="detail-hero__poster"><CompleteImage src={posterUrl} alt={`${title} — affiche`} fit="cover" ambient={false} loading="eager" fetchPriority="high" className="h-full w-full" imageClassName="h-full w-full object-cover" /></div>}
         <div className="detail-hero__details max-w-2xl">
-          {badges && <div className="mb-4 flex flex-wrap items-center gap-2">{badges}</div>}
+          {!posterUrl && badges && <div className="mb-4 flex flex-wrap items-center gap-2">{badges}</div>}
 
           <h1 className="detail-hero__title mb-4 text-3xl font-black leading-[1.06] tracking-tight text-white drop-shadow-[0_3px_18px_rgba(0,0,0,0.85)] sm:text-4xl md:text-[2.75rem] lg:text-5xl">
             {title}
           </h1>
 
-          {hasMeta && (
+          {posterUrl ? (
+            <div className="detail-hero__meta detail-hero__meta--streaming mb-5 flex flex-wrap items-center gap-2 text-sm font-semibold text-white/90">
+              {typeof rating === 'number' && rating > 0 && (
+                <span className="detail-hero__meta-item detail-hero__rating inline-flex items-center gap-1.5">
+                  <Star className="h-4 w-4 fill-amber-400 text-amber-400" aria-hidden="true" />
+                  {rating.toFixed(1)}/10
+                </span>
+              )}
+              {genres.map((genre) => {
+                const href = typeof genre.id === 'number' ? genreHref?.(genre.id) : undefined;
+                const className = 'detail-hero__genre rounded-full border border-white/20 bg-black/40 px-3 py-1.5 text-xs font-semibold text-white/90 transition-colors hover:bg-white/15';
+                return href ? (
+                  <Link key={genre.id ?? genre.name} to={href} className={className}>{genre.name}</Link>
+                ) : (
+                  <span key={genre.id ?? genre.name} className={className}>{genre.name}</span>
+                );
+              })}
+              {year && <span className="detail-hero__meta-item">{year}</span>}
+              {seasons && seasons > 0 && <span className="detail-hero__meta-item">{seasons} {seasonLabel.toLowerCase()}</span>}
+            </div>
+          ) : hasMeta && (
             <div className="detail-hero__meta mb-5 flex flex-wrap items-center gap-2 text-sm font-semibold text-white/90">
               {typeof rating === 'number' && rating > 0 && (
                 <span className="detail-hero__meta-item detail-hero__rating inline-flex items-center gap-1.5">
@@ -118,7 +139,7 @@ const DetailHero: React.FC<DetailHeroProps> = ({
             </div>
           )}
 
-          {genres.length > 0 && (
+          {!posterUrl && genres.length > 0 && (
             <div className="mb-5 flex flex-wrap gap-2">
               {genres.map((genre) => {
                 const href = typeof genre.id === 'number' ? genreHref?.(genre.id) : undefined;
@@ -138,7 +159,7 @@ const DetailHero: React.FC<DetailHeroProps> = ({
             </p>
           )}
 
-          {note && <div className="mb-4 max-w-xl text-xs leading-relaxed text-white/65">{note}</div>}
+          {!posterUrl && note && <div className="mb-4 max-w-xl text-xs leading-relaxed text-white/65">{note}</div>}
 
           {actions && <div className="detail-hero__actions">{actions}</div>}
         </div>

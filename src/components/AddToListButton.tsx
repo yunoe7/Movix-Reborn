@@ -10,6 +10,7 @@ interface AddToListButtonProps {
   mediaType: 'movie' | 'tv';
   title: string;
   posterPath: string;
+  variant?: 'default' | 'hero';
 }
 
 type PopoverPosition = {
@@ -26,6 +27,7 @@ const AddToListButton: React.FC<AddToListButtonProps> = ({
   mediaType,
   title,
   posterPath,
+  variant = 'default',
 }) => {
   const { t } = useTranslation();
   const [showMenu, setShowMenu] = useState(false);
@@ -101,7 +103,9 @@ const AddToListButton: React.FC<AddToListButtonProps> = ({
           onClick={() => setShowMenu((open) => !open)}
           whileHover={{ y: -1 }}
           whileTap={{ scale: 0.985 }}
-          className="inline-flex min-h-11 min-w-[190px] items-center justify-center gap-2 rounded-lg border border-white/10 bg-[#505050] px-5 py-2.5 text-sm font-semibold text-white shadow-none transition-colors hover:bg-[#5b5b5b]"
+          className={variant === 'hero'
+            ? "inline-flex min-h-12 min-w-[176px] items-center justify-center gap-2 rounded-full border border-white/20 bg-[#101522]/75 px-5 py-2.5 text-sm font-semibold text-white shadow-none backdrop-blur-md transition-colors hover:border-white/35 hover:bg-white/10"
+            : "inline-flex min-h-11 min-w-[190px] items-center justify-center gap-2 rounded-lg border border-white/10 bg-[#505050] px-5 py-2.5 text-sm font-semibold text-white shadow-none transition-colors hover:bg-[#5b5b5b]"}
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           {t('lists.addToList')}

@@ -407,11 +407,11 @@
 /* Poster-led streaming layout shared by movies, series and anime.
    Keep the existing detail sections and actions; only change the hero composition. */
 .detail-hero.detail-hero--with-poster {
-  min-height: 32rem;
+  min-height: 36rem;
   height: auto;
   align-items: flex-start;
-  padding-top: 8.5rem;
-  padding-bottom: 3rem;
+  padding-top: 8.75rem;
+  padding-bottom: 5.5rem;
 }
 
 .detail-hero--with-poster .detail-hero__gradient {
@@ -446,21 +446,100 @@
 }
 
 .detail-hero--with-poster .detail-hero__title {
-  margin-bottom: .85rem;
+  margin: 0 0 1rem;
+  font-size: clamp(2.05rem, 2.8vw, 2.72rem);
+  line-height: 1.06;
 }
 
 .detail-hero--with-poster .detail-hero__meta {
-  margin-bottom: .85rem;
+  margin-bottom: 1.15rem;
+  gap: .5rem;
+}
+.detail-hero--with-poster .detail-hero__meta-item,
+.detail-hero--with-poster .detail-hero__genre {
+  min-height: 2rem;
+  border-color: rgba(255, 255, 255, .13);
+  border-radius: 999px;
+  background: rgba(16, 21, 34, .78);
+  padding: .38rem .72rem;
+  color: rgba(255, 255, 255, .9);
+  font-size: .75rem;
+  font-weight: 650;
+  box-shadow: none;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.detail-hero--with-poster .detail-hero__rating {
+  border-color: rgba(245, 190, 80, .35);
+  background: rgba(65, 48, 18, .72);
+  color: #ffe4a3;
 }
 
 .detail-hero--with-poster .detail-hero__synopsis {
   max-width: 44rem;
+  margin-bottom: 1.2rem;
+  font-size: .95rem;
+  line-height: 1.62;
   -webkit-line-clamp: 4;
+}
+.detail-hero--with-poster .detail-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .65rem;
+}
+.detail-hero__watch-buttons {
+  display: flex;
+  width: auto;
+  max-width: 100%;
+  margin: 0;
+  flex-direction: row;
+  align-items: center;
+}
+.detail-hero__watch-button-row {
+  display: flex;
+  max-width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .65rem;
+}
+.detail-hero__vote {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+.detail-hero__vote-button {
+  display: inline-flex;
+  min-width: 4.25rem;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 999px;
+  background: rgba(12,18,32,.76);
+  padding: 0 .9rem;
+  color: rgba(255,255,255,.88);
+  box-shadow: none;
+  transition: border-color 160ms ease, color 160ms ease;
+}
+.detail-hero__vote-button:hover {
+  border-color: rgba(255,255,255,.3);
+  color: #fff;
+}
+.detail-hero__vote-button.is-selected-like,
+.detail-hero__vote-button.is-selected-dislike {
+  border-color: rgba(255,255,255,.3);
+  color: #fff;
+}
+.detail-hero__play-button { min-height: 3rem; }
+.detail-hero--with-poster .detail-hero__back {
+  box-shadow: 0 8px 26px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.08);
 }
 
 .detail-hero--with-poster .detail-hero__back {
-  top: 6.25rem;
-  left: 1.25rem;
+  top: 6.5rem;
+  left: clamp(1.25rem, 2.9vw, 3.5rem);
 }
 
 .detail-hero--with-poster .detail-hero__actions {
@@ -520,5 +599,16 @@
 
   .detail-hero--with-poster .detail-hero__back {
     top: 5.5rem;
+    left: 1.25rem;
+  }
+  .detail-hero--with-poster .detail-hero__title {
+    font-size: 1.65rem;
+  }
+  .detail-hero__watch-buttons,
+  .detail-hero__watch-button-row {
+    width: 100%;
+  }
+  .detail-hero__vote {
+    width: auto;
   }
 }

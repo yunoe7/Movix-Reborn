@@ -599,18 +599,18 @@ const MovieDetails = (): JSX.Element => {
     };
 
     return (
-      <div className="mt-5 flex w-full max-w-full flex-col gap-3 bg-transparent p-0">
-        <div className="flex w-fit max-w-full flex-wrap items-center gap-2.5">
+      <div className="detail-hero__watch-buttons">
+        <div className="detail-hero__watch-button-row">
           <motion.button
             whileHover={{ y: -2, scale: 1.015 }}
             whileTap={{ scale: 0.985 }}
             transition={{ type: "spring", stiffness: 400, damping: 17 }}
             onClick={handleWatchClick}
-            className="group relative inline-flex min-h-11 min-w-[138px] flex-row items-center justify-center gap-2.5 overflow-hidden rounded-lg border border-white bg-white px-5 py-2.5 text-sm font-bold text-[#151515] shadow-[0_8px_22px_rgba(0,0,0,0.22)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/90"
+            className="detail-hero__play-button group relative inline-flex min-h-12 min-w-[190px] flex-row items-center justify-center gap-2.5 overflow-hidden rounded-full border border-rose-300/30 bg-[#e84755] px-5 py-2.5 text-sm font-bold text-white shadow-[0_8px_22px_rgba(0,0,0,0.24)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#f05260]"
           >
             {hasProgress ? (
               <>
-                <img src="/icons/play-button-icon.png" alt="" aria-hidden="true" className="h-5 w-5 flex-shrink-0 object-contain transition-transform duration-300 group-hover:scale-110" />
+                <span className="inline-flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-black/90"><img src="/icons/play-button-icon.png" alt="" aria-hidden="true" className="h-4 w-4 object-contain brightness-0 invert transition-transform duration-300 group-hover:scale-110" /></span>
                 <div className="flex min-w-0 flex-col items-start text-left">
                   <span>{t('details.continueBtn')}</span>
                   <span className="mt-1 rounded-md bg-black/[0.07] px-2 py-0.5 text-[11px] font-semibold text-black/75">
@@ -620,7 +620,7 @@ const MovieDetails = (): JSX.Element => {
               </>
             ) : serverResume ? (
               <>
-                <img src="/icons/play-button-icon.png" alt="" aria-hidden="true" className="h-5 w-5 flex-shrink-0 object-contain" />
+                <span className="inline-flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-black/90"><img src="/icons/play-button-icon.png" alt="" aria-hidden="true" className="h-4 w-4 object-contain brightness-0 invert transition-transform duration-300 group-hover:scale-110" /></span>
                 <div className="flex min-w-0 flex-col items-start text-left">
                   {/* Estimé seul : le lecteur repartira du début, donc « Regarder ». */}
                   <span>{serverResume.estimated ? t('details.watchBtn') : t('details.continueBtn')}</span>
@@ -633,16 +633,23 @@ const MovieDetails = (): JSX.Element => {
               </>
             ) : (
               <>
-                <img src="/icons/play-button-icon.png" alt="" aria-hidden="true" className="h-5 w-5 flex-shrink-0 object-contain" />
+                <span className="inline-flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-black/90"><img src="/icons/play-button-icon.png" alt="" aria-hidden="true" className="h-4 w-4 object-contain brightness-0 invert transition-transform duration-300 group-hover:scale-110" /></span>
                 <span className="text-left">{t('details.watchBtn')}</span>
               </>
             )}
           </motion.button>
+          <LikeDislikeButton
+            variant="hero"
+            contentType="movie"
+            contentId={id || ''}
+            onStatsChange={setMovixVoteStats}
+          />
           <AddToListButton
             mediaId={Number(id)}
             mediaType="movie"
             title={movie?.title || ''}
             posterPath={movie?.poster_path || ''}
+            variant="hero"
           />
           {(!ENABLE_VIP_DOWNLOAD_CHECK || readLocalStorage('is_vip') === 'true') && (
             <motion.button
@@ -650,7 +657,7 @@ const MovieDetails = (): JSX.Element => {
               whileTap={{ scale: 0.985 }}
               transition={{ type: "spring", stiffness: 400, damping: 17 }}
               onClick={() => navigate(buildWatchMoviePath(encodeId(id)))}
-              className="inline-flex min-h-11 min-w-[138px] flex-row items-center justify-center gap-2.5 rounded-lg border border-white/15 bg-white/[0.19] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_8px_22px_rgba(0,0,0,0.18)] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/[0.27]"
+              className="inline-flex min-h-12 min-w-[138px] flex-row items-center justify-center gap-2.5 rounded-full border border-white/20 bg-[#101522]/75 px-5 py-2.5 text-sm font-semibold text-white shadow-none backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-white/35 hover:bg-white/10"
             >
               <Download className="h-5 w-5 flex-shrink-0 text-white" />
               <span className="text-left">{t('details.downloadBtn')}</span>
@@ -1198,13 +1205,6 @@ const MovieDetails = (): JSX.Element => {
           />
 
         <div className="detail-content-shell mx-auto w-full max-w-[1720px] px-0 sm:px-2">
-          <div className="detail-section flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
-            <LikeDislikeButton
-              contentType="movie"
-              contentId={id || ''}
-              onStatsChange={setMovixVoteStats}
-            />
-          </div>
           <DetailCastRail
             items={cast}
             imageUrl={(posterPath, width) => getTmdbImageUrl(posterPath, {
