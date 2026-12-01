@@ -84,13 +84,13 @@ const SagaFeaturedBanner: React.FC<SagaFeaturedBannerProps> = ({ groups }) => {
       </AnimatePresence>
       <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(7,11,18,.98)_0%,rgba(7,11,18,.90)_34%,rgba(7,11,18,.48)_63%,rgba(7,11,18,.58)_100%)]" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_76%_48%,rgba(29,78,216,.30),transparent_36%),radial-gradient(ellipse_at_26%_12%,rgba(225,29,72,.17),transparent_38%),linear-gradient(120deg,rgba(8,12,22,.55),rgba(8,12,22,.08)_55%,rgba(8,12,22,.35))]" />
-      <AnimatePresence mode="sync" initial={false}>
+      <AnimatePresence mode="wait" initial={false}>
       <motion.div
         key={featured.slug + '-content'}
-        initial={{ opacity: 0, y: 18, scale: 0.985, filter: 'blur(7px)' }}
-        animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-        exit={{ opacity: 0, y: -10, scale: 1.012, filter: 'blur(5px)' }}
-        transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -6 }}
+        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
         className="relative grid min-h-[430px] items-center gap-2 px-6 py-10 sm:min-h-[430px] sm:px-10 lg:min-h-[435px] lg:grid-cols-[minmax(0,1.05fr)_minmax(420px,.95fr)] lg:px-[52px]"
       >
         <div className="relative z-20 max-w-[610px] self-center">
