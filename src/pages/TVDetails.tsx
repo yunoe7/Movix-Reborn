@@ -26,7 +26,6 @@ import { getTmdbLanguage } from '../i18n';
 import i18n from '../i18n';
 import { useProfile } from '../context/ProfileContext';
 import DetailHero from '../components/details/DetailHero';
-import DetailSectionNav from '../components/details/DetailSectionNav';
 import DetailCastRail from '../components/details/DetailCastRail';
 import DetailRecommendations from '../components/details/DetailRecommendations';
 import DetailComments from '../components/details/DetailComments';
@@ -2494,14 +2493,6 @@ const TVDetails: React.FC = () => {
             actions={<WatchButtons />}
           />
 
-          <DetailSectionNav items={[
-            { id: 'detail-videos', label: t('details.bandeAnnonce') },
-            { id: 'detail-episodes', label: t('details.episodes', 'Épisodes') },
-            { id: 'detail-cast', label: t('details.castAndCrew', 'Casting & Production') },
-            { id: 'detail-similar', label: t('details.similarSeries', 'Contenu similaire') },
-            { id: 'detail-comments', label: t('details.comments', 'Commentaires') },
-          ]} />
-
 
         <div className="detail-content-shell mx-auto w-full max-w-[1720px] px-0 sm:px-2">
           <div className="detail-section flex flex-wrap items-center gap-3 border-b border-white/[0.08] pb-4">
@@ -2517,9 +2508,8 @@ const TVDetails: React.FC = () => {
 
                   {/* Saisons et épisodes : choix direct dans l'en-tête, sans galerie de posters. */}
                   <motion.div
-                    id="detail-episodes"
                     ref={seasonsSectionRef}
-                    className="seasons-section mb-7 w-full border-0 bg-transparent p-0 shadow-none scroll-mt-24"
+                    className="seasons-section mb-7 w-full border-0 bg-transparent p-0 shadow-none"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ delay: 0.25 }}
@@ -2551,19 +2541,7 @@ const TVDetails: React.FC = () => {
                 </AnimatePresence>
                 </motion.div>
           </div>
-          <section id="detail-videos" className="detail-content-shell detail-trailer-section mx-auto w-full max-w-[1720px] px-0 sm:px-2 scroll-mt-24">
-            <div className="detail-trailer-card">
-              <div>
-                <p className="detail-trailer-card__eyebrow">{t('details.bandeAnnonce')}</p>
-                <h2>{tvShow.name}</h2>
-                <p>{t('details.trailerDescription', 'Découvrez la bande-annonce officielle.')}</p>
-              </div>
-              <button type="button" onClick={() => setShowTrailerPopup(true)} disabled={!trailerVideo} className="detail-trailer-card__button">
-                {trailerVideo ? t('details.watchTrailer', 'Voir la bande-annonce') : t('details.noTrailerAvailable')}
-              </button>
-            </div>
-          </section>
-          <section id="detail-cast" className="scroll-mt-24"><DetailCastRail
+          <DetailCastRail
             items={cast}
             imageUrl={(posterPath, width) => getTmdbImageUrl(posterPath, {
               kind: 'profile',
@@ -2571,7 +2549,7 @@ const TVDetails: React.FC = () => {
               width,
               role: 'card',
             })}
-          /></section>
+          />
         </div>
       </motion.div>
       </motion.div>
@@ -2622,7 +2600,7 @@ const TVDetails: React.FC = () => {
         </AnimatePresence>
       )}
 
-      <section id="detail-similar" className="scroll-mt-24"><DetailRecommendations
+      <DetailRecommendations
         items={recommendations.map((show) => ({
           id: Number(show.id),
           title: show.name,
@@ -2636,9 +2614,9 @@ const TVDetails: React.FC = () => {
         })) as Media[]}
         mediaType="tv-similar"
         loading={loadingSimilar}
-      /></section>
+      />
 
-      <section id="detail-comments" className="scroll-mt-24"><DetailComments contentType="tv" contentId={id!} anchorRef={commentsRef} /></section>
+      <DetailComments contentType="tv" contentId={id!} anchorRef={commentsRef} />
 
       {showSimilarModal && (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
