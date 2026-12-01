@@ -26,6 +26,7 @@ export type DetailHeroProps = {
   imageUrl?: string | null;
   imagePosition?: string;
   fallbackImageUrl?: string | null;
+  posterUrl?: string | null;
   badges?: ReactNode;
   actions?: ReactNode;
   note?: ReactNode;
@@ -48,6 +49,7 @@ const DetailHero: React.FC<DetailHeroProps> = ({
   imageUrl,
   imagePosition = 'center 30%',
   fallbackImageUrl,
+  posterUrl,
   badges,
   actions,
   note,
@@ -64,7 +66,7 @@ const DetailHero: React.FC<DetailHeroProps> = ({
   return (
     <section
       aria-label={title}
-      className="detail-hero full-bleed-media -mt-6 mb-0 px-5 pb-10 pt-28 sm:px-8 sm:pb-12 md:px-10 md:pb-14 md:pt-32 lg:px-16"
+      className={`detail-hero full-bleed-media -mt-6 mb-0 px-5 pb-10 pt-28 sm:px-8 sm:pb-12 md:px-10 md:pb-14 md:pt-32 lg:px-16 ${posterUrl ? "detail-hero--with-poster" : ""}`}
     >
       <button
         type="button"
@@ -91,7 +93,8 @@ const DetailHero: React.FC<DetailHeroProps> = ({
       <div className="detail-hero__gradient" aria-hidden="true" />
 
       <div className="detail-hero__content">
-        <div className="max-w-2xl">
+        {posterUrl && <div className="detail-hero__poster"><CompleteImage src={posterUrl} alt={`${title} — affiche`} fit="cover" ambient={false} loading="eager" className="h-full w-full" imageClassName="h-full w-full object-cover" /></div>}
+        <div className="detail-hero__details max-w-2xl">
           {badges && <div className="mb-4 flex flex-wrap items-center gap-2">{badges}</div>}
 
           <h1 className="detail-hero__title mb-4 text-3xl font-black leading-[1.06] tracking-tight text-white drop-shadow-[0_3px_18px_rgba(0,0,0,0.85)] sm:text-4xl md:text-[2.75rem] lg:text-5xl">
