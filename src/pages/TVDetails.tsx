@@ -390,6 +390,8 @@ const TVDetails: React.FC = () => {
   const [episodeSearch, setEpisodeSearch] = useState('');
   const [episodeSortDescending, setEpisodeSortDescending] = useState(false);
   const [episodeView, setEpisodeView] = useState<'list' | 'grid'>('grid');
+  const [antiSpoilers, setAntiSpoilers] = useState(() => { try { return localStorage.getItem('movix_episode_anti_spoilers') === 'true'; } catch { return false; } });
+  useEffect(() => { try { localStorage.setItem('movix_episode_anti_spoilers', String(antiSpoilers)); } catch { /* ignore */ } }, [antiSpoilers]);
   const [seasonPickerOpen, setSeasonPickerOpen] = useState(false);
   const seasonPickerMenuRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
@@ -1758,6 +1760,10 @@ const TVDetails: React.FC = () => {
               </p>
             </div>
             <div className="flex w-full flex-wrap items-center justify-start gap-2 sm:w-auto sm:justify-end">
+              <button type="button" aria-pressed={antiSpoilers} onClick={() => setAntiSpoilers((value) => !value)} className={antiSpoilers ? "inline-flex min-h-9 items-center gap-2 rounded-full border border-red-400/30 bg-red-500 px-3.5 text-xs font-semibold text-white" : "inline-flex min-h-9 items-center gap-2 rounded-full border border-white/[0.09] bg-white/[0.045] px-3.5 text-xs font-semibold text-white/65 hover:bg-white/[0.09] hover:text-white"}>
+                <span aria-hidden="true">{antiSpoilers ? "◉̸" : "◉"}</span>
+                {antiSpoilers ? t("details.antiSpoilerActive", "Anti-spoil activé") : t("details.enableAntiSpoiler", "Activer anti-spoil")}
+              </button>
               {episodeListOptions.length > 0 && id && (
                 <div
                   className="flex items-center rounded-full bg-white/[0.07] p-0.5"
@@ -2025,7 +2031,7 @@ const TVDetails: React.FC = () => {
                                   alt={episodeLabel}
                                   fit="cover"
                                   ambient={false}
-                                  className="absolute inset-0 transition-transform duration-500 group-hover:scale-[1.035]"
+                                  className={`absolute inset-0 transition-[transform,filter] duration-500 group-hover:scale-[1.035] ${antiSpoilers ? "blur-xl scale-110" : ""}`}
                                   onError={() => {
                                     if (!hasFailed) {
                                       setFailedImages(prev => ({ ...prev, [imageKey]: true }));
@@ -2034,20 +2040,21 @@ const TVDetails: React.FC = () => {
                                 />
                               );
                             })()}
-                            {Number(ep.vote_average) > 0 && (
+                            {antiSpoilers && episodeView === 'grid' && <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-black/25 text-white"><span className="text-xl" aria-hidden="true">◉̸</span><span className="text-xs font-semibold">{t('details.antiSpoilerActive', 'Anti-spoil actif')}</span></div>}
+                            {!antiSpoilers && Number(ep.vote_average) > 0 && (
                               <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full border border-white/10 bg-black/75 px-2 py-1 text-[10px] font-semibold text-white shadow-sm backdrop-blur-sm">
                                 <Star className="h-3 w-3 fill-amber-400 text-amber-400" aria-hidden="true" />
                                 {Number(ep.vote_average).toFixed(1)}
                               </span>
                             )}
-                            {airing.kind !== 'unconfirmed' && (
+                            {!antiSpoilers && airing.kind !== 'unconfirmed' && (
                               <div className={`absolute left-2 top-2 max-w-[calc(100%-1rem)] rounded-full border px-2.5 py-1 text-[10px] font-semibold shadow-sm backdrop-blur-md sm:left-3 sm:top-3 sm:text-[11px] ${airing.kind === 'aired' ? 'border-emerald-300/20 bg-emerald-500/90 text-emerald-950' : 'border-amber-200/20 bg-amber-400/90 text-amber-950'}`}>
                                 {t(`details.airing.${airing.kind}`)}
                               </div>
                             )}
 
                             {/* État de visionnage : vu, en cours ou à découvrir. */}
-                            {isFullyWatched ? (
+                            {!antiSpoilers && (isFullyWatched ? (
                               <span className="absolute right-2 top-2 inline-flex max-w-[calc(100%-5rem)] items-center gap-1 rounded-full border border-emerald-300/20 bg-emerald-400/95 px-2.5 py-1 text-[10px] font-semibold text-emerald-950 shadow-lg backdrop-blur-md sm:right-3 sm:top-3 sm:text-[11px]">
                                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
                                 {t('details.alreadyWatched')}
@@ -2061,14 +2068,14 @@ const TVDetails: React.FC = () => {
                               <span className="absolute right-2 top-2 inline-flex max-w-[calc(100%-5rem)] items-center rounded-full border border-white/10 bg-black/65 px-2.5 py-1 text-[10px] font-semibold text-white/80 shadow-lg backdrop-blur-md sm:right-3 sm:top-3 sm:text-[11px]">
                                 {t('details.toWatch', 'À voir')}
                               </span>
-                            ) : null}
-                            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100">
+                            ) : null)}
+                            {!antiSpoilers && <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100">
                               <div className="absolute inset-0 flex items-center justify-center">
                                 <div className="rounded-full border border-white/20 bg-red-600/95 p-3 shadow-[0_8px_24px_rgba(0,0,0,0.35)] scale-0 transition-transform duration-300 group-hover:scale-100 group-focus-within:scale-100">
                                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-play h-6 w-6 text-white"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
                                 </div>
                               </div>
-                            </div>
+                            </div>}
 
                             {/* Add progress bar */}
                             {displayProgress > 0 && (
