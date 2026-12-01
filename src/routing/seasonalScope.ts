@@ -32,8 +32,9 @@ export const SEASONAL_DECOR_SCOPES: Readonly<Record<string, SeasonalDecorScope>>
   '/tv-shows': 'full',
   '/provider/:providerId': 'full',
   '/provider/:providerId/:type/:genreId?': 'full',
-  '/movie/:id': 'full',
-  '/tv/:id': 'full',
+  // Les fiches de médias restent cinématiques et neutres : aucun décor saisonnier.
+  '/movie/:id': 'suppress',
+  '/tv/:id': 'suppress',
   '/person/:id': 'full',
   '/genre/:mediaType/:genreId': 'full',
   '/search': 'full',
