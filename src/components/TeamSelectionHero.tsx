@@ -103,9 +103,9 @@ const TeamSelectionHero: React.FC<Props> = ({ selection, mediaTitle, overview, l
               setPhase('unavailable');
             }}
             title={t('home.trailerFrameTitle', { title })}
-            src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoKey)}?autoplay=1&mute=1&playsinline=1&controls=0&rel=0&modestbranding=1&loop=1&playlist=${encodeURIComponent(videoKey)}`}
+            src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoKey)}?autoplay=1&mute=1&playsinline=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&cc_load_policy=0&rel=0&modestbranding=1&loop=1&playlist=${encodeURIComponent(videoKey)}`}
             className="absolute inset-0 z-[1] h-full w-full pointer-events-none"
-            allow="autoplay; encrypted-media; picture-in-picture"
+            allow="autoplay; encrypted-media"
             referrerPolicy="strict-origin-when-cross-origin"
           />
         )}
