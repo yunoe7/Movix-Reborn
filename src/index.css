@@ -2527,3 +2527,26 @@ html.tv-mode :focus {
   border-radius: 999px;
 }
 .wp-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.24); }
+
+
+/* MOVIX — fond sobre : désactive les décors d'arrière-plan globaux.
+   Les visuels des films, héros et cartes restent inchangés. */
+html,
+body,
+#root {
+  background-color: #000 !important;
+}
+
+.sg-root,
+[data-seasonal-graphics-layer],
+canvas[data-decorative-animation],
+[data-square-bg] > canvas,
+[data-square-bg] > .square-bg-halo,
+[data-square-bg] > div.absolute.inset-0 {
+  display: none !important;
+}
+
+[data-square-bg] {
+  background: #000 !important;
+  background-image: none !important;
+}
