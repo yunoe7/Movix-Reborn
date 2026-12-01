@@ -1704,7 +1704,7 @@ const TVDetails: React.FC = () => {
     return (
       <>
         {(
-          <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-white/[0.08] bg-gradient-to-br from-[#19191c] via-[#111113] to-[#0b0b0d] p-3 shadow-[0_12px_36px_rgba(0,0,0,0.22)] sm:flex-row sm:items-center sm:justify-between sm:p-4">
+          <div className="mb-6 flex flex-col gap-3 border-0 bg-transparent p-0 shadow-none sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
               <div ref={seasonPickerMenuRef} className="relative inline-flex" onBlur={(event) => {
                 if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setSeasonPickerOpen(false);
@@ -1720,7 +1720,7 @@ const TVDetails: React.FC = () => {
                   onKeyDown={(event) => {
                     if (event.key === 'Escape') setSeasonPickerOpen(false);
                   }}
-                  className="group inline-flex min-h-11 items-center gap-3 rounded-xl border border-white/[0.09] bg-white/[0.045] px-3 py-2 text-left text-lg font-bold tracking-tight text-white shadow-inner transition-colors hover:border-white/20 hover:bg-white/[0.075] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/60 sm:text-xl"
+                  className="group inline-flex min-h-10 items-center gap-2.5 rounded-full border border-white/[0.10] bg-[#101522]/80 px-4 py-2 text-left text-sm font-semibold tracking-tight text-white/90 transition-colors hover:border-white/20 hover:bg-[#151d2d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/60 sm:text-sm"
                 >
                   <span>{t('details.season')} {selectedSeason ?? 1}</span>
                   <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/10 bg-black/25">
@@ -1754,13 +1754,13 @@ const TVDetails: React.FC = () => {
                   </div>
                 )}
               </div>
-              <p className="mt-1 inline-flex items-center gap-2 pl-1 text-xs font-medium text-white/45">
+              <p className="mt-0 inline-flex items-center gap-2 pl-1 text-xs font-medium text-white/45">
                 <span className="h-1.5 w-1.5 rounded-full bg-red-500" aria-hidden="true" />
                 {nonEmptyEpisodes.length} {t('details.episodes').toLocaleLowerCase()}
               </p>
             </div>
             <div className="flex w-full flex-wrap items-center justify-start gap-2 sm:w-auto sm:justify-end">
-              <button type="button" aria-pressed={antiSpoilers} onClick={() => setAntiSpoilers((value) => !value)} className={antiSpoilers ? "inline-flex min-h-9 items-center gap-2 rounded-full border border-red-400/30 bg-red-500 px-3.5 text-xs font-semibold text-white" : "inline-flex min-h-9 items-center gap-2 rounded-full border border-white/[0.09] bg-white/[0.045] px-3.5 text-xs font-semibold text-white/65 hover:bg-white/[0.09] hover:text-white"}>
+              <button type="button" aria-pressed={antiSpoilers} onClick={() => setAntiSpoilers((value) => !value)} className={antiSpoilers ? "inline-flex min-h-9 items-center gap-2 rounded-full border border-red-400/30 bg-red-500 px-3.5 text-xs font-semibold text-white" : "inline-flex min-h-9 items-center gap-2 rounded-full border border-white/[0.10] bg-[#101522]/70 px-3.5 text-xs font-semibold text-white/70 hover:border-white/20 hover:bg-[#151d2d] hover:text-white"}>
                 <span aria-hidden="true">{antiSpoilers ? "◉̸" : "◉"}</span>
                 {antiSpoilers ? t("details.antiSpoilerActive", "Anti-spoil activé") : t("details.enableAntiSpoiler", "Activer anti-spoil")}
               </button>
