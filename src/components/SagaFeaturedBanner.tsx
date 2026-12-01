@@ -74,23 +74,23 @@ const SagaFeaturedBanner: React.FC<SagaFeaturedBannerProps> = ({ groups }) => {
             alt=""
             aria-hidden="true"
             loading="lazy"
-            initial={{ opacity: 0, scale: 1.035 }}
-            animate={{ opacity: 0.34, scale: 1 }}
-            exit={{ opacity: 0, scale: 1.015 }}
-            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0, scale: 1.09, filter: 'blur(10px)' }}
+            animate={{ opacity: 0.42, scale: 1, filter: 'blur(0px)' }}
+            exit={{ opacity: 0, scale: 1.035, filter: 'blur(6px)' }}
+            transition={{ opacity: { duration: 0.75, ease: 'easeInOut' }, scale: { duration: 1.05, ease: [0.22, 1, 0.36, 1] }, filter: { duration: 0.65 } }}
             className="absolute inset-0 h-full w-full object-cover object-center"
           />
         )}
       </AnimatePresence>
       <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(7,11,18,.98)_0%,rgba(7,11,18,.90)_34%,rgba(7,11,18,.48)_63%,rgba(7,11,18,.58)_100%)]" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_76%_48%,rgba(29,78,216,.30),transparent_36%),radial-gradient(ellipse_at_26%_12%,rgba(225,29,72,.17),transparent_38%),linear-gradient(120deg,rgba(8,12,22,.55),rgba(8,12,22,.08)_55%,rgba(8,12,22,.35))]" />
-      <AnimatePresence mode="wait" initial={false}>
+      <AnimatePresence mode="sync" initial={false}>
       <motion.div
         key={featured.slug + '-content'}
-        initial={{ opacity: 0, y: 12, scale: 0.995 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: -8, scale: 1.004 }}
-        transition={surfaceEnter}
+        initial={{ opacity: 0, y: 18, scale: 0.985, filter: 'blur(7px)' }}
+        animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+        exit={{ opacity: 0, y: -10, scale: 1.012, filter: 'blur(5px)' }}
+        transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
         className="relative grid min-h-[430px] items-center gap-2 px-6 py-10 sm:min-h-[430px] sm:px-10 lg:min-h-[435px] lg:grid-cols-[minmax(0,1.05fr)_minmax(420px,.95fr)] lg:px-[52px]"
       >
         <div className="relative z-20 max-w-[610px] self-center">
@@ -133,7 +133,7 @@ const SagaFeaturedBanner: React.FC<SagaFeaturedBannerProps> = ({ groups }) => {
                   type="button"
                   onClick={() => setActiveIndex(targetIndex)}
                   aria-label={t('sagas.openFeatured', { name: group.name, defaultValue: 'Découvrir ' + group.name })}
-                  className="absolute left-1/2 top-1/2 h-[178px] w-[118px] overflow-hidden rounded-xl border border-white/15 bg-black/65 shadow-[0_18px_42px_rgba(0,0,0,.65)] transition-[filter,opacity,border-color] duration-300 hover:border-rose-300/70 hover:brightness-125 focus-visible:z-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300 sm:h-[216px] sm:w-[146px]"
+                  className="saga-stack-card absolute left-1/2 top-1/2 h-[178px] w-[118px] overflow-hidden rounded-xl border border-white/15 bg-black/65 shadow-[0_18px_42px_rgba(0,0,0,.65)] transition-[filter,opacity,border-color] duration-300 hover:border-rose-300/70 hover:brightness-125 focus-visible:z-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300 sm:h-[216px] sm:w-[146px]"
                   style={{
                     transform: 'translate(-50%, -50%) translateX(' + (offset * 31) + 'px) rotate(' + (offset * 5.2) + 'deg) scale(' + (0.78 + (index === 2 || index === 3 ? 0.06 : 0)) + ')',
                     opacity: 0.38 + index * 0.085,
@@ -152,7 +152,7 @@ const SagaFeaturedBanner: React.FC<SagaFeaturedBannerProps> = ({ groups }) => {
           <Link
             to={'/sagas/' + featured.slug}
             aria-label={t('sagas.openFeatured', { name: featured.name, defaultValue: 'Ouvrir ' + featured.name })}
-            className="absolute left-1/2 top-1/2 z-10 h-[205px] w-[138px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl border border-rose-300/60 bg-black shadow-[0_24px_60px_rgba(0,0,0,.7)] transition-transform duration-300 hover:scale-[1.025] sm:h-[250px] sm:w-[168px]"
+            className="saga-featured-poster absolute left-1/2 top-1/2 z-10 h-[205px] w-[138px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl border border-rose-300/60 bg-black shadow-[0_24px_60px_rgba(0,0,0,.7)] transition-transform duration-500 hover:scale-[1.025] sm:h-[250px] sm:w-[168px]"
           >
             {featuredPoster ? (
               <img src={imageUrl(featuredPoster, 'w500')} alt={featured.name} loading="lazy" className="h-full w-full object-cover" />
