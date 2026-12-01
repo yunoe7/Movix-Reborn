@@ -122,7 +122,6 @@ const DetailHero: React.FC<DetailHeroProps> = ({
               })}
               {year && <span className="detail-hero__meta-item">{year}</span>}
               {seasons && seasons > 0 && <span className="detail-hero__meta-item">{seasons} {seasonLabel.toLowerCase()}</span>}
-              {runtime && <span className="detail-hero__meta-item">{runtime}</span>}
             </div>
           ) : hasMeta && (
             <div className="detail-hero__meta mb-5 flex flex-wrap items-center gap-2 text-sm font-semibold text-white/90">
