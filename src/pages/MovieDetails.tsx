@@ -633,7 +633,7 @@ const MovieDetails = (): JSX.Element => {
               </>
             ) : (
               <>
-                <img src="/icons/play-button-icon.png" alt="" aria-hidden="true" className="h-5 w-5 flex-shrink-0 object-contain" />
+                <span className="inline-flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-black/90"><img src="/icons/play-button-icon.png" alt="" aria-hidden="true" className="h-4 w-4 object-contain brightness-0 invert transition-transform duration-300 group-hover:scale-110" /></span>
                 <span className="text-left">{t('details.watchBtn')}</span>
               </>
             )}
