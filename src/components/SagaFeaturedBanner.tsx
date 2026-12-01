@@ -84,7 +84,6 @@ const SagaFeaturedBanner: React.FC<SagaFeaturedBannerProps> = ({ groups }) => {
       </AnimatePresence>
       <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(7,11,18,.98)_0%,rgba(7,11,18,.90)_34%,rgba(7,11,18,.48)_63%,rgba(7,11,18,.58)_100%)]" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_76%_48%,rgba(29,78,216,.30),transparent_36%),radial-gradient(ellipse_at_26%_12%,rgba(225,29,72,.17),transparent_38%),linear-gradient(120deg,rgba(8,12,22,.55),rgba(8,12,22,.08)_55%,rgba(8,12,22,.35))]" />
-      <div aria-hidden="true" className="saga-featured-stars pointer-events-none absolute inset-0 opacity-70" />
       <AnimatePresence mode="wait" initial={false}>
       <motion.div
         key={featured.slug + '-content'}
@@ -109,7 +108,7 @@ const SagaFeaturedBanner: React.FC<SagaFeaturedBannerProps> = ({ groups }) => {
           </p>
           <Link
             to="/sagas"
-            className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-full bg-rose-500 px-7 py-3 text-sm font-extrabold text-white shadow-[0_10px_30px_rgba(225,29,72,.24)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-rose-400 hover:shadow-[0_14px_36px_rgba(225,29,72,.34)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+            className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-full bg-slate-50 px-6 py-3 text-sm font-extrabold text-slate-950 shadow-[0_8px_24px_rgba(0,0,0,.24)] transition hover:-translate-y-0.5 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
           >
             <Clapperboard className="h-4 w-4" />
             {t('sagas.exploreAll', 'Explorer les sagas')}
