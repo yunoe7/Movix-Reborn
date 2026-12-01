@@ -1337,16 +1337,16 @@ const TVDetails: React.FC = () => {
   };
   const WatchButtons = () => {
     return (
-      <div className="mt-5 flex w-full max-w-full flex-col gap-3 bg-transparent p-0">
-        <div className="flex w-fit max-w-full flex-wrap items-center gap-2.5">
+      <div className="detail-hero__watch-buttons">
+        <div className="detail-hero__watch-button-row">
           <motion.button
             whileHover={{ y: -2, scale: 1.015 }}
             whileTap={{ scale: 0.985 }}
             transition={{ type: "spring", stiffness: 400, damping: 17 }}
             onClick={handleContinueWatching}
-            className="group relative inline-flex min-h-11 min-w-[138px] flex-row items-center justify-center gap-2.5 overflow-hidden rounded-lg border border-white bg-white px-5 py-2.5 text-sm font-bold text-[#151515] shadow-[0_8px_22px_rgba(0,0,0,0.22)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/90"
+            className="detail-hero__play-button group relative inline-flex min-h-12 min-w-[190px] flex-row items-center justify-center gap-2.5 overflow-hidden rounded-full border border-rose-300/30 bg-[#e84755] px-5 py-2.5 text-sm font-bold text-white shadow-[0_8px_22px_rgba(0,0,0,0.24)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#f05260]"
           >
-            <img src="/icons/play-button-icon.png" alt="" aria-hidden="true" className="h-5 w-5 flex-shrink-0 object-contain transition-transform duration-300 group-hover:scale-110" />
+            <span className="inline-flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-black/90"><img src="/icons/play-button-icon.png" alt="" aria-hidden="true" className="h-4 w-4 object-contain brightness-0 invert transition-transform duration-300 group-hover:scale-110" /></span>
             <div className="text-left">
               {resumeData.hasProgress ? (
                 <div className="flex min-w-0 flex-col items-start text-left">
@@ -1369,11 +1369,18 @@ const TVDetails: React.FC = () => {
               )}
             </div>
           </motion.button>
+          <LikeDislikeButton
+            variant="hero"
+            contentType="tv"
+            contentId={id || ''}
+            onStatsChange={setMovixVoteStats}
+          />
           <AddToListButton
             mediaId={Number(id)}
             mediaType="tv"
             title={tvShow?.name || ''}
             posterPath={tvShow?.poster_path || ''}
+            variant="hero"
           />
           {(!ENABLE_VIP_DOWNLOAD_CHECK || readLocalStorage('is_vip') === 'true') && (
             <motion.button
@@ -2499,15 +2506,6 @@ const TVDetails: React.FC = () => {
 
 
         <div className="detail-content-shell mx-auto w-full max-w-[1720px] px-0 sm:px-2">
-          <div className="detail-section flex flex-wrap items-center gap-3 border-b border-white/[0.08] pb-4">
-            <LikeDislikeButton
-              contentType="tv"
-              contentId={id || ''}
-              onStatsChange={setMovixVoteStats}
-            />
-
-
-          </div>
 
 
                   {/* Saisons et épisodes : choix direct dans l'en-tête, sans galerie de posters. */}
