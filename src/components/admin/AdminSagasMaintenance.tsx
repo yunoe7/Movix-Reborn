@@ -326,7 +326,7 @@ const AdminSagasMaintenance: React.FC = () => {
         ))}
       </nav>
 
-      {activeSubpage === 'overview' && <AdminPanel
+      <AdminPanel
         title={t('admin.sagaMaintenance.filtersTitle', 'Filtres')}
         description={t('admin.sagaMaintenance.filtersDesc', 'Les filtres s’appliquent aux suggestions, anomalies et œuvres manquantes.')}
       >
@@ -365,7 +365,7 @@ const AdminSagasMaintenance: React.FC = () => {
             </select>
           </label>
         </div>
-      </AdminPanel>}
+      </AdminPanel>
 
       {activeSubpage === 'suggestions' && <AdminPanel
         title={t('admin.sagaMaintenance.suggestionsTitle', 'Suggestions vérifiables')}
@@ -468,7 +468,6 @@ const AdminSagasMaintenance: React.FC = () => {
       </AdminPanel>}
 
       {activeSubpage === 'missing' && <AdminPanel title={t('admin.sagaMaintenance.missingTitle', 'Œuvres potentiellement manquantes')}>
-        <AdminPanel title={t('admin.sagaMaintenance.missingTitle', 'Œuvres potentiellement manquantes')}>
           {filtered.missingWorks.length === 0 ? (
             <AdminStateBlock tone="empty" title={t('admin.sagaMaintenance.noMissing', 'Aucune œuvre manquante détectée')} />
           ) : (
