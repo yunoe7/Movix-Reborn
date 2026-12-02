@@ -2079,6 +2079,7 @@ const CommentsSection: React.FC<CommentsSectionProps> = ({ contentType, contentI
                 </div>
               )}
 
+                </div>
               )}
 
               <div className="movix-comments-glass__composer-footer mt-3">
