@@ -1331,3 +1331,19 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+
+/* Navigation clavier de la recherche globale */
+.admin-search-result.is-active,
+.admin-search-result[aria-selected='true'] {
+  background: rgba(229, 9, 20, 0.14);
+  outline: 1px solid rgba(229, 9, 20, 0.24);
+}
+
+.admin-search-result:focus-visible,
+.admin-nav-item:focus-visible,
+.admin-icon-button:focus-visible,
+.admin-sidebar-link:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.82);
+  outline-offset: 2px;
+}
