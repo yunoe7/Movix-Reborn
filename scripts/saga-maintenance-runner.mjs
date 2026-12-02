@@ -163,7 +163,7 @@ const scanSaga = async (definition) => {
     }
   }
   const currentYear = new Date().getUTCFullYear();
-  for (const raw of (await Promise.all(searchTasks)).flat()) {
+  for (const raw of (await Promise.all(searchTasks)).flat().filter(Boolean)) {
     const mediaType = raw.first_air_date ? 'tv' : 'movie';
     if (!definition.allowedMediaTypes.includes(mediaType)) continue;
     const year = Number(String(raw.release_date || raw.first_air_date || '').slice(0, 4));
@@ -309,6 +309,22 @@ const maxSagas = Math.max(0, Number(process.env.SAGA_MAINTENANCE_MAX_SAGAS) || 0
 const definitions = maxSagas ? VERIFIED_SAGA_DEFINITIONS.slice(0, maxSagas) : VERIFIED_SAGA_DEFINITIONS;
 for (const definition of definitions) {
   const partial = await scanSaga(definition);
+  const previousSuggestions = snapshot.suggestions.filter((item) => item.slug === definition.slug);
+  const previousMissing = snapshot.missingWorks.filter((item) => item.slug === definition.slug);
+  const preserveDecision = (fresh, previous) => {
+    const prior = previous.find((item) => item.key === fresh.key);
+    return prior ? { ...fresh, status: prior.status } : fresh;
+  };
+  partial.suggestions = partial.suggestions.map((item) => preserveDecision(item, previousSuggestions));
+  partial.missingWorks = partial.missingWorks.map((item) => preserveDecision(item, previousMissing));
+  // Une nouvelle analyse remplace les constats de la saga analysée, mais conserve
+  // les décisions humaines sur les entrées toujours détectées.
+  snapshot = {
+    ...snapshot,
+    suggestions: snapshot.suggestions.filter((item) => item.slug !== definition.slug),
+    missingWorks: snapshot.missingWorks.filter((item) => item.slug !== definition.slug),
+    mediaIssues: snapshot.mediaIssues.filter((item) => item.slug !== definition.slug),
+  };
   snapshot = mergeMaintenanceSnapshots(snapshot, partial);
   await fs.mkdir(path.dirname(outputPath), { recursive: true });
   await fs.writeFile(outputPath, `${JSON.stringify(snapshot, null, 2)}\n`);
