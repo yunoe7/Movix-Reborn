@@ -273,7 +273,7 @@ const AdminSagasMaintenance: React.FC = () => {
           {t('admin.sagaMaintenance.lastCheck', 'Dernière vérification : {{date}}', { date: formatDate(summary.lastCheckedAt) })}
         </p>
         <p className="admin-panel-description" data-testid="admin-saga-schedule">
-          {t('admin.sagaMaintenance.schedule', 'Analyse automatique chaque lundi à 03:15 UTC. Pour lancer une analyse immédiatement, ouvre le workflow GitHub puis clique sur « Run workflow ».')}
+          {t('admin.sagaMaintenance.schedule', 'Analyse automatique chaque lundi à 03:15 UTC. Le lancement manuel se fait dans le workflow GitHub (« Run workflow »). Le dépôt doit disposer du secret TMDB_API_KEY.')}
         </p>
         {actionNotice && (
           <p
