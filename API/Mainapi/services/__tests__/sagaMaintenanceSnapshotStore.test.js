@@ -58,6 +58,26 @@ test('le store amorce Redis depuis la semence incluse dans le dépôt', async ()
   assert.equal(await store.generatedAt(updated), '2026-11-30T15:00:00.000Z');
 });
 
+test('une nouvelle semence planifiée actualise Redis sans écraser une décision plus récente', async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'saga-store-'));
+  const seedPath = path.join(dir, 'seed.json');
+  const seed = { ...snapshotFixture(), updatedAt: '2026-12-01T10:00:00.000Z' };
+  await fs.writeFile(seedPath, JSON.stringify(seed, null, 2));
+  const redis = makeRedis({ values: new Map([['saga:scheduled', JSON.stringify(snapshotFixture())]]) });
+  const store = createSnapshotStore({ filePath: '', redis, seedPath, redisKey: 'saga:scheduled' });
+
+  assert.deepEqual(await store.read(), seed);
+  assert.equal(redis.values.get('saga:scheduled'), JSON.stringify(seed));
+
+  const humanDecision = {
+    ...seed,
+    updatedAt: '2026-12-01T11:00:00.000Z',
+    history: [{ at: '2026-12-01T11:00:00.000Z', kind: 'validation', message: 'Décision humaine' }],
+  };
+  await store.write(humanDecision);
+  assert.deepEqual(await store.read(), humanDecision);
+});
+
 test('un snapshot absent en mode fichier produit ENOENT', async () => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'saga-store-'));
   const store = createSnapshotStore({ filePath: path.join(dir, 'absent.json') });
