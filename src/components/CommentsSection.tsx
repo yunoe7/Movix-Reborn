@@ -1947,7 +1947,7 @@ const CommentsSection: React.FC<CommentsSectionProps> = ({ contentType, contentI
  .movix-comments-glass__follow-row { justify-content:stretch; }
  .movix-comments-glass__follow-row button { width:100%;justify-content:center; }
 }
-`}
+
 .movix-comments-glass__notice { border-radius:12px!important; padding:0!important; background:rgba(255,255,255,.025)!important; box-shadow:none!important; backdrop-filter:none!important; }
 .movix-comments-glass__notice summary { min-height:34px; padding:2px 3px; }
 .movix-comments-glass__notice summary::-webkit-details-marker { display:none; }
@@ -1964,6 +1964,7 @@ const CommentsSection: React.FC<CommentsSectionProps> = ({ contentType, contentI
 .movix-comments-glass__composer-footer>button:last-child { min-height:36px!important; padding:7px 14px!important; border-radius:9px!important; }
 @media(max-width:640px) { .movix-comments-glass__composer { padding:10px!important; } .movix-comments-glass__notice summary { gap:6px; } }
 
+`}
 </style>
     <div className={`movix-comments-glass relative w-full max-w-5xl mx-auto px-2 sm:px-4 md:px-6 ${areCommentsHidden ? 'py-2 sm:py-3 md:py-4' : 'py-4 sm:py-6 md:py-8'}`}>
       {!areCommentsHidden ? (
