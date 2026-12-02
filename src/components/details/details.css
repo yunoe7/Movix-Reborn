@@ -762,3 +762,63 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Shared backdrop calibration for every movie, live-action series and anime detail page.
+   Keep the image visible across the hero; reserve the strongest black fade for its bottom edge. */
+.detail-hero.detail-hero--with-poster {
+  min-height: clamp(34rem, 76svh, 46rem);
+  min-height: clamp(34rem, 76dvh, 46rem);
+  padding-top: clamp(7.5rem, 15vh, 9rem);
+  padding-bottom: clamp(3.75rem, 7vh, 5rem);
+}
+
+.detail-hero--with-poster .detail-hero__image {
+  inset: 0;
+}
+
+.detail-hero--with-poster .detail-hero__gradient {
+  background:
+    linear-gradient(90deg,
+      rgba(0, 0, 0, .78) 0%,
+      rgba(0, 0, 0, .62) 30%,
+      rgba(0, 0, 0, .22) 62%,
+      rgba(0, 0, 0, .06) 100%),
+    linear-gradient(0deg,
+      rgba(0, 0, 0, .42) 0%,
+      rgba(0, 0, 0, .16) 15%,
+      rgba(0, 0, 0, .02) 38%,
+      rgba(0, 0, 0, .08) 100%);
+}
+
+.detail-hero--with-poster .detail-hero__bottom-fade {
+  height: clamp(3.5rem, 10vh, 6rem);
+  background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .52) 58%, #000 100%);
+}
+
+@media (max-width: 639px) {
+  .detail-hero.detail-hero--with-poster {
+    min-height: 0;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 6.5rem);
+    padding-bottom: 2rem;
+  }
+
+  .detail-hero--with-poster .detail-hero__image {
+    height: min(78svh, 38rem);
+    bottom: auto;
+  }
+
+  .detail-hero--with-poster .detail-hero__gradient {
+    background:
+      linear-gradient(0deg,
+        #000 0%,
+        rgba(0, 0, 0, .82) 10%,
+        rgba(0, 0, 0, .28) 34%,
+        rgba(0, 0, 0, .04) 70%,
+        rgba(0, 0, 0, .2) 100%),
+      linear-gradient(90deg, rgba(0, 0, 0, .2), transparent 85%);
+  }
+
+  .detail-hero--with-poster .detail-hero__bottom-fade {
+    height: 3.5rem;
+  }
+}

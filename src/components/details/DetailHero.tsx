@@ -165,7 +165,7 @@ const DetailHero: React.FC<DetailHeroProps> = ({
         </div>
       </div>
 
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-black" />
+      <div aria-hidden="true" className="detail-hero__bottom-fade pointer-events-none absolute inset-x-0 bottom-0" />
     </section>
   );
 };
