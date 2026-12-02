@@ -596,6 +596,23 @@ const Header: React.FC = () => {
         <div ref={setPanelHost} data-header-panels className="contents" />
       </header>
 
+      {/* Navigation mobile persistante : les quatre destinations principales restent accessibles au pouce. */}
+      {!location.pathname.startsWith('/admin') && (
+        <nav className="mobile-bottom-nav lg:hidden" data-mobile-bottom-nav aria-label={t('nav.mainNavigation', 'Navigation principale')}>
+          {mainNavItems.map((item) => (
+            <Link
+              key={item.path}
+              to={item.path}
+              aria-current={item.isActive ? 'page' : undefined}
+              className={`mobile-bottom-nav__item ${item.isActive ? 'is-active' : ''}`}
+            >
+              <span className="mobile-bottom-nav__icon" aria-hidden="true">{item.icon}</span>
+              <span className="mobile-bottom-nav__label">{item.name}</span>
+            </Link>
+          ))}
+        </nav>
+      )}
+
       {/* Notifications sur mobile et tablette : panneau porté dans la racine de surcouches. */}
       {createPortal(
         <AnimatePresence>
