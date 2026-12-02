@@ -1919,7 +1919,7 @@ const TVDetails: React.FC = () => {
             transition={{ duration: 0.15 }}
           >
             <div className={episodeView === 'grid'
-              ? "mb-6 grid grid-cols-1 items-start gap-x-5 gap-y-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
+              ? "mb-6 grid grid-cols-2 items-start gap-x-3 gap-y-5 min-[380px]:gap-x-4 sm:grid-cols-2 sm:gap-x-5 sm:gap-y-6 lg:grid-cols-3 xl:grid-cols-5"
               : "mb-6 flex flex-col gap-2"}>
               {visibleEpisodes.map((ep: any, index: number) => {
                   const episodeKey = `s${selectedSeason}e${ep.episode_number}`;
