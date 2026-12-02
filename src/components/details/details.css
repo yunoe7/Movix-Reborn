@@ -822,3 +822,23 @@
     height: 3.5rem;
   }
 }
+
+
+/* Final visual polish: soften the hand-off from the backdrop into the cast section. */
+.detail-hero--with-poster .detail-hero__bottom-fade {
+  height: clamp(4rem, 8vh, 5rem);
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(0, 0, 0, .28) 62%,
+    rgba(0, 0, 0, .78) 88%,
+    #000 100%
+  );
+}
+
+@media (max-width: 639px) {
+  .detail-hero--with-poster .detail-hero__bottom-fade {
+    height: 3rem;
+    background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .58) 72%, #000 100%);
+  }
+}
