@@ -2679,3 +2679,60 @@ canvas[data-decorative-animation],
     display: none !important;
   }
 }
+
+
+/* Compact, thumb-friendly HLS controls on narrow touch screens. */
+@media (max-width: 640px) and (pointer: coarse) {
+  [data-hls-player-root] [data-player-controls] {
+    padding: .5rem;
+    padding-bottom: calc(.5rem + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(to top, rgba(0,0,0,.92), rgba(0,0,0,.28), transparent);
+  }
+
+  [data-hls-player-root] [data-player-controls] .progress-bar {
+    height: 1rem;
+    margin-bottom: .35rem;
+    touch-action: pan-x;
+  }
+
+  [data-hls-player-root] [data-player-controls] button {
+    display: inline-flex;
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: .65rem;
+  }
+
+  [data-hls-player-root] [data-player-controls] > div {
+    gap: .25rem;
+  }
+
+  [data-hls-player-root] [data-player-controls] > div > div:first-child {
+    gap: .25rem;
+  }
+
+  [data-hls-player-root] [data-player-controls] .whitespace-nowrap {
+    min-width: 0;
+    font-size: .68rem;
+  }
+
+  [data-hls-player-root] [data-player-controls] input[type="range"] {
+    min-height: 2rem;
+  }
+
+  [data-hls-player-root] [data-player-controls] .group\/volume {
+    margin-right: .25rem;
+  }
+}
+
+@media (max-width: 380px) and (pointer: coarse) {
+  [data-hls-player-root] [data-player-controls] {
+    padding-inline: .35rem;
+  }
+
+  [data-hls-player-root] [data-player-controls] button {
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+  }
+}
