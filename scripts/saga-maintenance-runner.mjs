@@ -4,7 +4,10 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 import { VERIFIED_SAGA_DEFINITIONS } from '../src/services/sagaAssociation.ts';
-import { pickVerifiedLogo } from '../src/services/sagaQualityReviewService.ts';
+import {
+  pickBestTmdbLogo,
+  pickVerifiedLogo,
+} from '../src/services/sagaQualityReviewService.ts';
 import {
   assertMaintenanceBaseline,
   candidateFromTmdb,
@@ -220,16 +223,33 @@ const scanSaga = async (definition) => {
     posterOwners.set(item.poster_path, owners);
   }
 
-  const logoIndex = await readJson(path.join(root, 'docs/saga-universe/audit/saga-logo-index.json'))
-    .catch(() => ({ entries: [] }));
-  const logoEntry = logoIndex.entries.find((entry) => entry.slug === definition.slug && entry.logo);
-  const verifiedLogo = logoEntry ? pickVerifiedLogo([{
-    ...logoEntry.logo,
-    slug: definition.slug,
-    score: logoEntry.logo.score ?? logoEntry.logo.voteAverage ?? 0,
-    source: 'saga-logo-index',
-    valid: true,
-  }], definition.slug) : null;
+  const imagePayloads = new Map();
+  const logoCandidates = [];
+  for (const item of items) {
+    if (!item.detailsChecked) continue;
+    const key = `${item.media_type}:${item.id}`;
+    const payload = await imageMetadata(item.media_type, item.id);
+    imagePayloads.set(key, payload);
+    for (const logo of (Array.isArray(payload?.logos) ? payload.logos : [])) {
+      if (!logo.file_path) continue;
+      logoCandidates.push({
+        slug: definition.slug,
+        path: logo.file_path,
+        file_path: logo.file_path,
+        work: key,
+        language: logo.iso_639_1 || null,
+        iso_639_1: logo.iso_639_1 || null,
+        width: Number(logo.width) || 0,
+        height: Number(logo.height) || 0,
+        score: Number(logo.vote_average) || 0,
+        vote_average: Number(logo.vote_average) || 0,
+        source: `tmdb:${key}`,
+        valid: true,
+      });
+    }
+  }
+  const rankedLogo = pickBestTmdbLogo(logoCandidates, 'fr');
+  const verifiedLogo = rankedLogo ? pickVerifiedLogo([rankedLogo], definition.slug) : null;
   const logoPath = verifiedLogo?.path || null;
 
   const brokenPaths = new Set();
@@ -250,21 +270,16 @@ const scanSaga = async (definition) => {
 
   for (const item of items) {
     if (!item.detailsChecked) continue;
-    let poster;
-    if (item.poster_path) {
-      const payload = await imageMetadata(item.media_type, item.id);
-      const match = Array.isArray(payload?.posters)
-        ? payload.posters.find((candidate) => candidate.file_path === item.poster_path)
-        : null;
-      if (match) {
-        poster = {
-          width: Number(match.width) || 0,
-          height: Number(match.height) || 0,
-          language: match.iso_639_1 || undefined,
-          availableLanguages: (payload.posters || []).map((candidate) => candidate.iso_639_1 || 'null'),
-        };
-      }
-    }
+    const payload = imagePayloads.get(`${item.media_type}:${item.id}`);
+    const match = Array.isArray(payload?.posters)
+      ? payload.posters.find((candidate) => candidate.file_path === item.poster_path)
+      : null;
+    const poster = match ? {
+      width: Number(match.width) || 0,
+      height: Number(match.height) || 0,
+      language: match.iso_639_1 || undefined,
+      availableLanguages: (payload.posters || []).map((candidate) => candidate.iso_639_1 || 'null'),
+    } : undefined;
     detectMediaIssues({
       slug: definition.slug,
       key: `${item.media_type}:${item.id}`,
@@ -279,15 +294,16 @@ const scanSaga = async (definition) => {
     }).forEach((issue) => mediaIssues.push(issue));
   }
 
-  if (logoPath) {
-    detectMediaIssues({
-      slug: definition.slug,
-      key: `saga:${definition.slug}`,
-      logoPath,
-      checkPoster: false,
-      checkedAt: nowIso(),
-    }).forEach((issue) => mediaIssues.push(issue));
-  }
+  // Un logo TMDB est une piste de contrôle, pas une publication : on ne
+  // remplace jamais le logo public depuis ce rapport.
+  detectMediaIssues({
+    slug: definition.slug,
+    key: `saga:${definition.slug}`,
+    logoPath,
+    brokenPaths: [...brokenPaths],
+    checkPoster: false,
+    checkedAt: nowIso(),
+  }).forEach((issue) => mediaIssues.push(issue));
 
   return {
     version: 1,
