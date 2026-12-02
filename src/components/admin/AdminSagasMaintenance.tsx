@@ -72,6 +72,9 @@ const AdminSagasMaintenance: React.FC = () => {
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [actionKey, setActionKey] = useState<string | null>(null);
   const [actionNotice, setActionNotice] = useState<{ tone: 'success' | 'error'; message: string } | null>(null);
+  const [activeSubpage, setActiveSubpage] = useState<'overview' | 'suggestions' | 'missing' | 'media' | 'history'>('overview');
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -112,7 +115,28 @@ const AdminSagasMaintenance: React.FC = () => {
 
   const setFilter = (key: keyof MaintenanceFilters, value: string) => {
     setFilters((current) => ({ ...current, [key]: value }));
+    setPage(1);
   };
+
+  const pageCount = (total: number) => Math.max(1, Math.ceil(total / pageSize));
+  const pageItems = <T,>(items: T[]) => items.slice((page - 1) * pageSize, page * pageSize);
+  const pagination = (total: number) => (
+    <div className="admin-saga-pagination" data-testid="admin-saga-pagination">
+      <span>{t('admin.sagaMaintenance.pageInfo', 'Page {{page}} sur {{pages}} · {{count}} éléments', {
+        page, pages: pageCount(total), count: total,
+      })}</span>
+      <div>
+        <button type="button" className="admin-button" disabled={page <= 1}
+          onClick={() => setPage((value) => Math.max(1, value - 1))}>
+          {t('common.previous', 'Précédent')}
+        </button>
+        <button type="button" className="admin-button" disabled={page >= pageCount(total)}
+          onClick={() => setPage((value) => Math.min(pageCount(total), value + 1))}>
+          {t('common.next', 'Suivant')}
+        </button>
+      </div>
+    </div>
+  );
 
   const decide = async (
     item: { key: string; slug: string; title: string },
@@ -286,6 +310,22 @@ const AdminSagasMaintenance: React.FC = () => {
         )}
       </AdminPanel>
 
+      <nav className="admin-saga-subnav" aria-label={t('admin.sagaMaintenance.subnav', 'Pages de maintenance')} data-testid="admin-saga-subpages">
+        {([
+          ['overview', t('admin.sagaMaintenance.tabOverview', 'Vue d’ensemble')],
+          ['suggestions', t('admin.sagaMaintenance.tabSuggestions', 'Suggestions'), filtered.suggestions.length],
+          ['missing', t('admin.sagaMaintenance.tabMissing', 'Œuvres manquantes'), filtered.missingWorks.length],
+          ['media', t('admin.sagaMaintenance.tabMedia', 'Médias'), filtered.mediaIssues.length],
+          ['history', t('admin.sagaMaintenance.tabHistory', 'Historique'), snapshot.history.length],
+        ] as Array<[typeof activeSubpage, string, number?]>).map(([id, label, count]) => (
+          <button key={id} type="button" aria-current={activeSubpage === id ? 'page' : undefined}
+            className={`admin-saga-subnav-item ${activeSubpage === id ? 'is-active' : ''}`}
+            onClick={() => { setActiveSubpage(id); setPage(1); }}>
+            <span>{label}</span>{count !== undefined && <span className="admin-saga-subnav-count">{count}</span>}
+          </button>
+        ))}
+      </nav>
+
       <AdminPanel
         title={t('admin.sagaMaintenance.filtersTitle', 'Filtres')}
         description={t('admin.sagaMaintenance.filtersDesc', 'Les filtres s’appliquent aux suggestions, anomalies et œuvres manquantes.')}
@@ -327,7 +367,7 @@ const AdminSagasMaintenance: React.FC = () => {
         </div>
       </AdminPanel>
 
-      <AdminPanel
+      {activeSubpage === 'suggestions' && <AdminPanel
         title={t('admin.sagaMaintenance.suggestionsTitle', 'Suggestions vérifiables')}
         description={t('admin.sagaMaintenance.suggestionsDesc', 'Chaque suggestion garde sa source, sa confiance et sa date de contrôle.')}
       >
@@ -351,7 +391,7 @@ const AdminSagasMaintenance: React.FC = () => {
                 </tr>
               </thead>
               <tbody>
-                {filtered.suggestions.map((item) => (
+                {pageItems(filtered.suggestions).map((item) => (
                   <tr key={`${item.slug}-${item.key}`} data-testid="admin-saga-suggestion">
                     <td>{item.title}</td>
                     <td>{posterThumb(item.posterPath, `${item.title} — affiche`)}</td>
@@ -424,15 +464,15 @@ const AdminSagasMaintenance: React.FC = () => {
             </table>
           </div>
         )}
-      </AdminPanel>
+        {filtered.suggestions.length > pageSize && pagination(filtered.suggestions.length)}
+      </AdminPanel>}
 
-      <div className="admin-saga-columns">
-        <AdminPanel title={t('admin.sagaMaintenance.missingTitle', 'Œuvres potentiellement manquantes')}>
+      {activeSubpage === 'missing' && <AdminPanel title={t('admin.sagaMaintenance.missingTitle', 'Œuvres potentiellement manquantes')}>
           {filtered.missingWorks.length === 0 ? (
             <AdminStateBlock tone="empty" title={t('admin.sagaMaintenance.noMissing', 'Aucune œuvre manquante détectée')} />
           ) : (
             <ul className="admin-saga-list" data-testid="admin-saga-missing">
-              {filtered.missingWorks.map((item) => (
+              {pageItems(filtered.missingWorks).map((item) => (
                 <li key={`${item.slug}-${item.key}`} data-testid="admin-saga-missing">
                   <div>
                     <strong>{item.title}</strong> <code>{item.key}</code>
@@ -492,14 +532,15 @@ const AdminSagasMaintenance: React.FC = () => {
               ))}
             </ul>
           )}
-        </AdminPanel>
+          {filtered.missingWorks.length > pageSize && pagination(filtered.missingWorks.length)}
+        </AdminPanel>}
 
-        <AdminPanel title={t('admin.sagaMaintenance.mediaTitle', 'Contrôle des affiches et logos')}>
+      {activeSubpage === 'media' && <AdminPanel title={t('admin.sagaMaintenance.mediaTitle', 'Contrôle des affiches et logos')}>
           {filtered.mediaIssues.length === 0 ? (
             <AdminStateBlock tone="success" title={t('admin.sagaMaintenance.noMediaIssue', 'Aucune anomalie média détectée')} />
           ) : (
             <ul className="admin-saga-list" data-testid="admin-saga-media-issues">
-              {filtered.mediaIssues.map((issue, index) => (
+              {pageItems(filtered.mediaIssues).map((issue, index) => (
                 <li key={`${issue.slug}-${issue.key}-${issue.kind}-${index}`} data-kind={issue.kind}>
                   {posterThumb(issue.assetPath, `${issue.kind} — aperçu`, issue.kind === 'logo-missing' ? 'w300' : 'w185')}
                   <div>
@@ -511,19 +552,20 @@ const AdminSagasMaintenance: React.FC = () => {
               ))}
             </ul>
           )}
-        </AdminPanel>
-      </div>
+          {filtered.mediaIssues.length > pageSize && pagination(filtered.mediaIssues.length)}
+        </AdminPanel>}
 
-      <AdminPanel title={t('admin.sagaMaintenance.historyTitle', 'Historique des anomalies')}>
+      {activeSubpage === 'history' && <AdminPanel title={t('admin.sagaMaintenance.historyTitle', 'Historique des anomalies')}>
         <ul className="admin-saga-list" data-testid="admin-saga-history">
-          {snapshot.history.slice(-30).reverse().map((entry, index) => (
+          {pageItems(snapshot.history.slice().reverse()).map((entry, index) => (
             <li key={`${entry.at}-${index}`}>
               <strong>{formatDate(entry.at)}</strong>
               <span>{entry.slug || 'global'} — {entry.message}</span>
             </li>
           ))}
         </ul>
-      </AdminPanel>
+        {snapshot.history.length > pageSize && pagination(snapshot.history.length)}
+      </AdminPanel>}
     </div>
   );
 };
