@@ -22,7 +22,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ movieId }) => (
       referrerPolicy="strict-origin-when-cross-origin"
       scrolling="no"
       style={{ overflow: 'hidden' }}
-      sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
+      sandbox="allow-scripts allow-same-origin"
     />
   </div>
 );
