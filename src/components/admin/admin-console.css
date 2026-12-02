@@ -95,7 +95,7 @@
 }
 
 .admin-nav-group-label svg {
-  color: rgba(229, 9, 20, 0.85);
+  color: rgba(255, 255, 255, 0.72);
 }
 
 .admin-nav-subgroup-label {
@@ -149,8 +149,8 @@
 }
 
 .admin-nav-item.is-active {
-  border-color: rgba(229, 9, 20, 0.32);
-  background: linear-gradient(90deg, rgba(229, 9, 20, 0.16), rgba(255, 255, 255, 0.035));
+  border-color: rgba(255, 255, 255, 0.22);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.035));
   color: #fff;
 }
 
@@ -163,8 +163,8 @@
   width: 6px;
   flex: 0 0 auto;
   border-radius: 999px;
-  background: var(--admin-accent);
-  box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.14);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12);
 }
 
 .admin-nav-item:focus-visible,
