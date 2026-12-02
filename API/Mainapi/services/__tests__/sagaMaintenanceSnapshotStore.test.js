@@ -58,24 +58,33 @@ test('le store amorce Redis depuis la semence incluse dans le dépôt', async ()
   assert.equal(await store.generatedAt(updated), '2026-11-30T15:00:00.000Z');
 });
 
-test('une nouvelle semence planifiée actualise Redis sans écraser une décision plus récente', async () => {
+test('une nouvelle semence planifiée conserve les décisions humaines et leur historique', async () => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'saga-store-'));
   const seedPath = path.join(dir, 'seed.json');
-  const seed = { ...snapshotFixture(), updatedAt: '2026-12-01T10:00:00.000Z' };
+  const seed = {
+    ...snapshotFixture(),
+    updatedAt: '2026-12-01T12:00:00.000Z',
+    suggestions: [{ key: 'movie:1', slug: 'naruto', status: 'review' }],
+  };
+  const stored = {
+    ...snapshotFixture(),
+    updatedAt: '2026-12-01T11:00:00.000Z',
+    suggestions: [{ key: 'movie:1', slug: 'naruto', status: 'confirmed' }],
+    history: [{
+      at: '2026-12-01T11:00:00.000Z',
+      kind: 'validation',
+      message: 'Décision humaine confirmée',
+    }],
+  };
   await fs.writeFile(seedPath, JSON.stringify(seed, null, 2));
-  const redis = makeRedis({ values: new Map([['saga:scheduled', JSON.stringify(snapshotFixture())]]) });
+  const redis = makeRedis({ values: new Map([['saga:scheduled', JSON.stringify(stored)]]) });
   const store = createSnapshotStore({ filePath: '', redis, seedPath, redisKey: 'saga:scheduled' });
 
-  assert.deepEqual(await store.read(), seed);
-  assert.equal(redis.values.get('saga:scheduled'), JSON.stringify(seed));
-
-  const humanDecision = {
-    ...seed,
-    updatedAt: '2026-12-01T11:00:00.000Z',
-    history: [{ at: '2026-12-01T11:00:00.000Z', kind: 'validation', message: 'Décision humaine' }],
-  };
-  await store.write(humanDecision);
-  assert.deepEqual(await store.read(), humanDecision);
+  const merged = await store.read();
+  assert.equal(merged.updatedAt, seed.updatedAt);
+  assert.equal(merged.suggestions[0].status, 'confirmed');
+  assert.equal(merged.history[0].message, 'Décision humaine confirmée');
+  assert.equal(redis.values.get('saga:scheduled'), JSON.stringify(merged));
 });
 
 test('un snapshot absent en mode fichier produit ENOENT', async () => {
