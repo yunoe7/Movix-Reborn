@@ -1916,25 +1916,25 @@ const CommentsSection: React.FC<CommentsSectionProps> = ({ contentType, contentI
 .movix-comments-glass__modal button{border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.07)!important;color:#f4f4f5!important}.movix-comments-glass__modal button:hover:not(:disabled){background:rgba(255,255,255,.14)!important}.movix-comments-glass__modal [class*=text-red-],.movix-comments-glass__modal [class*=text-orange-],.movix-comments-glass__modal [class*=text-yellow-]{color:rgba(241,245,249,.82)!important}.movix-comments-glass__modal [class*=bg-red-],.movix-comments-glass__modal [class*=bg-orange-],.movix-comments-glass__modal [class*=bg-yellow-]{background:rgba(255,255,255,.09)!important}.movix-comments-glass__modal [class*=border-red-],.movix-comments-glass__modal [class*=border-orange-],.movix-comments-glass__modal [class*=border-yellow-]{border-color:rgba(255,255,255,.18)!important}.movix-comments-glass a{color:rgba(241,245,249,.84)!important}.movix-comments-glass a:hover{color:#fff!important}@media(max-width:640px){.movix-comments-glass__composer,.movix-comments-glass__comment{border-radius:17px}.movix-comments-glass__notice{border-radius:15px}}
 /* Refined comments experience — compact editorial layout, clear controls and mobile-safe spacing. */
 .movix-comments-glass { max-width:72rem; }
-.movix-comments-glass__notice { border-radius:16px!important;padding:clamp(16px,2vw,22px)!important;background:linear-gradient(115deg,rgba(255,255,255,.075),rgba(255,255,255,.018))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 12px 34px rgba(0,0,0,.2)!important; }
-.movix-comments-glass__notice>div { align-items:center;gap:14px; }
-.movix-comments-glass__notice>div>svg { box-sizing:content-box;width:18px;height:18px;padding:9px;border:1px solid rgba(255,255,255,.13);border-radius:12px;color:rgba(255,255,255,.78)!important;background:rgba(255,255,255,.055); }
-.movix-comments-glass__notice p { margin-bottom:12px!important;line-height:1.65; }
+.movix-comments-glass__notice { border-radius:12px!important;padding:0 10px!important;background:rgba(255,255,255,.025)!important;box-shadow:none!important;backdrop-filter:none!important; }
+.movix-comments-glass__notice summary { min-height:36px;padding:2px 3px;gap:8px; }
+.movix-comments-glass__notice summary::-webkit-details-marker { display:none; } .movix-comments-glass__notice[open] { padding:10px 12px!important;background:rgba(255,255,255,.045)!important; }
+.movix-comments-glass__notice p { margin-bottom:8px!important;line-height:1.5; }
 .movix-comments-glass__notice a:first-child { min-height:38px;padding:8px 13px;border-radius:10px;border-color:rgba(255,255,255,.16)!important;background:rgba(255,255,255,.075)!important;color:rgba(255,255,255,.9)!important; }
 .movix-comments-glass__notice a:first-child:hover { background:rgba(255,255,255,.13)!important; }
-.movix-comments-glass__composer { padding:clamp(16px,2vw,24px)!important;border-radius:20px!important;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.018))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 16px 42px rgba(0,0,0,.24)!important; }
-.movix-comments-glass__composer>div { gap:14px; }
-.movix-comments-glass__avatar img,.movix-comments-glass__avatar>div { width:42px!important;height:42px!important;border:1px solid rgba(255,255,255,.16); }
-.movix-comments-glass__textarea,.movix-comments-glass__composer textarea { min-height:108px!important;border-radius:13px!important;background:rgba(0,0,0,.28)!important;border-color:rgba(255,255,255,.13)!important;line-height:1.6;transition:border-color .18s ease,box-shadow .18s ease,background .18s ease; }
+.movix-comments-glass__composer { padding:10px!important;border-radius:15px!important;background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.015))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 8px 24px rgba(0,0,0,.16)!important; }
+.movix-comments-glass__composer>div { gap:10px!important; }
+.movix-comments-glass__avatar img,.movix-comments-glass__avatar>div { width:32px!important;height:32px!important;border:1px solid rgba(255,255,255,.16); }
+.movix-comments-glass__textarea,.movix-comments-glass__composer textarea { min-height:58px!important;max-height:260px;border-radius:11px!important;background:rgba(0,0,0,.28)!important;border-color:rgba(255,255,255,.13)!important;line-height:1.45;resize:vertical;padding:10px 48px 10px 12px!important;transition:border-color .18s ease,box-shadow .18s ease,background .18s ease; } .movix-comments-glass__composer.is-expanded textarea { min-height:104px!important; }
 .movix-comments-glass__composer textarea:focus { border-color:rgba(248,113,113,.52)!important;background:rgba(0,0,0,.38)!important;box-shadow:0 0 0 3px rgba(239,68,68,.09)!important; }
 .movix-comments-glass__toolbar { margin-top:5px; }
 .movix-comments-glass__toolbar>div>div:first-child { gap:4px;padding:3px 0;align-items:center; }
 .movix-comments-glass__toolbar button { min-width:32px;min-height:32px;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:8px!important; }
 .movix-comments-glass__toolbar button:hover { border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.08)!important; }
 .movix-comments-glass__composer-footer { display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px; }
-.movix-comments-glass__composer-footer>button:last-child { min-height:42px;padding:10px 18px;border:1px solid rgba(255,255,255,.16);border-radius:11px;background:linear-gradient(135deg,#30343b,#171a20)!important;box-shadow:0 7px 18px rgba(0,0,0,.22); }
+.movix-comments-glass__composer-footer>button:last-child { min-height:36px;padding:7px 14px;border:1px solid rgba(255,255,255,.16);border-radius:11px;background:linear-gradient(135deg,#30343b,#171a20)!important;box-shadow:0 7px 18px rgba(0,0,0,.22); }
 .movix-comments-glass__composer-footer>button:last-child:not(:disabled):hover { border-color:rgba(255,255,255,.28);background:linear-gradient(135deg,#414650,#242831)!important; }
-.movix-comments-glass__follow-row button { min-height:38px;padding:8px 13px;border-radius:10px!important;background:rgba(255,255,255,.045)!important;border-color:rgba(255,255,255,.12)!important; }
+.movix-comments-glass__follow-row button { min-height:34px;padding:6px 11px;border-radius:10px!important;background:rgba(255,255,255,.045)!important;border-color:rgba(255,255,255,.12)!important; }
 .movix-comments-glass__comment { background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.015))!important; }
 @media(max-width:640px) {
  .movix-comments-glass { padding-left:0!important;padding-right:0!important; }
@@ -2108,7 +2108,7 @@ const CommentsSection: React.FC<CommentsSectionProps> = ({ contentType, contentI
 
       {/* Bouton pour être prévenu des nouveaux commentaires */}
       {isAuthenticated && profileId && (
-        <div className="movix-comments-glass__follow-row mb-5 flex justify-end">
+        <div className="movix-comments-glass__follow-row mb-3 flex justify-end">
           <button
             type="button"
             onClick={handleToggleFollowComments}
@@ -2191,7 +2191,7 @@ const CommentsSection: React.FC<CommentsSectionProps> = ({ contentType, contentI
 
         {/* Aucun commentaire */}
         {!loading && comments.length === 0 && (
-          <div className="text-center py-8 sm:py-12 text-gray-400 text-sm sm:text-base px-4">
+          <div className="text-center py-4 sm:py-5 text-gray-400 text-sm sm:text-base px-4">
             {t('comments.noComments')}
           </div>
         )}
