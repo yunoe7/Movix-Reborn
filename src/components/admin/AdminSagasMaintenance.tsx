@@ -208,15 +208,27 @@ const AdminSagasMaintenance: React.FC = () => {
           'Suggestions et anomalies uniquement : aucune modification du catalogue public sans validation explicite.',
         )}
         action={(
-          <button
-            type="button"
-            className="admin-button"
-            data-testid="admin-saga-refresh"
-            onClick={() => void load()}
-          >
-            <RefreshCw className="mr-2 inline h-4 w-4" aria-hidden="true" />
-            {t('admin.sagaMaintenance.refresh', 'Relire le rapport')}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <a
+              className="admin-button"
+              data-testid="admin-saga-run-workflow"
+              href="https://github.com/yunoe7/Movix-Reborn/actions/workflows/saga-maintenance.yml"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <Sparkles className="mr-2 inline h-4 w-4" aria-hidden="true" />
+              {t('admin.sagaMaintenance.runNow', 'Lancer une analyse')}
+            </a>
+            <button
+              type="button"
+              className="admin-button"
+              data-testid="admin-saga-refresh"
+              onClick={() => void load()}
+            >
+              <RefreshCw className="mr-2 inline h-4 w-4" aria-hidden="true" />
+              {t('admin.sagaMaintenance.refresh', 'Relire le rapport')}
+            </button>
+          </div>
         )}
       >
         <div className="admin-saga-stats">
@@ -259,6 +271,9 @@ const AdminSagasMaintenance: React.FC = () => {
         </div>
         <p className="admin-panel-description" data-testid="admin-saga-last-check">
           {t('admin.sagaMaintenance.lastCheck', 'Dernière vérification : {{date}}', { date: formatDate(summary.lastCheckedAt) })}
+        </p>
+        <p className="admin-panel-description" data-testid="admin-saga-schedule">
+          {t('admin.sagaMaintenance.schedule', 'Analyse automatique chaque lundi à 03:15 UTC. Pour lancer une analyse immédiatement, ouvre le workflow GitHub puis clique sur « Run workflow ».')}
         </p>
         {actionNotice && (
           <p
