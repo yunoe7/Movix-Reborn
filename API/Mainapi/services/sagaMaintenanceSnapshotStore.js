@@ -61,6 +61,33 @@ const isNewer = (candidate, current) => {
   return Number.isFinite(candidateAt) && (!Number.isFinite(currentAt) || candidateAt > currentAt);
 };
 
+const mergeSeedWithStored = (seeded, stored) => {
+  const preserveStatuses = (freshItems, storedItems) => {
+    const previous = new Map((storedItems || []).map((item) => [`${item.slug}|${item.key}`, item]));
+    return (freshItems || []).map((item) => {
+      const prior = previous.get(`${item.slug}|${item.key}`);
+      return prior ? { ...item, status: prior.status } : item;
+    });
+  };
+  const history = new Map();
+  [...(stored.history || []), ...(seeded.history || [])].forEach((entry) => {
+    history.set(`${entry.at}|${entry.message}`, entry);
+  });
+  const caches = { ...(stored.caches || {}) };
+  Object.entries(seeded.caches || {}).forEach(([key, entry]) => {
+    const previous = caches[key];
+    if (!previous || String(entry.checkedAt || '') >= String(previous.checkedAt || '')) caches[key] = entry;
+  });
+  return {
+    ...seeded,
+    suggestions: preserveStatuses(seeded.suggestions, stored.suggestions),
+    missingWorks: preserveStatuses(seeded.missingWorks, stored.missingWorks),
+    history: [...history.values()].sort((left, right) => String(left.at).localeCompare(String(right.at))),
+    caches,
+    updatedAt: isNewer(stored, seeded) ? stored.updatedAt : seeded.updatedAt,
+  };
+};
+
 const createSnapshotStore = ({
   redis,
   filePath = process.env.SAGA_MAINTENANCE_SNAPSHOT_PATH || '',
@@ -81,8 +108,11 @@ const createSnapshotStore = ({
     });
 
     if (stored && seeded && isNewer(seeded, stored)) {
-      await client.set(redisKey, JSON.stringify(seeded));
-      return seeded;
+      // Le rapport planifié remplace les constats, mais les validations faites
+      // depuis la dernière analyse et leur audit restent prioritaires.
+      const merged = mergeSeedWithStored(seeded, stored);
+      await client.set(redisKey, JSON.stringify(merged));
+      return merged;
     }
     if (stored) return stored;
     if (!seeded) {
