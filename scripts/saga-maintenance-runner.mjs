@@ -111,6 +111,7 @@ const scanSaga = async (definition) => {
       id: member.id,
       media_type: member.media_type,
       title: String(details?.title || details?.name || member.title),
+      detailsChecked: Boolean(details),
     };
   }));
   const present = new Set(items.map((item) => `${item.media_type}:${item.id}`));
@@ -248,6 +249,7 @@ const scanSaga = async (definition) => {
   }));
 
   for (const item of items) {
+    if (!item.detailsChecked) continue;
     let poster;
     if (item.poster_path) {
       const payload = await imageMetadata(item.media_type, item.id);
