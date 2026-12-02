@@ -538,7 +538,8 @@
 }
 
 .detail-hero--with-poster .detail-hero__back {
-  top: 6.5rem;
+  /* Keep the control clearly above the poster instead of touching its top edge. */
+  top: 5.25rem;
   left: clamp(1.25rem, 2.9vw, 3.5rem);
 }
 
@@ -598,7 +599,7 @@
   }
 
   .detail-hero--with-poster .detail-hero__back {
-    top: 5.5rem;
+    top: 5.25rem;
     left: 1.25rem;
   }
   .detail-hero--with-poster .detail-hero__title {
