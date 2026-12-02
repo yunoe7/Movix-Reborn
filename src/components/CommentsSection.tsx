@@ -988,6 +988,7 @@ const CommentsSection: React.FC<CommentsSectionProps> = ({ contentType, contentI
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [newComment, setNewComment] = useState('');
+  const [isComposerExpanded, setIsComposerExpanded] = useState(false);
   const [isSpoiler, setIsSpoiler] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [profileId, setProfileId] = useState<string | null>(null);
@@ -1946,50 +1947,57 @@ const CommentsSection: React.FC<CommentsSectionProps> = ({ contentType, contentI
  .movix-comments-glass__follow-row { justify-content:stretch; }
  .movix-comments-glass__follow-row button { width:100%;justify-content:center; }
 }
-`}</style>
+
+.movix-comments-glass__notice { border-radius:12px!important; padding:0!important; background:rgba(255,255,255,.025)!important; box-shadow:none!important; backdrop-filter:none!important; }
+.movix-comments-glass__notice summary { min-height:34px; padding:2px 3px; }
+.movix-comments-glass__notice summary::-webkit-details-marker { display:none; }
+.movix-comments-glass__notice[open] { padding:10px 12px!important; background:rgba(255,255,255,.045)!important; }
+.movix-comments-glass__composer { padding:12px!important; border-radius:15px!important; box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 8px 24px rgba(0,0,0,.16)!important; }
+.movix-comments-glass__composer>div { gap:10px!important; }
+.movix-comments-glass__avatar img,.movix-comments-glass__avatar>div { width:32px!important;height:32px!important; }
+.movix-comments-glass__composer textarea { min-height:58px!important; max-height:260px; resize:vertical; padding:10px 48px 10px 12px!important; border-radius:11px!important; }
+.movix-comments-glass__composer.is-expanded textarea { min-height:104px!important; }
+.movix-comments-glass__expanded-tools { animation:movix-comment-tools-in .16s ease-out; }
+@keyframes movix-comment-tools-in { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:translateY(0); } }
+.movix-comments-glass__toolbar { margin-top:3px!important; }
+.movix-comments-glass__composer-footer { margin-top:8px!important; }
+.movix-comments-glass__composer-footer>button:last-child { min-height:36px!important; padding:7px 14px!important; border-radius:9px!important; }
+@media(max-width:640px) { .movix-comments-glass__composer { padding:10px!important; } .movix-comments-glass__notice summary { gap:6px; } }
+
+`}
+</style>
     <div className={`movix-comments-glass relative w-full max-w-5xl mx-auto px-2 sm:px-4 md:px-6 ${areCommentsHidden ? 'py-2 sm:py-3 md:py-4' : 'py-4 sm:py-6 md:py-8'}`}>
       {!areCommentsHidden ? (
       <div>
-      {/* Message d'information sur les demandes d'ajouts */}
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="movix-comments-glass__notice mb-5 rounded-2xl p-4 sm:p-5"
-      >
-        <div className="flex items-start gap-3">
-          <Info className="w-5 h-5 sm:w-6 sm:h-6 text-blue-400 flex-shrink-0 mt-0.5" />
-          <div className="flex-1">
-            <p className="text-sm sm:text-base text-gray-200 mb-3">
-              <span className="font-semibold text-blue-400">{t('comments.noteTitle')}</span> {t('comments.noteContent')}
-            </p>
-            <div className="flex flex-wrap gap-4 items-center">
-              <Link
-                to="/wishboard"
-                className="inline-flex items-center gap-2 px-4 py-2 bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 rounded-lg transition-all border border-blue-500/30 text-sm font-medium"
-              >
-                <Popcorn className="w-4 h-4" />
-                {t('comments.requestPage')}
-              </Link>
-              <a
-                href={IX_MATRIX_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors"
-              >
-                Discord
-                <ExternalLink className="w-4 h-4" />
-              </a>
-            </div>
+      {/* Compact information: full guidance stays available on demand. */}
+      <details className="movix-comments-glass__notice mb-3 rounded-xl px-3 py-2.5">
+        <summary className="flex cursor-pointer list-none items-center gap-2 text-xs sm:text-sm text-gray-300">
+          <Info className="h-4 w-4 flex-shrink-0 text-gray-400" />
+          <span className="font-semibold text-gray-200">{t('comments.noteTitle')}</span>
+          <span className="text-gray-500">·</span>
+          <span className="min-w-0 flex-1 truncate">{t('comments.noteContent')}</span>
+          <span className="text-gray-500">+</span>
+        </summary>
+        <div className="mt-2 border-t border-white/10 pt-2 pl-6">
+          <p className="mb-2 text-xs leading-relaxed text-gray-400">{t('comments.noteContent')}</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link to="/wishboard" className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-300 hover:text-white">
+              <Popcorn className="h-3.5 w-3.5" />
+              {t('comments.requestPage')}
+            </Link>
+            <a href={IX_MATRIX_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-xs text-gray-400 hover:text-white">
+              Discord <ExternalLink className="h-3.5 w-3.5" />
+            </a>
           </div>
         </div>
-      </motion.div>
+      </details>
 
       {/* Formulaire de commentaire */}
       {isAuthenticated ? (
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="movix-comments-glass__composer mb-8 rounded-2xl p-4 sm:p-6"
+          className={`movix-comments-glass__composer mb-5 rounded-xl p-3 sm:p-4 transition-all duration-200 ${isComposerExpanded ? "is-expanded" : "is-compact"}`}
         >
           <div className="flex gap-4">
             <div className="movix-comments-glass__avatar flex-shrink-0 pt-1">
@@ -2013,23 +2021,26 @@ const CommentsSection: React.FC<CommentsSectionProps> = ({ contentType, contentI
                 <textarea
                   ref={commentTextareaRef}
                   value={newComment}
-                  onChange={(e) => setNewComment(e.target.value)}
+                  onFocus={() => setIsComposerExpanded(true)}
+                  onChange={(e) => { setNewComment(e.target.value); if (e.target.value.length > 0) setIsComposerExpanded(true); }}
                   placeholder={contentType === 'movie' ? t('comments.moviePlaceholder') : t('comments.seriesPlaceholder')}
-                  className="movix-comments-glass__textarea w-full text-gray-100 rounded-xl p-3 sm:p-4 pr-14 min-h-[104px] sm:min-h-[116px] focus:outline-none resize-y placeholder-gray-500 transition-colors duration-150"
+                  className={`movix-comments-glass__textarea w-full text-gray-100 rounded-xl p-3 pr-14 ${isComposerExpanded ? "min-h-[104px]" : "min-h-[58px]"} focus:outline-none resize-y placeholder-gray-500 transition-colors duration-150`}
                   maxLength={500}
                 />
                 <div className="absolute bottom-3 right-3 text-xs text-gray-500 font-medium bg-gray-900/80 px-2 py-1 rounded-md">
                   {newComment.length}/500
                 </div>
               </div>
-              <div className="movix-comments-glass__toolbar">
-  <MarkdownToolbar
-    textareaRef={commentTextareaRef}
-    value={newComment}
-    onChange={setNewComment}
-    maxLength={500}
-  />
-</div>
+              {isComposerExpanded && (
+                <div className="movix-comments-glass__expanded-tools">
+                  <div className="movix-comments-glass__toolbar">
+                    <MarkdownToolbar
+                      textareaRef={commentTextareaRef}
+                      value={newComment}
+                      onChange={setNewComment}
+                      maxLength={500}
+                    />
+                  </div>
 
               {/* Affichage des limites */}
               {commentLimits && !commentLimits.isAdmin && (
@@ -2069,7 +2080,10 @@ const CommentsSection: React.FC<CommentsSectionProps> = ({ contentType, contentI
                 </div>
               )}
 
-              <div className="movix-comments-glass__composer-footer mt-4">
+                </div>
+              )}
+
+              <div className="movix-comments-glass__composer-footer mt-3">
                 <SpoilerToggle checked={isSpoiler} onChange={setIsSpoiler} />
 
                 <button
