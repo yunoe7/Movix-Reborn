@@ -1,0 +1,51 @@
+name: Saga catalogue maintenance
+
+on:
+  schedule:
+    - cron: '15 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: saga-catalogue-maintenance
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    name: Scan the 63 curated sagas against TMDB
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install project dependencies
+        run: npm ci
+      - name: Require TMDB credentials
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: |
+          if [ -z "$TMDB_API_KEY" ]; then
+            echo "::error::Add the TMDB_API_KEY repository secret before running saga maintenance."
+            exit 1
+          fi
+      - name: Run the maintenance scan
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          SAGA_MAINTENANCE_OUTPUT: API/Mainapi/config/saga-maintenance-snapshot.json
+          SAGA_MAINTENANCE_CACHE_TTL_MS: 604800000
+          SAGA_MAINTENANCE_CONCURRENCY: 3
+        run: node scripts/saga-maintenance-runner.mjs
+      - name: Publish the reviewed maintenance report seed
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: 'chore(sagas): refresh scheduled maintenance report'
+          file_pattern: API/Mainapi/config/saga-maintenance-snapshot.json
