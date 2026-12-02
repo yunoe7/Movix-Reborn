@@ -2671,3 +2671,11 @@ canvas[data-decorative-animation],
 @media (prefers-reduced-motion: reduce) {
   .mobile-bottom-nav__item { transition: none; }
 }
+
+
+/* The persistent bottom navigation must never cover a video in fullscreen. */
+@media (max-width: 1023px) {
+  body:has(#movix-fullscreen-host[data-player-fullscreen]) .mobile-bottom-nav {
+    display: none !important;
+  }
+}
