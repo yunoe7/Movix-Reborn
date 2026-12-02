@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import AdminDashboard from '../components/AdminDashboard';
@@ -29,20 +29,6 @@ const AdminPage: React.FC = () => {
       return 'combined';
     }
   });
-
-  const verify = useCallback(async () => {
-    setGateState('checking');
-    const result = await checkAdminAccess();
-    if (result.status === 'authenticated') {
-      setIdentity(result.access.identity);
-      setAdminRole(result.access.role);
-      setGateState('authenticated');
-      return;
-    }
-    setAdminRole(null);
-    setIdentity(null);
-    setGateState(result.status);
-  }, []);
 
   useEffect(() => {
     let active = true;
