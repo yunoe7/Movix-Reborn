@@ -1392,3 +1392,155 @@
   .admin-saga-pagination { align-items: stretch; flex-direction: column; }
   .admin-saga-pagination > div { display: grid; grid-template-columns: 1fr 1fr; }
 }
+
+
+/* Mobile usability pass: prevent console overflow and keep controls reachable. */
+@media (max-width: 640px) {
+  .admin-main,
+  .admin-main-content,
+  .admin-section-content,
+  .admin-section-content > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .admin-topbar {
+    gap: .65rem;
+    padding: .65rem .75rem;
+  }
+
+  .admin-topbar > div:first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .admin-topbar .admin-role-badge {
+    min-height: 2.5rem;
+    padding-inline: .65rem;
+  }
+
+  .admin-search-wrap {
+    flex: 0 0 100%;
+    min-width: 0;
+  }
+
+  .admin-search-input {
+    min-height: 2.75rem;
+    font-size: 16px;
+  }
+
+  .admin-search-results {
+    max-height: min(60svh, 26rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .admin-main-content {
+    padding: 1rem .75rem 2.5rem;
+  }
+
+  .admin-page-heading {
+    align-items: flex-start;
+    gap: .75rem;
+    margin-bottom: 1rem;
+  }
+
+  .admin-page-title {
+    font-size: clamp(1.35rem, 6vw, 1.65rem);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-page-description {
+    font-size: .85rem;
+    line-height: 1.5;
+  }
+
+  .admin-page-icon {
+    flex: 0 0 auto;
+  }
+
+  .admin-panel {
+    min-width: 0;
+    border-radius: .85rem;
+  }
+
+  .admin-panel-head,
+  .admin-panel-body {
+    min-width: 0;
+    padding: .85rem;
+  }
+
+  .admin-panel-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: .65rem;
+  }
+
+  .admin-panel-action,
+  .admin-section-content button,
+  .admin-section-content select,
+  .admin-section-content input,
+  .admin-section-content textarea {
+    max-width: 100%;
+  }
+
+  .admin-console .admin-section-content table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .admin-console .admin-section-content th,
+  .admin-console .admin-section-content td {
+    padding: .65rem .7rem;
+    white-space: nowrap;
+  }
+
+  .admin-saga-stats,
+  .admin-saga-filters,
+  .admin-saga-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-saga-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .admin-saga-table {
+    min-width: 44rem;
+  }
+
+  .admin-drawer {
+    width: min(21rem, calc(100vw - 2.5rem));
+  }
+
+  .admin-icon-button,
+  .admin-nav-item {
+    min-height: 2.75rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .admin-main-content {
+    padding-inline: .6rem;
+  }
+
+  .admin-page-heading {
+    gap: .45rem;
+  }
+
+  .admin-page-icon {
+    display: none;
+  }
+
+  .admin-saga-subnav {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

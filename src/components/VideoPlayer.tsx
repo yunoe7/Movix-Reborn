@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { getFrembedBase } from '../utils/frembedConfig';
 
 interface VideoPlayerProps {
@@ -6,38 +6,25 @@ interface VideoPlayerProps {
   nextMovie?: any;
 }
 
-const VideoPlayer: React.FC<VideoPlayerProps> = ({ movieId, nextMovie }) => {
-  useEffect(() => {
-    const iframe = document.querySelector('iframe');
-    if (iframe) {
-      const iframeWindow = iframe.contentWindow;
-      if (iframeWindow) {
-        iframeWindow.document.head.innerHTML += `
-          <script src="https://cdn.jsdelivr.net/npm/disable-devtool"></script>
-          <script>
-            DisableDevtool({
-              ondevtoolopen: function() {
-                window.location.reload();
-              }
-            });
-          </script>
-        `;
-      }
-    }
-  }, []);
-
-  return (
+/**
+ * Frembed owns its internal player UI. Keep the external frame fluid so it
+ * scales with the available width on phones instead of forcing a desktop
+ * 500px height into a narrow viewport.
+ */
+const VideoPlayer: React.FC<VideoPlayerProps> = ({ movieId }) => (
+  <div className="relative w-full overflow-hidden rounded-xl bg-black aspect-video">
     <iframe
-      src={`${getFrembedBase()}/api/film.php?id=${movieId}`}
-      width="100%"
-      height="500px"
-      frameBorder="0"
+      title="Lecteur vidéo"
+      src={`${getFrembedBase()}/api/film.php?id=${encodeURIComponent(movieId)}`}
+      className="absolute inset-0 h-full w-full border-0"
+      allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
       allowFullScreen
+      referrerPolicy="strict-origin-when-cross-origin"
       scrolling="no"
       style={{ overflow: 'hidden' }}
       sandbox="allow-scripts allow-same-origin"
     />
-  );
-};
+  </div>
+);
 
-export default VideoPlayer; 
+export default VideoPlayer;
