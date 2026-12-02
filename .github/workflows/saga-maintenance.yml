@@ -29,6 +29,10 @@ jobs:
           cache: npm
       - name: Install project dependencies
         run: npm ci
+      - name: Check maintenance scanner syntax
+        run: node --check scripts/saga-maintenance-runner.mjs
+      - name: Test maintenance snapshot and admin safeguards
+        run: node --test API/Mainapi/services/__tests__/sagaMaintenanceSnapshotStore.test.js API/Mainapi/routes/__tests__/adminSagaMaintenance.test.js
       - name: Require TMDB credentials
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
