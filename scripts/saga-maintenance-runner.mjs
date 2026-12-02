@@ -356,7 +356,11 @@ const groupsForBaseline = VERIFIED_SAGA_DEFINITIONS.map((definition) => ({
 const baselineIssues = assertMaintenanceBaseline({
   definitions: VERIFIED_SAGA_DEFINITIONS,
   groups: groupsForBaseline,
-  suggestions: snapshot.suggestions,
+  // « Confirmée » est une décision de revue, pas une publication catalogue.
+  // La baseline ne doit donc pas exiger que cette suggestion soit déjà membre.
+  suggestions: snapshot.suggestions.map((item) => (
+    item.status === 'confirmed' ? { ...item, status: 'review' } : item
+  )),
 });
 if (baselineIssues.length) {
   snapshot.history.push({
